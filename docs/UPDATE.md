@@ -1,10 +1,10 @@
 # Update MALTS
 
-An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.2.0**.
+An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.2.1**.
 
 ## Before Updating
 
-Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.2.0**.
+Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.2.1**.
 
 Compare the active source kind/hash, intended repository/package identity and actual selected tool roots. Identify whether a normal version update or same-version content consolidation is needed. Preserve required transaction snapshots and project backups for their different recovery purposes.
 
@@ -24,7 +24,21 @@ python -I -B tools/malts_team.py project --workspace "<local-workspace>" --tool-
 - A separate version under `%LOCALAPPDATA%/MALTS/projects` reuses matching managed dependencies when possible. Otherwise package setup may need the network. Keep prior versions until recovery references are reviewed. No downgrade, migration or workspace initialization.
 - If tool_root is returned, read its MALTS_BOOT.md, run corresponding lifecycle discovery and verify the version, existing workspace and task. Use the selected CLI and canonical skills. Live MCP sessions and native pickers do not switch automatically. Use the selected CLI or reconnect as needed. Start the next check from the original Host. Use the verified fallback when busy or offline. Investigate BLOCKED before proceeding. Never replay unknown effects.
 - On user request replace project with `pause`, `resume` or `hold`. Pause and hold stop project checks until resumed. Neither freezes external installations. Use `board --task-id <ID>` for a read-only queue page, phase, verification and recovery view on the selected installation. A page is not complete history.
-- Separate shared installation mode requires approval. Enroll each workspace with `enable --stable` or choose a target with `enable --pin 2.2.0`. Use `enter --idle` to update registered Hosts, `now --idle` for an early check or `disable` to withdraw enrollment. Only enrolled workspaces are checked as a group. For unsettled changes inspect pending.json under `%LOCALAPPDATA%/MALTS/team-v1` and the [lifecycle journals](LIFECYCLE.md). Resolve the original transaction first. Use one update strategy at a time.
+- Separate shared installation mode requires approval. Enroll each workspace with `enable --stable` or choose a target with `enable --pin 2.2.1`. Use `enter --idle` to update registered Hosts, `now --idle` for an early check or `disable` to withdraw enrollment. Only enrolled workspaces are checked as a group. For unsettled changes inspect pending.json under `%LOCALAPPDATA%/MALTS/team-v1` and the [lifecycle journals](LIFECYCLE.md). Resolve the original transaction first. Use one update strategy at a time.
+
+### Project profiles
+
+Put MALTS/project.json at the trusted checkout root. Personal installations need no file. The identifier is a label. Each member owns a direct child of the relative members directory. The optional context_manifest field can be omitted.
+
+~~~json
+{"schema":"malts.project/v1","id":"Studio","members":"Workspaces","context_manifest":"Tools/workspace.json"}
+~~~
+
+Only project_file is read from the optional tooling manifest. It is relative to the checkout root, for example Game/Example.proj. Missing context returns a hint. A shared root or game directory cannot select a member. Absolute paths, parent traversal, links, duplicate keys and unrecognized profile fields are rejected.
+
+Run python -I -B tools/malts_team.py locate --workspace Workspaces/Alex/Design for a local routing preview. It does not contact the network, edit files or grant access. The project, pause, hold, resume and board commands share this resolver. Child folders select the same cache. Without a profile pass the exact workspace or verified early standalone state directory. On MEMBER_WORKSPACE_REQUIRED select the workspace identified by the task. Do not scan peers or initialize a new workspace. Verify Boot and the actual binding before work.
+
+Distribute just the profile, a short task instruction and a trusted copy of tools/malts_team.py for older clients. Prefer the local installation when it supports the same command. Keep runtime generations, private settings, credentials and active databases out of the profile.
 
 ## Repository Update Review
 
@@ -134,7 +148,7 @@ After updating the controller or Host, inspect the selected execution route and 
 
 The installer also distinguishes an unowned MCP entry, a modified managed entry and formatting-only drift. Formatting reconciliation remains an explicit plan against the exact installed source; semantic user changes are still protected.
 
-The offline bootstrap verifier now checks v2.2.0 archives with matching internal version and tag. The release lint validates both values to catch future drift.
+The offline bootstrap verifier now checks v2.2.1 archives with matching internal version and tag. The release lint validates both values to catch future drift.
 
 ### Antigravity
 

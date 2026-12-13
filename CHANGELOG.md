@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2.1 — 2026-12-13
+
+### English
+
+Teams can share one data-only project profile. Start in a member directory or a child folder to select the corresponding v2 workspace. A read-only locate command shows the selection and optional project context. Shared roots never select a member by guessing. Profiles cannot choose a feed, grant access, run a command or override personal update preferences.
+
+Weekly checks now keep the local fast path when discovery crosses a clock second. Existing workspaces and the stable project entry remain compatible. No profile is required for personal use.
+
+### 简体中文
+
+团队可以共享一份纯数据项目配置。从个人目录或其子目录进入时，按路径选择对应的 v2 工作区。只读 locate 命令显示选择结果和可选的工程信息。从共享根进入不会猜测成员。项目配置不能指定下载源、授予权限、运行命令或覆盖个人更新选择。
+
+修复首次检查跨秒时多做一次本地预检的问题。保持按周检查、原工作区和已有项目入口。个人使用无需配置。
+
 ## v2.2.0 — 2026-12-13
 
 ### English

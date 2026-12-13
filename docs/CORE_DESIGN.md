@@ -1,6 +1,6 @@
 # Multi-Agent Long-Task Scheduling and Growth System
 
-MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.2.0**.
+MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.2.1**.
 
 ## Workspace authority, entry, and concurrency
 
@@ -611,3 +611,7 @@ The Task context presents endpoint access and recovery as distinct facts. An opt
 ## Project versions and task entry
 
 Original Boot is the fallback. A feed cache is keyed by installation and an active pointer by workspace. Digest, bootstrap, runtime contract, phase plan, task dependencies, installation plan hash and cold connection must pass before atomic selection. Interrupted candidates stay unselected. Neither a cached version nor a task view grants write access. See [operating instructions](UPDATE.md#team-update).
+
+### Project boundary
+
+The nearest MALTS/project.json describes relative layout only. Resolve one member root from the supplied path and verify its local v2 binding. An optional project reference is context only. It conveys no authority. Separate local runtime pointers preserve each workspace’s state, evidence and growth history.

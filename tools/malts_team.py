@@ -403,6 +403,73 @@ def weekly_release(home, root):
         return meta, load(f)["next"]
 
 
+def relative_file(base, value):
+    """Project data may refer only to plain descendants of its checkout."""
+    require(isinstance(value, str) and 0 < len(value) <= 480, "INVALID_PROJECT_PATH")
+    parts = value.split("/")
+    for part in parts:
+        require(part and not part.endswith((".", " ")) and part == part.strip()
+                and not re.search(r'[\\:*?"<>|\x00-\x1f]', part)
+                and not Path(part).is_reserved(), "INVALID_PROJECT_PATH")
+    result = local(base.joinpath(*parts))
+    require(result != base and result.is_relative_to(base), "INVALID_PROJECT_PATH")
+    return result
+
+
+def read_profile(path):
+    require(local(path).is_file() and path.stat().st_size <= 16384, "INVALID_PROJECT_PROFILE")
+    obj = load(path)
+    require(isinstance(obj, dict), "INVALID_PROJECT_PROFILE")
+    return obj
+
+
+def locate(path):
+    """Resolve a trusted data-only team profile, never enumerate member folders."""
+    path = local(path)
+    require(path.is_dir(), "WORKSPACE_NOT_FOUND")
+    for base in (path, *path.parents):
+        f = base / "MALTS/project.json"
+        if not os.path.lexists(f):
+            continue
+        profile = read_profile(f)
+        require(set(profile) <= {"schema", "id", "members", "context_manifest"}
+                and profile.get("schema") == "malts.project/v1" and isinstance(profile.get("id"), str)
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}", profile["id"]), "INVALID_PROJECT_PROFILE")
+        members = relative_file(base, profile.get("members"))
+        require(path.is_relative_to(members) and path != members, "MEMBER_WORKSPACE_REQUIRED")
+        selected = local(members / path.relative_to(members).parts[0])
+        require(selected.is_dir(), "WORKSPACE_NOT_FOUND")
+        for item in (path, *path.parents):
+            if item == selected:
+                break
+            require(not any((item / n).exists() for n in (".malts/native.json", "runtime/v2_binding.json",
+                        ".malts/management.json")), "NESTED_WORKSPACE_REVIEW")
+        info = local(selected / ".malts/management.json")
+        if info.exists():
+            require(Path(load(info)["workspace_root"]) == selected, "OTHER_MACHINE_OR_MOVED")
+        native = local(selected / ".malts/native.json")
+        if native.is_file():
+            data = load(native)
+            require(data["format"] == "malts.v2.native-location" and
+                    Path(data["state_dir"]) == selected / ".malts/state", "OTHER_MACHINE_OR_MOVED")
+        else:
+            require(local(selected / "runtime/v2_binding.json").is_file() or
+                    local(selected / "state.db").is_file(), "EXISTING_V2_WORKSPACE_REQUIRED")
+        result = {"profile": profile["id"], "workspace": str(selected)}
+        if "context_manifest" in profile:
+            manifest = relative_file(base, profile["context_manifest"])
+            if manifest.exists():
+                target = relative_file(base, read_profile(manifest).get("project_file"))
+                if target.is_file():
+                    result["project_file"] = target.relative_to(base).as_posix()
+                else:
+                    result["context"] = "PROJECT_FILE_MISSING"
+            else:
+                result["context"] = "CONTEXT_MANIFEST_MISSING"
+        return selected, result
+    return path, {}
+
+
 def project_entry(path, tool, idle_ok, command="project"):
     """Run only in a trusted team checkout. Switch a local pointer after full verification."""
     info = path / ".malts/management.json"
@@ -470,7 +537,10 @@ def project_entry(path, tool, idle_ok, command="project"):
             # Each attempt has its own slot. Never replay a partially written install.
             status = "DEFERRED_" + (str(err) if isinstance(err, Stop) else type(err).__name__)
             delay = 3600
-        state.update(checked=now, next=now+delay, boot=str(root), status="CURRENT" if status == "UPDATED" else status)
+        # The feed clock starts after discovery. Keep a valid seven-day
+        # interval even when the two operations cross a wall-clock second.
+        start = now if status.startswith("DEFERRED_") else expires - WEEK
+        state.update(checked=start, next=now+delay, boot=str(root), status="CURRENT" if status == "UPDATED" else status)
         save(f, state)
         return reply(status)
 
@@ -504,8 +574,12 @@ def tick(args):
     tool = local(args.tool_root)
     path = local(args.workspace)
     require(path.is_dir(), "WORKSPACE_NOT_FOUND")
-    if args.command in {"project", "pause", "resume", "hold"}:
-        return project_entry(path, tool, args.idle, args.command)
+    if args.command in {"locate", "project", "board", "pause", "resume", "hold"}:
+        path, route = locate(path)
+        if args.command == "locate":
+            return dict(status="LOCATED" if route else "NO_PROFILE", writes_performed=False, **route)
+        if args.command != "board":
+            return {**project_entry(path, tool, args.idle, args.command), **route}
     if args.command == "board":
         return board(path, tool, args.task_id)
     if args.command == "enter":
@@ -591,7 +665,7 @@ def tick(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["status", "enable", "disable", "enter", "now", "project", "board", "pause", "resume", "hold"])
+    parser.add_argument("command", choices=["status", "enable", "disable", "enter", "now", "project", "board", "pause", "resume", "hold", "locate"])
     parser.add_argument("--task-id", help="Include verification and recovery in a read-only board")
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--tool-root", type=Path, default=Path.home() / ".codex")

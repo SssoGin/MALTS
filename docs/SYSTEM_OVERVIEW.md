@@ -1,6 +1,6 @@
 # MALTS System Overview
 
-MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.2.0**.
+MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.2.1**.
 
 ## 1. System Purpose
 
@@ -151,3 +151,7 @@ Ordinary new workspaces use `workspace-init` to place task state, managed eviden
 ## Project versions and task entry
 
 The Agent invokes one local entry per eligible task. The program checks GitHub when due and selects a private runtime per workspace. A trusted checkout can distribute the entry to older clients. The board exposes task evidence and recovery leads. See [operating instructions](UPDATE.md#team-update).
+
+### Project boundary
+
+The nearest MALTS/project.json describes relative layout only. Resolve one member root from the supplied path and verify its local v2 binding. An optional project reference is context only. It conveys no authority. Separate local runtime pointers preserve each workspace’s state, evidence and growth history.

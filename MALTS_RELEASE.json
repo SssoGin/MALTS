@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "release_id": "MALTS-2.2.0",
-  "version": "2.2.0",
-  "release_tag": "v2.2.0",
-  "source_tree_sha256": "C2D753E06DD6ABAEF2FB230C6BA927BE1D0A36E112DF8C4BE38782B520D88989",
+  "release_id": "MALTS-2.2.1",
+  "version": "2.2.1",
+  "release_tag": "v2.2.1",
+  "source_tree_sha256": "FB4F8537E621E15D5001817B9F63A4453590FDDA26FD57FFBBF4FACB2BF7E81D",
   "user_file_count": 291,
   "repository_only_paths": [
     ".gitattributes",
@@ -11,5 +11,5 @@
     ".gitignore",
     "MALTS_RELEASE.json"
   ],
-  "created_at": "2026-12-13T10:53:22Z"
+  "created_at": "2026-12-13T12:10:14Z"
 }
