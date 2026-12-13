@@ -1,5 +1,40 @@
 # Changelog
 
+## v2.2.2 — 2026-12-14
+
+### English
+
+#### Team project setup
+
+The new `malts-team-project-init` Skill prepares the shared entry for a trusted checkout. A maintainer can ask an Agent to set up Studio with members in Workspaces. The preview shows five intended files. Existing instructions are preserved and conflicting entries stop setup. Repeat the preview to check that the entry is current.
+
+The fixed path is `MALTS/project.json`. Studio becomes `MALTS_Studio`. Each member continues in their own v2 workspace. Setup does not initialize workspaces, change the shared installation or publish files.
+
+#### Documentation
+
+The English and Simplified Chinese guides now cover all nine workflows, weekly project updates, member selection and recovery. They distinguish the current read-only task board from proposed workbench capabilities.
+
+#### Upgrade
+
+Use the verified repository or distribution ZIP to update the shared installation. Reload the selected client to discover the new Skill. Existing project profiles remain valid. Personal projects need no team setup. Weekly checks can select a compatible project runtime without replacing the shared installation or reinitializing a workspace.
+
+### 简体中文
+
+#### 团队项目初始化
+
+新增 `malts-team-project-init` 技能。维护者可以让 Agent 为受信任的共享检出建立团队入口，例如团队名为 Studio，成员目录为 Workspaces。助手先预览涉及的五个文件，保留已有手写指令，发现冲突时停止。应用后再次预览即可检查入口是否已就绪。
+
+入口固定为 `MALTS/project.json`，Studio 对应 `MALTS_Studio`。成员继续使用各自的 v2 工作区。建立入口不会初始化成员工作区、修改共享安装或自动提交文件。
+
+#### 文档更新
+
+中英文指南覆盖全部九项工作流，补齐每周项目更新、成员定位与异常恢复说明，并区分现有的只读任务看板和后续工作台构想。
+
+#### 升级
+
+用已核验的仓库或分发包更新共享安装，重新加载客户端后检查新技能。已有项目配置继续有效，个人项目无需团队初始化。每周检查可选用兼容的项目版本，保留共享安装和已有工作区。
+
+
 ## v2.2.1 — 2026-12-13
 
 ### English

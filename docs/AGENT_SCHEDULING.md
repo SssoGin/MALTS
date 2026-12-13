@@ -177,3 +177,7 @@ The trusted controller is still responsible for supplying actual Host receipts. 
 ## 7. Finite completion
 
 Close a scheduling round when promised outputs and applicable checks are complete, or report the exact remaining blocker with original identities intact. Keep implementation, component verification, real-route qualification, installation and publication as separate conclusions. A route with only dispatch/result evidence must not be advertised as qualified for writing, parallelism or recovery.
+
+## Team setup and observation
+
+A shared [team entry](UPDATE.md#team-setup) selects one existing local member workspace. It never schedules other members. For a read-only check, use `python -I -B tools/malts_team.py board --workspace "<workspace>" --tool-root "<host-root>" --task-id "<task-id>"`. This shows recorded task, verification and recovery information. A board observation neither launches an Agent nor establishes that a writer has stopped.

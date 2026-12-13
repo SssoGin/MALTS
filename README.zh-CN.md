@@ -8,7 +8,7 @@ MALTS 是一套用于 AI Agent 项目工作的运行框架，将目标澄清、�
 
 MALTS 默认由一个 Agent 完成工作。需要独立调查、验证或分开实施时，可以在明确分工和授权后使用多个 Agent；负责项目的主 Agent 仍承担整合、验收和最终交付责任。无论使用一个还是多个 Agent，都沿用同一套目标、阶段、验证和恢复方法。
 
-当前版本为 **2.2.1**。本页介绍完整的 MALTS 系统；本版本的新增、改进和升级影响见[版本说明](CHANGELOG.md)。
+当前版本为 **2.2.2**。本页介绍完整的 MALTS 系统；本版本的新增、改进和升级影响见[版本说明](CHANGELOG.md)。
 
 ## 它解决什么问题
 
@@ -58,6 +58,7 @@ Agent 从当前任务及相关资料开始，不需要每次重新阅读全部�
 | 你的需求 | 工作流 | 得到的结果 |
 |---|---|---|
 | 给一个需要多轮完成的项目建立基本记录 | [项目初始化](skills/malts-project-init/SKILL.md) · `malts-project-init` | 项目入口、目标、验收条件和当前状态 |
+| 在共享检出根建立或检查团队入口 | [团队项目初始化](skills/malts-team-project-init/SKILL.md) · `malts-team-project-init` | 固定项目配置、成员定位与每周更新指引 |
 | 实施前有重要目标、取舍或边界没有确定 | [目标澄清](skills/grill-me-preflight/SKILL.md) · `malts-grill-me-preflight` | 有依据的澄清结论和待决定事项 |
 | 建立长期项目，或审阅真实阶段/结构变化 | [长期工作区](skills/malts-long-project-workspace-init/SKILL.md) · `malts-long-project-workspace-init` | 有明确阶段、任务与恢复入口的工作区 |
 | 继续、验证或恢复当前任务 | [任务工作流](skills/v2/malts-v2-task-workflow/SKILL.md) · `malts-v2-task-workflow` | 当前任务与对应操作方法，避免依赖过期摘要 |
@@ -65,6 +66,14 @@ Agent 从当前任务及相关资料开始，不需要每次重新阅读全部�
 | 完成阶段、出现返工或需要整理重要经验 | [项目复盘](skills/project-retrospective-growth/SKILL.md) · `malts-project-retrospective-growth` | 有来源的经验建议或已授权的试用安排 |
 | 普通任务后判断是否有值得记录的经验 | [轻量成长](skills/single-agent-lightweight-growth/SKILL.md) · `malts-single-agent-lightweight-growth` | 简短建议，或没有信号时不产生输出 |
 | 已决定使用多个 Agent 完成复杂工作 | [多 Agent 调度](skills/multi-agent-long-task-scheduling/SKILL.md) · `malts-multi-agent-long-task-scheduling` | 明确分工、资源、预算、检查点和整合责任 |
+
+### 三个初始化技能怎么选
+
+个人项目按需要选择轻量初始化或长期工作区初始化。团队维护者可直接向 Agent 这样提出需求。
+
+> 用 `malts-team-project-init` 预览当前检出根的团队入口。团队名为 Studio，成员目录为 Workspaces。
+
+配置路径固定为 `MALTS/project.json`，自动生成的标识为 `MALTS_Studio`。维护者审阅并应用获准的变更，再通过版本控制分发入口。已有 v2 安装的成员进入本人的工作区正常布置任务即可，无需手发启用语句。[团队入口与验证](docs/zh-CN/UPDATE.md#team-setup) · [九项工作流](docs/zh-CN/USAGE.md#workflow-list)。
 
 ## 核心与可选能力的默认方式
 
@@ -140,15 +149,11 @@ MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本�
 
 ## 当前版本怎样完善这套系统
 
-2.0.0 保留 MALTS 的整体工作过程，同时改进长期工作的状态管理、执行保护与结果验证：
+**2.2.2 新增团队项目初始化。** 维护者可用 `malts-team-project-init` 预览并建立共享入口。成员工作区单独管理。早期 v2 客户端可使用受信任的兼容入口。更新正式安装后重新加载客户端，才能在原生菜单中发现新技能。
 
-- **更明确的当前进度。** 项目、阶段和任务由统一的服务保存和检查，任务与计划有版本关系，阅读报告与实际状态分开。
-- **更可靠的中断处理。** 区分操作准备、实际执行和已观察结果；不确定的操作先核实，恢复不重复执行或重置已经消耗的预算。
-- **更严格的完成判定。** 验收同时检查任务要求、结果、依赖和证据，历史“完成”标记不能替代当前核查。
-- **更清楚的分工与成果复用。** 协作使用明确的任务、资源范围和预算；成果、交接及经验保留来源和当前适用条件。
-- **更完整的工具适配与说明。** 加入 DeepSeek Harness 适配，整理中英文安装、使用、设计和升级文档。
-
-使用者可以沿用原来“明确目标—执行—验证—恢复—复盘”的方法。升级涉及的项目采用、兼容和恢复要求在[升级指南](docs/zh-CN/UPDATE.md)中说明。
+- **2.2.1** 引入纯数据项目配置，支持从成员工作区或子目录定位本人工作区。
+- **2.2.0** 引入按周检查的项目更新、只读任务看板与成长证据复核。项目可使用独立版本，保留共享安装。
+- **已有 v2 工作区**保留任务、阶段计划和恢复依据。更新遇到问题时先复核状态，避免重复初始化。详见[升级指南](docs/zh-CN/UPDATE.md#team-update)和[版本记录](CHANGELOG.md)。
 
 ## 支持范围与使用边界
 
@@ -183,6 +188,14 @@ MALTS 组织 Agent 的项目工作；模型推理、具体工具能力、代码�
 | 让 Agent 协助安装与核查 | [Agent 安装](docs/zh-CN/AGENT_INSTALL.md) |
 | 当前及历史版本的变化 | [CHANGELOG](CHANGELOG.md) |
 
+## MCP 安装与使用
+
+安装和更新默认配置每个所选宿主的 `malts` MCP 入口。安装器建立独立依赖环境，保留其他设置，并检查实际 stdio 连接。MCP 可查询安装版本、读取工作流说明、核查工作区就绪状态、读取任务上下文及复核当前验收证据。项目查询使用当前已启用工作区；安装不会创建全局项目，也不授予执行权限。宿主尚未重新加载配置时，需要重连或重启。详见 [MCP 配置说明](docs/zh-CN/MCP_CONFIGURATION.md)。
+
+普通只读项目默认继承全局 MCP；专用项目可使用保留绑定和权限的稳定入口。MALTS 将所选配置编辑和原操作恢复补齐到五端，并提供加密计划及原生配置层解析；所选引用检查保护更新和安装代际退役。范围与示例见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md#所选项目的配置)。
+
+MALTS 区分 MCP 原生作用域与安装器受管条目，核对真实同名遮蔽，并仅在只读预览适用时给出继承建议。详见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md)。
+
 ## 仓库组成
 
 ```text
@@ -198,7 +211,7 @@ MALTS 提供经审阅的旧工作区采用和长项目就绪查询。普通新�
 
 ## 版本
 
-当前发布版本：**2.2.1**。版本说明与可选离线包见[MALTS 2.2.1 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.1)，历史变化见[CHANGELOG](CHANGELOG.md)。
+当前发布版本：**2.2.2**。版本说明与可选离线包见[MALTS 2.2.2 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.2)，历史变化见[CHANGELOG](CHANGELOG.md)。
 
 ## 文档语言
 
@@ -211,11 +224,3 @@ MALTS 提供经审阅的旧工作区采用和长项目就绪查询。普通新�
 ## License
 
 MALTS 采用 [MIT License](LICENSE)。
-
-### MCP 安装与使用
-
-安装和更新默认配置每个所选宿主的 `malts` MCP 入口。安装器建立独立依赖环境，保留其他设置，并检查实际 stdio 连接。MCP 可查询安装版本、读取工作流说明、核查工作区就绪状态、读取任务上下文及复核当前验收证据。项目查询使用当前已启用工作区；安装不会创建全局项目，也不授予执行权限。宿主尚未重新加载配置时，需要重连或重启。详见 [MCP 配置说明](docs/zh-CN/MCP_CONFIGURATION.md)。
-
-普通只读项目默认继承全局 MCP；专用项目可使用保留绑定和权限的稳定入口。MALTS 将所选配置编辑和原操作恢复补齐到五端，并提供加密计划及原生配置层解析；所选引用检查保护更新和安装代际退役。范围与示例见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md#所选项目的配置)。
-
-MALTS 区分 MCP 原生作用域与安装器受管条目，核对真实同名遮蔽，并仅在只读预览适用时给出继承建议。详见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md)。

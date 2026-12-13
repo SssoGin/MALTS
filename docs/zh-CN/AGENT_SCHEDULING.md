@@ -1,4 +1,4 @@
-# 真实 Agent 调度
+﻿# 真实 Agent 调度
 
 [English](../AGENT_SCHEDULING.md) · [使用指南](USAGE.md) · [核心设计](CORE_DESIGN.md)
 
@@ -177,3 +177,7 @@ CLI 审查配置只暴露所选宿主明确允许的工具。Worker 配置在支
 ## 7. 有界完成
 
 承诺产物与适用检查完成后结束本轮调度；存在阻塞时保留原身份，明确缺项。源码实现、组件检查、真实路线资格、本机安装和公开发布分别报告。只有派发与结果证据的路线，不得宣称写入、并行或恢复能力也已验证。
+
+## 团队入口与只读查看
+
+[团队入口](UPDATE.md#team-setup)定位本机已有的单个成员工作区，不会调度其他成员。只读核对可用 `python -I -B tools/malts_team.py board --workspace "<workspace>" --tool-root "<host-root>" --task-id "<task-id>"`。该命令展示任务记录、验收与恢复线索，不派发 Agent，也不能单独证明写入者已停止。

@@ -1,10 +1,10 @@
 # Capability And Skill Governance
 
-A Skill describes a method; a capability describes what a Host or component can provide; exposure determines what is discoverable; authorization determines which effects may execute. MALTS records these decisions separately so source visibility or a routing recommendation cannot expand permission. Current version: **2.2.1**.
+A Skill describes a method; a capability describes what a Host or component can provide; exposure determines what is discoverable; authorization determines which effects may execute. MALTS records these decisions separately so source visibility or a routing recommendation cannot expand permission. Current version: **2.2.2**.
 
 ## 1. Status And Purpose
 
-Capability governance explains what a workflow can use, which sources are reviewed and how native exposure differs from execution permission. It applies to the whole product, currently **2.2.1**. It is not a third-party package manager.
+Capability governance explains what a workflow can use, which sources are reviewed and how native exposure differs from execution permission. It applies to the whole product, currently **2.2.2**. It is not a third-party package manager.
 
 Without this separation, a catalog can become a second source of operating rules: a copied Skill drifts from its original, a display name is mistaken for an installed implementation, or a high-ranked method is treated as authorized. Governance retains the source identity and makes review/exposure decisions inspectable before any effect.
 
@@ -25,6 +25,8 @@ For third-party content, an external sidecar avoids modifying the author's Skill
 ## 3. Current Release Boundary
 
 The distribution supplies canonical workflows, metadata schemas, lint/router utilities, native projections and current Task services. A declared capability or configuration is not observed Host behavior or user authorization. See [Overview](SYSTEM_OVERVIEW.md).
+
+The [nine workflows](USAGE.md#workflow-list) include `malts-team-project-init`. Its [canonical Skill](../skills/malts-team-project-init/SKILL.md) defines the method. A native bridge provides discovery on five Hosts. Verify native lookup after reloading. The method prepares a file plan only for a trusted team checkout. A member name or a profile never grants permission to write another workspace.
 
 ## 4. Target Governance Layers
 

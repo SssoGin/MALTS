@@ -1,6 +1,6 @@
 # 在项目中使用 MALTS
 
-项目从可检查目标开始，经计划、执行、验证和交付完成。MALTS 工作流保留中断、协作和后续复盘所需事实。当前版本：**2.2.1**，控制端协议见[操作说明](V2_PREVIEW_USAGE.md)。
+项目从可检查目标开始，经计划、执行、验证和交付完成。MALTS 工作流保留中断、协作和后续复盘所需事实。当前版本：**2.2.2**，控制端协议见[操作说明](V2_PREVIEW_USAGE.md)。
 
 ## 进入已有工作区
 
@@ -47,18 +47,22 @@ Agent 先核现有行为和项目指令，计划区分兼容定义、实施和�
 
 这是分解示例，不是每个项目的固定队列。选择长期设置时才建立首个活动阶段，小工作可直接完成。
 
+<a id="workflow-list"></a>
 ## 选择合适的工作流
+
+按目标选择以下九项工作流之一。团队入口就绪后，直接进入已有成员工作区。只有新项目才需要个人初始化。符合条件的任务至多调用一次更新入口，成功检查后缓存七天。[更新控制](UPDATE.md#team-update)。
 
 | 工作流 | 用途 |
 |---|---|
-| malts-grill-me-preflight | 实质未明确目标、约束或验收 |
-| malts-project-init | 明确轻量项目设置 |
-| malts-long-project-workspace-init | 首次可执行长项目或实际阶段/结构变化 |
-| malts-v2-task-workflow | 当前任务、阶段、成果或恢复专题 |
-| malts-session-handoff | 跨执行者/窗口的实际接续 |
-| malts-single-agent-lightweight-growth | 相关信号之后的不写文件判断 |
-| malts-project-retrospective-growth | 已请求/授权的深入复盘 |
-| malts-multi-agent-long-task-scheduling | 已授权分工 |
+| `malts-grill-me-preflight` | 实质未明确目标、约束或验收 |
+| `malts-project-init` | 明确轻量项目设置 |
+| `malts-team-project-init` | 预览、建立或检查团队共享入口，成员工作区独立管理。[配置与核验](UPDATE.md#team-setup) |
+| `malts-long-project-workspace-init` | 首次可执行长项目或实际阶段/结构变化 |
+| `malts-v2-task-workflow` | 当前任务、阶段、成果或恢复专题 |
+| `malts-session-handoff` | 跨执行者/窗口的实际接续 |
+| `malts-single-agent-lightweight-growth` | 相关信号之后的不写文件判断 |
+| `malts-project-retrospective-growth` | 已请求/授权的深入复盘 |
+| `malts-multi-agent-long-task-scheduling` | 已授权分工 |
 
 按当前目标选方法，不把全部工作流当作强制链。
 

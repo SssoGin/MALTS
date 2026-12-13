@@ -1,10 +1,10 @@
 # Getting Started with MALTS
 
-To begin, select an installed Agent tool and a verified MALTS source, review an installation plan, check native loading, then define a bounded project goal. Current version: **2.2.1**.
+To begin, select an installed Agent tool and a verified MALTS source, review an installation plan, check native loading, then define a bounded project goal. Current version: **2.2.2**.
 
 ## 1. Understand the Model
 
-MALTS preserves goals, current progress, evidence and recovery across finite project work. Single Agent is the normal path; collaboration and experience review are selected by actual need. The current implementation is **2.2.1**.
+MALTS preserves goals, current progress, evidence and recovery across finite project work. Single Agent is the normal path; collaboration and experience review are selected by actual need. The current implementation is **2.2.2**.
 
 ### Initialization Versus Ordinary Entry
 
@@ -12,11 +12,11 @@ New setup establishes a project and first executable Phase. Existing work reads 
 
 ## 2. Choose an Installation Source
 
-The verified path uses Windows, Python3.11+ and PowerShell; PowerShell7 is recommended. Ensure Codex, Claude Code, OpenCode or DeepSeek Harness already works. Obtain the selected version from the [repository](https://github.com/SssoGin/MALTS). Installation enables discovery; project setup preserves your work.
+The verified path uses Windows, Python3.11+ and PowerShell; PowerShell7 is recommended. Ensure Codex, Claude Code, OpenCode, DeepSeek Harness or Antigravity already works. Obtain the selected version from the [repository](https://github.com/SssoGin/MALTS). Installation enables discovery; project setup preserves your work.
 
 ## 3. Verify the Repository Source
 
-Review remote/ref, VERSION and MALTS_RELEASE.json. Use the exact reviewed 2.2.1 tree; the current MALTS ZIP identifies its exact source revision and digest in the Release notes, while platform source archives follow their tag. See [Install](INSTALL.md) for inventory verification.
+Review remote/ref, VERSION and MALTS_RELEASE.json. Use the exact reviewed 2.2.2 tree; the current MALTS ZIP identifies its exact source revision and digest in the Release notes, while platform source archives follow their tag. See [Install](INSTALL.md) for inventory verification.
 
 Run the installation entry from the actual reviewed repository root. Keep credentials, project outputs and caches outside that distribution tree. The release identity binds exact user/repository-only inventories, so a modified or incomplete source must be corrected before planning.
 
@@ -43,6 +43,8 @@ Check that the plan selects the intended lifecycle/tool roots and preserves pers
 After activation, use the selected tool's MALTS_BOOT_PATH or adjacent Boot to discover the runtime and run Doctor. Reload the Host and inspect actual workflow/tool discovery. Only then start project work; a successfully written adapter file does not establish that the current process loaded it.
 
 ## 6. Start a Project
+
+**Joining a team?** Start a task in your own initialized member directory, even if the checkout path is different on this machine. Keep the existing v2 binding. Ask the maintainer to [set up the team entry](UPDATE.md#team-setup) with `malts-team-project-init` if the shared entry is missing. [Choose a workflow](USAGE.md#workflow-list).
 
 Example: “Use MALTS for this module migration. Inspect behavior, preserve goals/compatibility, organize stages, implement and verify. Edit this project only and protect data; decide commit/publication separately.”
 

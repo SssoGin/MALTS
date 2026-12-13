@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "capability_id": "malts.skill.team-project-init",
+  "skill_id": "malts-team-project-init",
+  "declared_name": "malts-team-project-init",
+  "projected_names": {
+    "codex": "malts-team-project-init",
+    "claude-code": "malts-team-project-init",
+    "opencode": "malts-team-project-init",
+    "deepseek-harness": "malts-team-project-init",
+    "antigravity": "malts-team-project-init"
+  },
+  "display_name": "MALTS Team Project Init",
+  "short_description": "Set up a shared team entry and weekly updates",
+  "triggers": [
+    "Set up the shared MALTS entry for a team checkout",
+    "建立或检查团队级 MALTS 项目入口"
+  ],
+  "applicability": {
+    "task_types": [
+      "project-initialization",
+      "control-artifact-setup"
+    ],
+    "modes": [
+      "single-agent",
+      "preflight",
+      "multi-agent"
+    ],
+    "conditions": [
+      "Authorized team setup in the selected checkout."
+    ],
+    "contraindications": [
+      "Ordinary member tasks and personal workspace setup."
+    ]
+  },
+  "inputs": [
+    "trusted checkout root",
+    "members directory",
+    "project name or team name",
+    "optional context manifest"
+  ],
+  "outputs": [
+    "MALTS/project.json",
+    "MALTS/README.md",
+    "MALTS/malts_team.py",
+    "root task entry instructions"
+  ],
+  "risks": {
+    "risk_class": "medium",
+    "factors": [
+      "write",
+      "scripts"
+    ],
+    "forbidden_effects": [
+      "Do not overwrite user files without authorization.",
+      "Do not infer multi-agent dispatch authorization."
+    ]
+  },
+  "required_permissions": [
+    "read-files",
+    "write-project-files"
+  ],
+  "dependencies": [
+    {
+      "id": "malts.tool.team-init",
+      "type": "file",
+      "required": true,
+      "source_relative_path": "tools/malts_team_init.py"
+    },
+    {
+      "id": "malts.tool.team",
+      "type": "file",
+      "required": true,
+      "source_relative_path": "tools/malts_team.py"
+    }
+  ],
+  "supported_tools": [
+    "codex",
+    "claude-code",
+    "opencode",
+    "deepseek-harness",
+    "antigravity"
+  ],
+  "package_variants": [
+    "local",
+    "public"
+  ],
+  "tool_metadata": {
+    "codex": {
+      "projection_type": "native",
+      "include_openai_metadata": true
+    },
+    "claude-code": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "opencode": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "deepseek-harness": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "antigravity": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    }
+  },
+  "verification": {
+    "status": "static-validated",
+    "levels": [
+      "static"
+    ],
+    "evidence_refs": [
+      "test:test_team_setup_preview_and_apply"
+    ]
+  }
+}

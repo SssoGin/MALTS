@@ -1,6 +1,6 @@
 # Use MALTS in a Project
 
-Project work begins with a checkable goal and continues through planning, execution, verification and delivery. MALTS workflows preserve the facts needed for interruption, collaboration and future review. Current version: **2.2.1**; controller protocols are in [Operations](V2_PREVIEW_USAGE.md).
+Project work begins with a checkable goal and continues through planning, execution, verification and delivery. MALTS workflows preserve the facts needed for interruption, collaboration and future review. Current version: **2.2.2**; controller protocols are in [Operations](V2_PREVIEW_USAGE.md).
 
 ## Enter an existing workspace
 
@@ -45,18 +45,22 @@ The Agent first inspects current behavior and project instructions. A useful pla
 
 This example is a decomposition pattern, not a prescribed queue for every project. Use the first active Phase only when long-workspace setup is selected; small work can complete without that overhead.
 
+<a id="workflow-list"></a>
 ## Choose the right workflow
+
+Choose one of the nine workflows below by intent. After team setup, enter an existing member workspace directly. Use individual setup only for a new project. The project update check runs once at most per eligible task and uses a seven-day cache. [Update controls](UPDATE.md#team-update).
 
 | Workflow | Use |
 |---|---|
-| malts-grill-me-preflight | Material unresolved goals, constraints or acceptance |
-| malts-project-init | Explicit lightweight project setup |
-| malts-long-project-workspace-init | First Phase-ready long setup or actual Phase/structure change |
-| malts-v2-task-workflow | Current selected task, Phase, Artifact or recovery topic |
-| malts-session-handoff | Actual continuation across executors/windows |
-| malts-single-agent-lightweight-growth | No-write assessment after relevant signals |
-| malts-project-retrospective-growth | Requested/authorized deeper review |
-| malts-multi-agent-long-task-scheduling | Authorized division of work |
+| `malts-grill-me-preflight` | Material unresolved goals, constraints or acceptance |
+| `malts-project-init` | Explicit lightweight project setup |
+| `malts-team-project-init` | Preview or prepare a shared team entry. Keep member state separate. [Setup and verification](UPDATE.md#team-setup) |
+| `malts-long-project-workspace-init` | First Phase-ready long setup or actual Phase/structure change |
+| `malts-v2-task-workflow` | Current selected task, Phase, Artifact or recovery topic |
+| `malts-session-handoff` | Actual continuation across executors/windows |
+| `malts-single-agent-lightweight-growth` | No-write assessment after relevant signals |
+| `malts-project-retrospective-growth` | Requested/authorized deeper review |
+| `malts-multi-agent-long-task-scheduling` | Authorized division of work |
 
 Use these methods within the current request; do not invoke every workflow as a mandatory chain.
 

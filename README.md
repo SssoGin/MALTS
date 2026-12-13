@@ -8,7 +8,7 @@ MALTS is an operating framework for AI Agent project work. It connects goal clar
 
 One Agent is the default executor. When independent investigation, implementation or verification helps, explicitly authorized Agents can share the work. The main Agent remains responsible for integration, acceptance and delivery. The same goals, stages, verification and recovery methods apply to both modes.
 
-The current version is **2.2.1**. This page describes MALTS as a complete system; version-specific changes and upgrade implications are in the [Changelog](CHANGELOG.md).
+The current version is **2.2.2**. This page describes MALTS as a complete system; version-specific changes and upgrade implications are in the [Changelog](CHANGELOG.md).
 
 ## Problems it addresses
 
@@ -57,14 +57,23 @@ Workflows are delivered as Skills: method packages an Agent can discover and use
 
 | Need | Workflow | Result |
 |---|---|---|
-| Establish basic records for work spanning turns | [Project Init](skills/malts-project-init/SKILL.md) · malts-project-init | Project entry, goals, acceptance and current state |
-| Resolve material goals/tradeoffs before implementation | [Preflight](skills/grill-me-preflight/SKILL.md) · malts-grill-me-preflight | Evidence-based clarification and remaining decisions |
-| Establish long work or review real stage/structure changes | [Long Workspace](skills/malts-long-project-workspace-init/SKILL.md) · malts-long-project-workspace-init | Stage/task structure and recovery entry |
-| Continue, verify or recover current work | [Task Workflow](skills/v2/malts-v2-task-workflow/SKILL.md) · malts-v2-task-workflow | Current task and relevant operational methods |
-| Continue in a new window or with another Agent | [Handoff](skills/session-handoff/SKILL.md) · malts-session-handoff | Accurate facts, preserved notes and continuation guidance |
-| Review a stage, rework or important experience | [Retrospective](skills/project-retrospective-growth/SKILL.md) · malts-project-retrospective-growth | Sourced advice or an authorized trial |
-| Check for a lesson after ordinary work | [Lightweight Growth](skills/single-agent-lightweight-growth/SKILL.md) · malts-single-agent-lightweight-growth | Brief advice or no output without a signal |
-| Carry out approved multi-Agent work | [Scheduling](skills/multi-agent-long-task-scheduling/SKILL.md) · malts-multi-agent-long-task-scheduling | Roles, resources, budgets, checkpoints and integration responsibility |
+| Establish basic records for work spanning turns | [Project Init](skills/malts-project-init/SKILL.md) · `malts-project-init` | Project entry, goals, acceptance and current state |
+| Set up or inspect a shared team checkout | [Team Project Init](skills/malts-team-project-init/SKILL.md) · `malts-team-project-init` | Shared profile, member routing and weekly entry instructions |
+| Resolve material goals/tradeoffs before implementation | [Preflight](skills/grill-me-preflight/SKILL.md) · `malts-grill-me-preflight` | Evidence-based clarification and remaining decisions |
+| Establish long work or review real stage/structure changes | [Long Workspace](skills/malts-long-project-workspace-init/SKILL.md) · `malts-long-project-workspace-init` | Stage/task structure and recovery entry |
+| Continue, verify or recover current work | [Task Workflow](skills/v2/malts-v2-task-workflow/SKILL.md) · `malts-v2-task-workflow` | Current task and relevant operational methods |
+| Continue in a new window or with another Agent | [Handoff](skills/session-handoff/SKILL.md) · `malts-session-handoff` | Accurate facts, preserved notes and continuation guidance |
+| Review a stage, rework or important experience | [Retrospective](skills/project-retrospective-growth/SKILL.md) · `malts-project-retrospective-growth` | Sourced advice or an authorized trial |
+| Check for a lesson after ordinary work | [Lightweight Growth](skills/single-agent-lightweight-growth/SKILL.md) · `malts-single-agent-lightweight-growth` | Brief advice or no output without a signal |
+| Carry out approved multi-Agent work | [Scheduling](skills/multi-agent-long-task-scheduling/SKILL.md) · `malts-multi-agent-long-task-scheduling` | Roles, resources, budgets, checkpoints and integration responsibility |
+
+### Which setup do I need?
+
+For an individual project, choose lightweight or long-project setup. To share an entry, a maintainer can ask:
+
+> Use `malts-team-project-init` to preview a team entry for Studio in this checkout. Members are under Workspaces.
+
+The Skill generates the display ID `MALTS_Studio` at the fixed path `MALTS/project.json`. Review the preview, apply the approved changes and share the entry through version control. Members with an existing v2 installation start a normal task inside their own workspace. No enrollment message is required. [Team setup and verification](docs/UPDATE.md#team-setup) · [All nine workflows](docs/USAGE.md#workflow-list).
 
 ## Core and optional capabilities: defaults
 
@@ -140,15 +149,11 @@ See [Update](docs/UPDATE.md) for tool selection and treatment of user content. I
 
 ## How the current version improves the system
 
-2.0.0 retains MALTS's overall process while strengthening state, execution and verification:
+**2.2.2 adds team project setup.** A maintainer can preview and apply a shared entry with `malts-team-project-init`. The Skill is separate from creating a member workspace. Older v2 clients can use a trusted compatibility entry. Reload an updated client to discover newly installed Skills.
 
-- **Clear current progress.** Shared services preserve/check projects, stages and tasks, bind task/plan revisions and separate reading reports from current state.
-- **Reliable interruption handling.** Separate preparation, actual execution and observed results. Investigate uncertainty instead of repeating effects or resetting consumed budgets.
-- **Stronger completion.** Check requirements, outputs, dependencies and evidence instead of trusting historical completion labels.
-- **Explicit collaboration and reuse.** Bind work, resources and budgets; preserve provenance and current eligibility for artifacts, handoffs and experience.
-- **More complete tool integration and guidance.** Add DeepSeek Harness and organize English/Chinese installation, usage, design and upgrade documentation.
-
-Continue using the goal–execution–verification–recovery–review process. Project adoption, compatibility and recovery implications are explained in [Update](docs/UPDATE.md).
+- **2.2.1** added data-only project profiles and member selection from a workspace or its descendants.
+- **2.2.0** added weekly per-project checks, a read-only task board and Growth evidence review. The project runtime can update without replacing the shared installation.
+- **Existing v2 workspaces** retain task history, plans and recovery evidence. Never rerun initialization to fix an update. See the [upgrade guide](docs/UPDATE.md#team-update) and [release history](CHANGELOG.md).
 
 ## Support and boundaries
 
@@ -183,6 +188,14 @@ Corresponding workflows maintain these records. Current workspace state remains 
 | Agent-assisted setup and checks | [Agent Installation](docs/AGENT_INSTALL.md) |
 | Current and historical version changes | [Changelog](CHANGELOG.md) |
 
+## MCP Installation And Use
+
+Installation and updates include the `malts` MCP entry for every selected Host. The installer provisions a private dependency environment, preserves unrelated settings, and tests a real stdio connection. MCP provides installed-version checks, packaged workflows, workspace readiness, Task context and current-evidence verification. Supply the current opted-in workspace for project queries; installation creates no global Project or execution rights. Restart or reconnect a Host that has not reloaded its configuration. See [MCP configuration](docs/MCP_CONFIGURATION.md).
+
+Ordinary read-only projects inherit global MCP; dedicated projects can use a stable entry retaining binding and permissions. MALTS supports preserving project configuration management and original-operation recovery for all five Hosts, with protected plans and native layer rules. Selected-reference checks protect updates and generation retirement. See [MCP configuration](docs/MCP_CONFIGURATION.md#selected-project-configuration).
+
+MALTS distinguishes native MCP scopes and installer-owned entries, reports actual same-name shadowing, and offers inheritance only when its read-only preview is applicable. See [MCP configuration](docs/MCP_CONFIGURATION.md).
+
 ## Repository contents
 
 ```text
@@ -198,7 +211,7 @@ MALTS provides reviewed legacy-workspace adoption and long-project readiness que
 
 ## Version
 
-Current release: **2.2.1**. See the [MALTS 2.2.1 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.1) for notes/optional offline ZIP and [Changelog](CHANGELOG.md) for history.
+Current release: **2.2.2**. See the [MALTS 2.2.2 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.2) for notes/optional offline ZIP and [Changelog](CHANGELOG.md) for history.
 
 ## Documentation languages
 
@@ -211,11 +224,3 @@ Some Agent methods draw on [andrej-karpathy-skills](https://github.com/multica-a
 ## License
 
 MALTS uses the [MIT License](LICENSE).
-
-### MCP Installation And Use
-
-Installation and updates include the `malts` MCP entry for every selected Host. The installer provisions a private dependency environment, preserves unrelated settings, and tests a real stdio connection. MCP provides installed-version checks, packaged workflows, workspace readiness, Task context and current-evidence verification. Supply the current opted-in workspace for project queries; installation creates no global Project or execution rights. Restart or reconnect a Host that has not reloaded its configuration. See [MCP configuration](docs/MCP_CONFIGURATION.md).
-
-Ordinary read-only projects inherit global MCP; dedicated projects can use a stable entry retaining binding and permissions. MALTS supports preserving project configuration management and original-operation recovery for all five Hosts, with protected plans and native layer rules. Selected-reference checks protect updates and generation retirement. See [MCP configuration](docs/MCP_CONFIGURATION.md#selected-project-configuration).
-
-MALTS distinguishes native MCP scopes and installer-owned entries, reports actual same-name shadowing, and offers inheritance only when its read-only preview is applicable. See [MCP configuration](docs/MCP_CONFIGURATION.md).

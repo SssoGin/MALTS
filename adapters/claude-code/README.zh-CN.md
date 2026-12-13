@@ -1,4 +1,4 @@
-# MALTS 与 Claude Code
+﻿# MALTS 与 Claude Code
 
 ## 入口与职责
 

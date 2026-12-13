@@ -1,11 +1,11 @@
 # Install MALTS
 
-Install MALTS into the Agent tools you choose. One shared core supplies project work, continuity, verification and experience workflows; each tool receives its own native entry. Current version: **2.2.1**. Installation is review-first and does not call a model, install the Host application or adopt existing projects.
+Install MALTS into the Agent tools you choose. One shared core supplies project work, continuity, verification and experience workflows; each tool receives its own native entry. Current version: **2.2.2**. Installation is review-first and does not call a model, install the Host application or adopt existing projects.
 
 ## Prerequisites
 
 - Windows with Python 3.11+ and PowerShell; PowerShell 7 is recommended. Current protected v2 content uses Windows current-user DPAPI.
-- At least one installed Host: **Codex, Claude Code, OpenCode or DeepSeek Harness**.
+- At least one installed Host: **Codex, Claude Code, OpenCode, DeepSeek Harness or Antigravity**.
 - A reviewed public repository checkout, or an explicitly verified offline package.
 - A lifecycle root outside every selected tool configuration root; a new plan path outside the distribution tree.
 
@@ -17,7 +17,7 @@ Use short, explicit roots with no ambiguous links/protected overlaps. Lifecycle 
 
 ## Repository Installation (Primary)
 
-Use a reviewed checkout of the [public repository](https://github.com/SssoGin/MALTS). Check the actual remote/ref and confirm `MALTS_RELEASE.json` and `VERSION` both identify 2.2.1. A documentation revision on `main` can retain the same version while having its own exact source-tree identity. The installer checks the actual selected tree; do not add business files or caches inside it.
+Use a reviewed checkout of the [public repository](https://github.com/SssoGin/MALTS). Check the actual remote/ref and confirm `MALTS_RELEASE.json` and `VERSION` both identify 2.2.2. A documentation revision on `main` can retain the same version while having its own exact source-tree identity. The installer checks the actual selected tree; do not add business files or caches inside it.
 
 | Host | Entry | Scope |
 |---|---|---|
@@ -37,7 +37,7 @@ The shared formal installation uses one plan. **`AllIncluded` selects Codex, Cla
 
 ### DeepSeek Harness Installation
 
-Harness shares the formal installation with Codex, Claude Code and OpenCode and uses the same entry. Create a complete five-Host plan with:
+Harness shares the formal installation with Codex, Claude Code, OpenCode and Antigravity and uses the same entry. Create a complete five-Host plan with:
 
 ```powershell
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
@@ -69,11 +69,11 @@ Do not replace a meaningful failure with a manual file copy or a success label. 
 
 ## Optional Offline Archive
 
-The current Release attachment is `MALTS-2.2.1.zip`. A same-version reissue has its own qualified package, source commit and SHA-256 in the Release notes. Verify the exact downloaded revision before offline installation. GitHub-generated source archives follow the current version tag. The current tag, qualified repository and MALTS-uploaded package should identify the same source revision, although archive layouts differ.
+The current Release attachment is `MALTS-2.2.2.zip`. A same-version reissue has its own qualified package, source commit and SHA-256 in the Release notes. Verify the exact downloaded revision before offline installation. GitHub-generated source archives follow the current version tag. The current tag, qualified repository and MALTS-uploaded package should identify the same source revision, although archive layouts differ.
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.1.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.1.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.2.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.2.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 Obtain the verifier from the matching reviewed source. Run the extracted payload's lifecycle entry with `-ReleaseRoot '<extracted-package-root>'`, then the same plan/hash sequence. Harness uses the same lifecycle entry with ReleaseRoot and every Host registered to that installation. Never copy a payload into an active generation. See [Release Archive](RELEASE_ARTIFACT.md).
@@ -142,7 +142,7 @@ The lifecycle-owned environment is under `runtime/mcp/env-<requirements-digest>`
 
 First installation needs access to the pinned Python packages. The MALTS ZIP does not bundle their wheels. An offline installation therefore needs an already verified managed environment; ambient pip configuration is not used as a package source; offline dependency failure leaves installation incomplete. The installer records installed dependency versions. It does not change PATH or install packages into another application’s environment.
 
-Reload the Host if it does not reload configuration automatically, then call `malts_installation`. It should report `MCP_READY` and version `2.2.1`. A cold connection check establishes a newly started server; it cannot switch an already running Host process. For existing project-specific endpoints and detailed diagnostics, see [MCP configuration](MCP_CONFIGURATION.md).
+Reload the Host if it does not reload configuration automatically, then call `malts_installation`. It should report `MCP_READY` and version `2.2.2`. A cold connection check establishes a newly started server; it cannot switch an already running Host process. For existing project-specific endpoints and detailed diagnostics, see [MCP configuration](MCP_CONFIGURATION.md).
 
 ### Project MCP Entries And Upgrade Checks
 
@@ -168,3 +168,7 @@ Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode a
 ## Project versions and task entry
 
 After installation, Agents that load Host instructions check for stable releases weekly in existing v2 workspaces. Pause before first use if needed. Project runtimes are stored separately without writing global configuration. See [operating instructions](UPDATE.md#team-update).
+
+## Verify workflows after installation
+
+After the client reloads, compare the active version and native Skill names with the [workflow list](USAGE.md#workflow-list). Check that `malts-team-project-init` resolves to the selected installation before setting up a shared checkout. A private project update can select new command-line tools while the already open client's picker still shows older entries. Check the original Host installation separately. [Team setup](UPDATE.md#team-setup).

@@ -1,6 +1,6 @@
 # MALTS System Overview
 
-MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.2.1**.
+MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.2.2**.
 
 ## 1. System Purpose
 
@@ -155,3 +155,14 @@ The Agent invokes one local entry per eligible task. The program checks GitHub w
 ### Project boundary
 
 The nearest MALTS/project.json describes relative layout only. Resolve one member root from the supplied path and verify its local v2 binding. An optional project reference is context only. It conveys no authority. Separate local runtime pointers preserve each workspace’s state, evidence and growth history.
+
+### Team setup and runtime selection
+
+| Layer | Scope |
+|---|---|
+| Shared installation | Supplies verified tools, native Skill discovery and MCP configuration for the selected Hosts. |
+| Team entry | The maintainer uses `malts-team-project-init` once to prepare a profile, instructions and a compatibility script. Share the entry through version control. |
+| Local project runtime | On an eligible task the original Host checks local state. A due, idle check may select a verified compatible release for this workspace. |
+| Member workspace | Holds its own binding, plans, tasks, evidence and Growth history. A shared profile does not synchronize this state. |
+
+[Set up a team](UPDATE.md#team-setup) · [Task entry and recovery](UPDATE.md#team-update) · [Design and future scope](CORE_DESIGN.md#team-runtime).

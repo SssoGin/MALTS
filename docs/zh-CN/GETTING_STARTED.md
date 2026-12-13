@@ -1,10 +1,10 @@
 # MALTS 快速开始
 
-开始使用时，选择已安装的 Agent 工具与核验 MALTS 来源，审阅安装计划、核原生加载，再定义有限项目目标。当前版本：**2.2.1**。
+开始使用时，选择已安装的 Agent 工具与核验 MALTS 来源，审阅安装计划、核原生加载，再定义有限项目目标。当前版本：**2.2.2**。
 
 ## 1. 先理解工作模型
 
-MALTS 在有限项目工作中保留目标、当前进度、证据与恢复。单 Agent 是普通路径，按实际需要选择分工和经验审阅。当前实现为 **2.2.1**。
+MALTS 在有限项目工作中保留目标、当前进度、证据与恢复。单 Agent 是普通路径，按实际需要选择分工和经验审阅。当前实现为 **2.2.2**。
 
 ### 区分初始化与日常进入
 
@@ -12,13 +12,13 @@ MALTS 在有限项目工作中保留目标、当前进度、证据与恢复。�
 
 ## 2. 选择安装来源
 
-MALTS 的已验证路径使用 Windows、Python3.11或更高版本及PowerShell，推荐PowerShell7。先确认你选择的Codex、Claude Code、OpenCode或DeepSeek Harness已能正常使用。
+MALTS 的已验证路径使用 Windows、Python3.11或更高版本及PowerShell，推荐PowerShell7。先确认你选择的Codex、Claude Code、OpenCode、DeepSeek Harness 或 Antigravity已能正常使用。
 
 从[公开仓库](https://github.com/SssoGin/MALTS)取得准备使用的版本。安装与项目设置分开：安装让工具发现MALTS，项目设置保存你要完成的工作。
 
 ## 3. 验证仓库来源
 
-审阅 remote/ref、VERSION 和 MALTS_RELEASE.json，使用准确审阅的 2.2.1 树。现行 MALTS ZIP 的来源修订和校验值见 Release 说明，平台源码归档则对应其标签。清单核验见[安装](INSTALL.md)。
+审阅 remote/ref、VERSION 和 MALTS_RELEASE.json，使用准确审阅的 2.2.2 树。现行 MALTS ZIP 的来源修订和校验值见 Release 说明，平台源码归档则对应其标签。清单核验见[安装](INSTALL.md)。
 
 从实际已审阅仓库根运行安装入口，凭据、项目输出和缓存置于分发树外。发布身份绑定准确用户/仓库专用清单，来源被修改或不完整时先纠正，再规划。
 
@@ -51,6 +51,8 @@ MALTS 的已验证路径使用 Windows、Python3.11或更高版本及PowerShell�
 激活后通过所选工具 MALTS_BOOT_PATH 或相邻 Boot 发现运行时，并运行 Doctor。重载宿主、核实际工作流/工具发现后再开始项目；适配文件写入成功不证明当前进程已加载。
 
 ## 6. 启动一个项目
+
+**加入已有团队时**，在已初始化的本人目录中布置任务即可。本机检出路径可以不同，保留既有 v2 绑定。如需共享入口，由维护者使用 `malts-team-project-init` [建立团队入口](UPDATE.md#team-setup)。[查看工作流选择表](USAGE.md#workflow-list)。
 
 向Agent说明交付、范围和验收，例如：
 

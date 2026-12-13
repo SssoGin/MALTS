@@ -1,10 +1,10 @@
 # Agent 协助安装
 
-Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **2.2.1**，检查不扩大授权。
+Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **2.2.2**，检查不扩大授权。
 
 ## 来源选择
 
-通常选择已审阅公开仓库，仅在明确固定/离线需要时使用 ZIP。核版本、身份、remote/ref 和清单，选择 Codex、Claude Code、OpenCode 或 DeepSeek Harness；默认所选工具共用一个安装生命周期。
+通常选择已审阅公开仓库，仅在明确固定/离线需要时使用 ZIP。核版本、身份、remote/ref 和清单，选择 Codex、Claude Code、OpenCode、DeepSeek Harness 或 Antigravity；默认所选工具共用一个安装生命周期。
 
 ## 必要次序
 
@@ -39,3 +39,7 @@ Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **
 ## 已安装 MCP 的集成
 
 普通安装和更新为每个所选宿主安装并启用 MCP。宿主重新加载后，通过 `malts_installation` 核验。任务工具使用当前已启用工作区；基础状态和工作流说明在项目初始化前即可读取。安装不创建项目、阶段或执行 Grant；项目专用权限仍须明确配置。工具参数、保留式更新、连接检查和恢复步骤见 [MCP 配置说明](MCP_CONFIGURATION.md)。
+
+## 安装后的工作流核对
+
+客户端重载后，按[工作流清单](USAGE.md#workflow-list)核对活动版本和原生技能名称。建立共享入口前，确认 `malts-team-project-init` 指向所选安装。项目更新可先选用新命令行工具，已打开的客户端仍可能显示旧菜单，须另核原客户端的正式安装。[建立团队入口](UPDATE.md#team-setup)。

@@ -1,4 +1,4 @@
-# MCP 配置检查与恢复
+﻿# MCP 配置检查与恢复
 
 [English](../MCP_CONFIGURATION.md) · [安装](INSTALL.md) · [生命周期](LIFECYCLE.md) · [工作区迁址](MANAGEMENT_AND_RELOCATION.md)
 

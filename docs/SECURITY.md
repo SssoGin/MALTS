@@ -1,6 +1,6 @@
 # Security
 
-Security and privacy apply to the whole MALTS workflow, installation and distribution. Current version: **2.2.1**.
+Security and privacy apply to the whole MALTS workflow, installation and distribution. Current version: **2.2.2**.
 
 ## Verify Before Use
 
@@ -61,3 +61,7 @@ New project configuration plans use current-user DPAPI for afterimages and recov
 ### Real Agent permission and evidence boundaries
 
 Real Agent qualification is not authentication of arbitrary same-user callers. Controller-owned receipts require matching bytes, identity and supported checks; no Worker MCP endpoint records qualification or launches successors. Process-local allow lists and Task-bound MCP Grants restrict mediated effects without certifying every native tool or external writer. Transport logs omit raw output, reasoning and arguments; candidate bodies remain private and protected. Host-owned session logs follow their own retention rules. See [Real Agent scheduling](AGENT_SCHEDULING.md).
+
+## Shared checkouts
+
+Review the source of a shared helper before running it. A trusted layout describes relative directories and optional project context. It cannot set a download source, grant access or choose another member. Keep local bindings, private evidence, credentials and active state databases out of shared configuration. Treat setup conflicts as review items. Use [the setup preview](UPDATE.md#team-setup) before sharing changes.

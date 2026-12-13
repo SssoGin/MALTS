@@ -1,4 +1,4 @@
-# MEMORY_WRITE_CHECKLIST
+﻿# MEMORY_WRITE_CHECKLIST
 
 > 写入长期 Skill、`AGENTS.md`、`CLAUDE.md`、等价工具指令入口或全局记忆前使用。
 
@@ -48,7 +48,7 @@
 | 全局 Skill | 跨项目可复用 |
 | `GLOBAL_MEMORY.md` | 跨项目稳定规则、模式或决策 |
 | 工具指令文件候选 | 高频、稳定、跨任务行为，适合写入 `AGENTS.md`、`CLAUDE.md` 或等价工具指令入口 |
-| 工具适配文档 | 只适用于 Claude Code、Codex、OpenCode、DeepSeek Harness 或其他工具 |
+| 工具适配文档 | 只适用于 Claude Code、Codex、OpenCode、DeepSeek Harness、Antigravity 或其他工具 |
 | 不写入 | 太具体、未验证、重复或低价值 |
 
 ## 安全

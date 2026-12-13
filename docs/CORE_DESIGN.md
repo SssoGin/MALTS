@@ -1,6 +1,6 @@
 # Multi-Agent Long-Task Scheduling and Growth System
 
-MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.2.1**.
+MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.2.2**.
 
 ## Workspace authority, entry, and concurrency
 
@@ -26,7 +26,7 @@ The design baseline is:
 - Treat experience as a sourced, bounded proposal to be tested, not an automatically permanent rule.
 - Reuse existing same-scope authorization and valid evidence; additional records and checks must serve a concrete purpose.
 - Support projects without Git. Git can improve recovery, but is not the project-state authority.
-- Keep four tool adapters around one core, with truthful limits for each actual Host/profile.
+- Keep five tool adapters around one core, with truthful limits for each actual Host/profile.
 
 These are operating objectives, not promises of universal speed, success rates or autonomous correctness.
 
@@ -102,7 +102,7 @@ MALTS has three cooperating layers:
 ```text
 Core: project/stage/task definitions, operations, evidence, artifacts and recovery
 Workflow: canonical Skills, templates, checklists, delivery and Growth methods
-Adapters: Codex | Claude Code | OpenCode | DeepSeek Harness
+Adapters: Codex | Claude Code | OpenCode | DeepSeek Harness | Antigravity
 ```
 
 The core provides common contracts. Workflows tell an Agent how to use them for a selected goal. Adapters map that shared behavior to the actual Host's loading and tools. One immutable `MALTS_ROOT` contains canonical implementations; tool-local `malts-*` discovery bridges point there rather than carrying competing implementations.
@@ -117,7 +117,7 @@ The boundaries correspond to different failure modes. A workflow can misundersta
 
 The implementation places domain services behind a common request dispatcher (`tools/v2_service.py`). CLI and MCP expose these contracts through different permission surfaces. A controller can prepare authorized state changes, while a Host-bound worker endpoint exposes only its configured action set and binds its project/actor identity. Sharing a domain service does not make those two entry points interchangeable authorities.
 
-One canonical Skill body reduces conflicting copies of operating rules. Native discovery bridges still differ because the four Hosts have different configuration/loading conventions. When discovery fails, inspect the bridge, target runtime and actual Host loading separately; copying another tool's files into the root does not resolve the identity chain.
+One canonical Skill body reduces conflicting copies of operating rules. Native discovery bridges still differ because the five Hosts have different configuration/loading conventions. When discovery fails, inspect the bridge, target runtime and actual Host loading separately; copying another tool's files into the root does not resolve the identity chain.
 
 ## Activation Model
 
@@ -443,8 +443,9 @@ MALTS does not automatically install a timer, watch context or grant future work
 | Claude Code | Managed `CLAUDE.md`, native commands/agents/Skills | Install/Update `-Tool ClaudeCode` |
 | OpenCode | Managed `AGENTS.md` and native config/Skills | Install/Update `-Tool OpenCode` |
 | DeepSeek Harness | `.dsh/MALTS_BOOT.md`, native Harness workflow/profile entry | Shared default lifecycle, `-Tool DeepSeekHarness` / `-ToolRootDeepSeekHarness` |
+| Antigravity | `.gemini/config/MALTS_BOOT.md`, native Skills and MCP | Shared lifecycle, `-ToolRootAntigravity`. Read-only CLI review uses a separate profile. |
 
-All four use the same core contracts. `AllIncluded` in Install/Update selects all five Hosts. A shared installation has one active generation and registry; Host configuration roots and project state remain separate. See [Install](INSTALL.md) for an executable selection guide.
+All five use the same core contracts. `AllIncluded` in Install/Update selects all five Hosts. A shared installation has one active generation and registry; Host configuration roots and project state remain separate. See [Install](INSTALL.md) for an executable selection guide.
 
 MALTS owns only marked managed instruction blocks; surrounding text remains user-owned. Merge idempotently, preserve personal content and stop on ambiguous ownership. Reload each Host and check actual native discovery. CLI, Web and Desktop qualification are not interchangeable. Current DeepSeek evidence is scoped to Windows Desktop 0.2.0-rc.2; GUI model cancellation remains uncertified.
 
@@ -488,7 +489,7 @@ Acceptance asks whether the agreed result is usable within its stated scope:
 - Reports/handoffs preserve manual content and explain remaining work without becoming authority.
 - Experience reuse has eligible sources, applicable trials and a withdrawal path.
 - Installation, workspace adoption, native Host behavior and whole-plan acceptance are reported separately.
-- Four adapters have installation entries, with actual qualification limits stated.
+- Five adapters have installation entries, with actual qualification limits stated.
 
 Installation success, a version label, component tests or an old receipt cannot establish all these claims. Use current task/phase verification for the declared scope. No universal speedup or savings claim follows from acceptance.
 
@@ -615,3 +616,16 @@ Original Boot is the fallback. A feed cache is keyed by installation and an acti
 ### Project boundary
 
 The nearest MALTS/project.json describes relative layout only. Resolve one member root from the supplied path and verify its local v2 binding. An optional project reference is context only. It conveys no authority. Separate local runtime pointers preserve each workspace’s state, evidence and growth history.
+
+<a id="team-runtime"></a>
+### Team entry contract
+
+The setup Skill owns a bounded file plan. A preview checks the shared root, relative member container, optional context and conflicting files. The maintainer reviews the changes and applies them. A clean repeat preview reports `CURRENT`. Separate this check from the runtime locator and the member's v2 readiness check. A display ID grants no identity or authority.
+
+Task entry resolves a member first. A local clock avoids routine network access. If a compatible update is due, verify the stable ZIP and its payload before selecting a workspace-local pointer. Recheck binding, Task revision and recovery state with that runtime. Retain the original Host root for future entry. A busy or offline workspace keeps its verified version. A blocked or uncertain effect requires review. [Commands](UPDATE.md#team-update).
+
+### Future design under discussion
+
+The available `board` command returns a read-only view. A graphical workbench, conversations with attachments and automatic controller selection are proposals. A future controller could be fixed globally, selected per project or task, or chosen from qualified candidates. Execution could start within existing authorization or wait for plan review. Neither choice expands permissions.
+
+A future team service would need separate project, member, device and resource identities, explicit sharing policies and auditable handoffs. Local paths, credentials, private conversations and live databases stay local by default. Cross-device scheduling and a team service are outside this release.
