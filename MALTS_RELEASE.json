@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "release_id": "MALTS-2.1.7",
-  "version": "2.1.7",
-  "release_tag": "v2.1.7",
-  "source_tree_sha256": "46636AA327455453FA469ACC639BA266672AF6A10D107CCF4F7764EF3024BA4B",
-  "user_file_count": 289,
+  "release_id": "MALTS-2.2.0",
+  "version": "2.2.0",
+  "release_tag": "v2.2.0",
+  "source_tree_sha256": "C2D753E06DD6ABAEF2FB230C6BA927BE1D0A36E112DF8C4BE38782B520D88989",
+  "user_file_count": 291,
   "repository_only_paths": [
     ".gitattributes",
     ".github/workflows/ci.yml",
     ".gitignore",
     "MALTS_RELEASE.json"
   ],
-  "created_at": "2026-11-23T17:58:29Z"
+  "created_at": "2026-12-13T10:53:22Z"
 }

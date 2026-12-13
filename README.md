@@ -8,7 +8,7 @@ MALTS is an operating framework for AI Agent project work. It connects goal clar
 
 One Agent is the default executor. When independent investigation, implementation or verification helps, explicitly authorized Agents can share the work. The main Agent remains responsible for integration, acceptance and delivery. The same goals, stages, verification and recovery methods apply to both modes.
 
-The current version is **2.1.7**. This page describes MALTS as a complete system; version-specific changes and upgrade implications are in the [Changelog](CHANGELOG.md).
+The current version is **2.2.0**. This page describes MALTS as a complete system; version-specific changes and upgrade implications are in the [Changelog](CHANGELOG.md).
 
 ## Problems it addresses
 
@@ -122,6 +122,8 @@ See [Getting Started](docs/GETTING_STARTED.md) for a runnable first example and 
 
 ## Updating an existing installation
 
+Existing v2 workspaces use weekly project updates at task entry. No enrollment or reinitialization is required. See [automatic updates](docs/UPDATE.md#team-update).
+
 Create an update plan from the repository version you intend to use:
 
 ```powershell
@@ -196,7 +198,7 @@ MALTS provides reviewed legacy-workspace adoption and long-project readiness que
 
 ## Version
 
-Current release: **2.1.7**. See the [MALTS 2.1.7 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.1.7) for notes/optional offline ZIP and [Changelog](CHANGELOG.md) for history.
+Current release: **2.2.0**. See the [MALTS 2.2.0 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.0) for notes/optional offline ZIP and [Changelog](CHANGELOG.md) for history.
 
 ## Documentation languages
 

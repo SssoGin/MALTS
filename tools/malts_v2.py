@@ -133,7 +133,7 @@ def main(argv=None):
     mcp_config.add_argument('--enable-write',action='store_true')
     mcp_config.add_argument('--allow-protected-input-capture',action='store_true')
     mcp_config.add_argument('--task-id');mcp_config.add_argument('--task-revision',type=int);mcp_config.add_argument('--dispatch-id')
-    mcp_config.add_argument('--workflow-topic',choices=['phase','artifact','recovery'])
+    mcp_config.add_argument('--workflow-topic',choices=['phase','artifact','recovery','growth'])
     mcp_config.add_argument('--check',type=Path,help='Read-only comparison with a deployed Host configuration file')
     mcp_config.add_argument('--stable',action='store_true',help='Use the installed launcher while retaining the fixed project policy')
     adopted=sub.add_parser('workspace')

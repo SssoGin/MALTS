@@ -24,7 +24,7 @@ class CodexReadOnlyProfile:
             if value is not None and (not isinstance(value,str) or not value or len(value)>128 or '\0' in value):raise ValueError('Invalid selected model/effort')
         self.executable_sha256=executable_sha256;self.model=model;self.effort=effort
         if (review_topic is None)!=(review_input_file is None):raise ValueError('Focused review needs its exact controller input')
-        if review_topic is not None and (type(review_topic) is not str or review_topic not in {'phase','artifact','recovery'}):
+        if review_topic is not None and (type(review_topic) is not str or review_topic not in {'phase','artifact','recovery','growth'}):
             raise ValueError('Unsupported focused review topic')
         self.review_topic=review_topic;self.review_input=None
         self.guards=[];servers=set()

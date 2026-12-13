@@ -65,6 +65,10 @@
         "deepseek-harness": {
           "type": "string",
           "pattern": "^malts-[a-z0-9][a-z0-9-]+$"
+        },
+        "antigravity": {
+          "type": "string",
+          "pattern": "^malts-[a-z0-9][a-z0-9-]+$"
         }
       }
     },
@@ -288,7 +292,8 @@
           "claude-code",
           "opencode",
           "deepseek-harness",
-          "deepseek-desktop"
+          "deepseek-desktop",
+          "antigravity"
         ]
       }
     },
@@ -322,6 +327,9 @@
           "$ref": "#/$defs/toolMetadata"
         },
         "deepseek-harness": {
+          "$ref": "#/$defs/toolMetadata"
+        },
+        "antigravity": {
           "$ref": "#/$defs/toolMetadata"
         }
       }

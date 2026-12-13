@@ -115,7 +115,7 @@ class BoundProject:
             if not isinstance(value,str) or not value.strip(): raise ValueError('Host bindings must be explicit')
         self.project_id=project_id; self.actor=actor; self.authority_ref=authority_ref
         self.enable_write=enable_write
-        if workflow_topic is not None and (type(workflow_topic) is not str or workflow_topic not in {'phase','artifact','recovery'}):
+        if workflow_topic is not None and (type(workflow_topic) is not str or workflow_topic not in {'phase','artifact','recovery','growth'}):
             raise ValueError('Unsupported workflow reference scope')
         if workflow_topic is not None and enable_write:raise ValueError('Scoped workflow reference is read-only')
         self.workflow_topic=workflow_topic
@@ -209,7 +209,8 @@ class BoundProject:
         paths={'task':'skills/v2/malts-v2-task-workflow/SKILL.md',
                'phase':'skills/malts-long-project-workspace-init/references/v2-phase.md',
                'artifact':'skills/malts-long-project-workspace-init/references/v2-artifact.md',
-               'recovery':'skills/malts-long-project-workspace-init/references/v2-recovery.md'}
+               'recovery':'skills/malts-long-project-workspace-init/references/v2-recovery.md',
+               'growth':'skills/malts-long-project-workspace-init/references/v2-growth.md'}
         if not isinstance(topic,str) or topic not in paths:raise ValueError('Invalid workflow topic')
         if self.workflow_topic is not None and topic!=self.workflow_topic:raise PermissionError('Workflow reference is outside the selected read scope')
         path=Path(__file__).resolve().parents[1]/paths[topic]
@@ -367,7 +368,7 @@ def build_server(policy):
     schemas={
         'malts_entry_status':{'type':'object','properties':{'verify_package':{'type':'boolean'}},'additionalProperties':False},
         'malts_actions':empty,
-        'malts_workflow':{'type':'object','properties':{'topic':{'type':'string','enum':[policy.workflow_topic] if policy.workflow_topic is not None else ['task','phase','artifact','recovery']}},'additionalProperties':False},
+        'malts_workflow':{'type':'object','properties':{'topic':{'type':'string','enum':[policy.workflow_topic] if policy.workflow_topic is not None else ['task','phase','artifact','recovery','growth']}},'additionalProperties':False},
         'malts_verify_task':{'type':'object','properties':{'task_id':{'type':'string'}},'required':['task_id'],'additionalProperties':False},
         'malts_context':{'type':'object','properties':{'task_id':{'type':'string'},'operation_id':{'type':'string','minLength':1,'maxLength':4096},'limit':{'type':'integer','minimum':1,'maximum':100},'cursor':{'type':['object','null']},'session_workspace':{'type':'string','description':'Agent-reported current chat workspace, when known; does not change the fixed project binding.'}},'required':['task_id'],'additionalProperties':False},
         'malts_request':{'type':'object','properties':{'action':{'type':'string','enum':sorted(policy.client_actions())},'arguments':{'type':'object'}},'required':['action','arguments'],'additionalProperties':False},
@@ -378,7 +379,7 @@ def build_server(policy):
         descriptions={'malts_actions':'Inspect the pinned project policy and available action arguments.',
             'malts_entry_status':'Read the bound project entry and optional installed package integrity. Uses the configured tool root; exposes safe cause codes and grants no execution.',
             'malts_verify_task':'Recheck current Task acceptance evidence within the bound scope. Preserves history and grants no execution permission.',
-            'malts_workflow':'Read one packaged workflow: task (default), phase, artifact or recovery. Select the topic for the requested work instead of searching the whole guide. No file paths or operation permission.',
+            'malts_workflow':'Read one packaged workflow: task (default), phase, artifact, recovery or growth. Select the topic for the requested work instead of searching the whole guide. No file paths or operation permission.',
             'malts_context':'Read current Task state; pass operation_id for its exact recovery route and original result-recording contract. This read grants no authority.',
             'malts_request':'Execute one configured action under existing Grants. Keep stable business IDs; inspect unknown effects after interruption.'}
         return [types.Tool(name=name,description=descriptions[name],inputSchema=schemas[name],
@@ -428,7 +429,7 @@ def main(argv=None):
     parser.add_argument('--allow-protected-input-capture',action='store_true')
     parser.add_argument('--tool-root',type=Path)
     parser.add_argument('--task-id');parser.add_argument('--task-revision',type=int);parser.add_argument('--dispatch-id')
-    parser.add_argument('--workflow-topic',choices=['phase','artifact','recovery'])
+    parser.add_argument('--workflow-topic',choices=['phase','artifact','recovery','growth'])
     args=parser.parse_args(argv)
     try:
         policy=BoundProject(**vars(args))

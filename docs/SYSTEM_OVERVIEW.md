@@ -1,6 +1,6 @@
 # MALTS System Overview
 
-MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.1.7**.
+MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.2.0**.
 
 ## 1. System Purpose
 
@@ -147,3 +147,7 @@ Use [Getting Started](GETTING_STARTED.md), then [Usage](USAGE.md). Inspect exist
 ## Workspace Management Data and Migration
 
 Ordinary new workspaces use `workspace-init` to place task state, managed evidence and recovery data under an owned `.malts` directory; explicit external layouts remain supported. Installation updates do not move existing projects. Healthy adopted stores can relocate through a read-only plan, backup/restore, current-effect review and formal forward switch. The new epoch does not restore old Grants/acceptance or activate a Phase automatically. Retain old stores, external historical references and source capsules according to their actual dependencies. See [workspace management and store relocation](MANAGEMENT_AND_RELOCATION.md) for steps and limits.
+
+## Project versions and task entry
+
+The Agent invokes one local entry per eligible task. The program checks GitHub when due and selects a private runtime per workspace. A trusted checkout can distribute the entry to older clients. The board exposes task evidence and recovery leads. See [operating instructions](UPDATE.md#team-update).

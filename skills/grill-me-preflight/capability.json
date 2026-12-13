@@ -7,7 +7,8 @@
     "codex": "malts-grill-me-preflight",
     "claude-code": "malts-grill-me-preflight",
     "opencode": "malts-grill-me-preflight",
-    "deepseek-harness": "malts-grill-me-preflight"
+    "deepseek-harness": "malts-grill-me-preflight",
+    "antigravity": "malts-grill-me-preflight"
   },
   "display_name": "MALTS Grill-Me Preflight",
   "short_description": "Expose assumptions, boundaries, tradeoffs, and criteria",
@@ -62,7 +63,8 @@
     "codex",
     "claude-code",
     "opencode",
-    "deepseek-harness"
+    "deepseek-harness",
+    "antigravity"
   ],
   "package_variants": [
     "local",
@@ -82,6 +84,10 @@
       "include_openai_metadata": false
     },
     "deepseek-harness": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "antigravity": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

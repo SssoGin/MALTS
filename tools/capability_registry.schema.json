@@ -486,7 +486,8 @@
               "claude-code",
               "opencode",
               "deepseek-harness",
-              "deepseek-desktop"
+              "deepseek-desktop",
+              "antigravity"
             ]
           }
         },
@@ -519,7 +520,8 @@
             "claude-code",
             "opencode",
             "deepseek-harness",
-            "deepseek-desktop"
+            "deepseek-desktop",
+            "antigravity"
           ]
         },
         "projection": {
@@ -622,6 +624,13 @@
               ]
             },
             "deepseek-harness": {
+              "enum": [
+                "hidden",
+                "advisory",
+                "visible"
+              ]
+            },
+            "antigravity": {
               "enum": [
                 "hidden",
                 "advisory",
@@ -766,7 +775,8 @@
             "claude-code",
             "opencode",
             "deepseek-harness",
-            "deepseek-desktop"
+            "deepseek-desktop",
+            "antigravity"
           ]
         },
         "projection": {
@@ -841,7 +851,8 @@
             "opencode",
             null,
             "deepseek-harness",
-            "deepseek-desktop"
+            "deepseek-desktop",
+            "antigravity"
           ]
         },
         "evidence_ref": {

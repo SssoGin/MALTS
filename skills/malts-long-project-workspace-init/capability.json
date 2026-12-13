@@ -7,7 +7,8 @@
     "codex": "malts-long-project-workspace-init",
     "claude-code": "malts-long-project-workspace-init",
     "opencode": "malts-long-project-workspace-init",
-    "deepseek-harness": "malts-long-project-workspace-init"
+    "deepseek-harness": "malts-long-project-workspace-init",
+    "antigravity": "malts-long-project-workspace-init"
   },
   "display_name": "MALTS Long Project Workspace Init",
   "short_description": "Initialize, recover, and govern long workspaces",
@@ -218,7 +219,8 @@
     "codex",
     "claude-code",
     "opencode",
-    "deepseek-harness"
+    "deepseek-harness",
+    "antigravity"
   ],
   "package_variants": [
     "local",
@@ -238,6 +240,10 @@
       "include_openai_metadata": false
     },
     "deepseek-harness": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "antigravity": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

@@ -10,7 +10,8 @@ from v2_mcp import BoundProject,safe_error,project_access
 WORKFLOWS={'task':'skills/v2/malts-v2-task-workflow/SKILL.md',
            'phase':'skills/malts-long-project-workspace-init/references/v2-phase.md',
            'artifact':'skills/malts-long-project-workspace-init/references/v2-artifact.md',
-           'recovery':'skills/malts-long-project-workspace-init/references/v2-recovery.md'}
+           'recovery':'skills/malts-long-project-workspace-init/references/v2-recovery.md',
+           'growth':'skills/malts-long-project-workspace-init/references/v2-growth.md'}
 
 class InstalledPolicy:
     def __init__(self,tool_root,discovery):
@@ -91,7 +92,7 @@ def build_server(policy):
         'malts_verify_task':{'type':'object','properties':{'workspace':workspace,'task_id':{'type':'string'}},'required':['task_id'],'additionalProperties':False}}
     descriptions={
         'malts_installation':'Check the installed MALTS version and MCP readiness. Does not need a project or create state.',
-        'malts_workflow':'Read one packaged task, phase, artifact or recovery workflow. No implicit execution authority.',
+        'malts_workflow':'Read one packaged task, phase, artifact, recovery or growth workflow. No implicit execution authority.',
         'malts_entry_status':'Inspect the current workspace binding and readiness. Supply the Agent current workspace explicitly when startup cwd differs.',
         'malts_actions':'Inspect the existing project read-only contract; no Grants or write permission are issued.',
         'malts_context':'Read bounded Task context in the current opted-in workspace. Supply the selected project workspace and, when known, session_workspace. Use operation_id for exact original-operation recovery guidance. A successful read does not prove its write endpoint is connected.',

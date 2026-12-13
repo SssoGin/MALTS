@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2.0 — 2026-12-13
+
+### English
+
+Windows v2 workspaces now check stable releases on the first eligible task after seven days. No enrollment prompt is needed for project updates. A verified private runtime can serve that project without changing editor settings. Offline or busy workspaces keep their working version. Shared installation changes remain separate.
+
+Added a read-only task board, a Growth workflow reference and five-host capability metadata. Completed neutral trials remain visible without vetoing later successful evidence. Harmful evidence continues to block validation. Existing v2 workspaces retain their state and never run initialization during an update.
+
+### 简体中文
+
+Windows 上的 v2 工作区默认每七天在首次符合条件的任务前检查稳定版。无需发送启用指令。新版通过验证后供当前项目单独使用，保留编辑器设置。离线或忙碌时继续使用可用版本。共享安装的升级单独管理。
+
+增加只读任务看板、成长工作流参考和五端技能元数据。已结束的中性试验保留记录，允许后续独立成功证据参与审查。有害结果仍然阻止验证。已有 v2 工作区保留状态，升级不会重新初始化。
+
 ## v2.1.7 — 2026-11-24
 
 ### English

@@ -1,6 +1,6 @@
 # Multi-Agent Long-Task Scheduling and Growth System
 
-MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.1.7**.
+MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.2.0**.
 
 ## Workspace authority, entry, and concurrency
 
@@ -607,3 +607,7 @@ The existing HostExecutions service owns dispatch identity, Task revision, admis
 Each Codex native responsibility has a separate route identity. Read-only roles produce plans, findings, reviewed experience candidates or verification; the Worker proposes bounded UTF-8 changes. Because native spawn cannot accept a per-dispatch MCP configuration, a trusted controller checks the retained proposal and original dispatch, Task revision, captured runtime binding and existing Grant before using the file adapters. Updates retain a reviewed preimage and repeated completed operations do not execute again. A native close-tool exception is retained as failure evidence; only a subsequent actual shutdown/not-found observation settles that session. These mechanisms preserve the controller-mediated effect boundary and do not establish whole-Host isolation. See the native proposal and recovery sections of [Real Agent scheduling](AGENT_SCHEDULING.md#42-native-responsibilities-and-reviewed-worker-changes).
 
 The Task context presents endpoint access and recovery as distinct facts. An optional chat directory is caller-reported and compared only as a normalized path; the service does not infer another MCP connection from files on disk. Pending operations have a separately bounded view so an older history page cannot hide them. That view uses registered facts only, avoiding changing query timestamps in the input to stable handoff fingerprints. A lease deadline remains a recorded expiry, not evidence of writer shutdown or completed business effects.
+
+## Project versions and task entry
+
+Original Boot is the fallback. A feed cache is keyed by installation and an active pointer by workspace. Digest, bootstrap, runtime contract, phase plan, task dependencies, installation plan hash and cold connection must pass before atomic selection. Interrupted candidates stay unselected. Neither a cached version nor a task view grants write access. See [operating instructions](UPDATE.md#team-update).

@@ -7,7 +7,8 @@
     "codex": "malts-project-retrospective-growth",
     "claude-code": "malts-project-retrospective-growth",
     "opencode": "malts-project-retrospective-growth",
-    "deepseek-harness": "malts-project-retrospective-growth"
+    "deepseek-harness": "malts-project-retrospective-growth",
+    "antigravity": "malts-project-retrospective-growth"
   },
   "display_name": "MALTS Project Retrospective Growth",
   "short_description": "Recommend or run evidence-based project retrospectives",
@@ -93,7 +94,8 @@
     "codex",
     "claude-code",
     "opencode",
-    "deepseek-harness"
+    "deepseek-harness",
+    "antigravity"
   ],
   "package_variants": [
     "local",
@@ -113,6 +115,10 @@
       "include_openai_metadata": false
     },
     "deepseek-harness": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "antigravity": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

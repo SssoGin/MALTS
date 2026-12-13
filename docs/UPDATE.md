@@ -1,14 +1,30 @@
 # Update MALTS
 
-An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.1.7**.
+An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.2.0**.
 
 ## Before Updating
 
-Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.1.7**.
+Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.2.0**.
 
 Compare the active source kind/hash, intended repository/package identity and actual selected tool roots. Identify whether a normal version update or same-version content consolidation is needed. Preserve required transaction snapshots and project backups for their different recovery purposes.
 
 Check relevant writers and unsettled effects before changing shared installations. Do not use PAUSED or a missing response as process-stop evidence. A documentation-only update may reuse unchanged runtime behavior results, but the new payload identity, instructions and installed correspondence require current checks.
+
+<a id="team-update"></a>
+## Team updates
+
+Windows, Python 3.11+, PowerShell 7 and an existing v2 installation. Personal and team workspaces use the same default. A trusted checkout can supply the script and instructions for older clients. Host permissions for local execution, cache and network still apply. Read-only requests and opening a folder do not trigger updates. No background service.
+
+```powershell
+python -I -B tools/malts_team.py project --workspace "<local-workspace>" --tool-root "<original-host-root>" --idle
+```
+
+- Run once at the start of a new task. Include `--idle` only when related writers are idle. Use local Boot and the verified state directory for early standalone stores. Do not scan peers or rewrite bindings.
+- Enabled by default. The first eligible task after seven days refreshes release metadata shared per user and installation. Failures back off one hour. Only a stable v2 release from SssoGin/MALTS with one matching ZIP and a GitHub SHA-256 is accepted. This trusts the publishing account and HTTPS, without a separate signature. Workspace data stays local.
+- A separate version under `%LOCALAPPDATA%/MALTS/projects` reuses matching managed dependencies when possible. Otherwise package setup may need the network. Keep prior versions until recovery references are reviewed. No downgrade, migration or workspace initialization.
+- If tool_root is returned, read its MALTS_BOOT.md, run corresponding lifecycle discovery and verify the version, existing workspace and task. Use the selected CLI and canonical skills. Live MCP sessions and native pickers do not switch automatically. Use the selected CLI or reconnect as needed. Start the next check from the original Host. Use the verified fallback when busy or offline. Investigate BLOCKED before proceeding. Never replay unknown effects.
+- On user request replace project with `pause`, `resume` or `hold`. Pause and hold stop project checks until resumed. Neither freezes external installations. Use `board --task-id <ID>` for a read-only queue page, phase, verification and recovery view on the selected installation. A page is not complete history.
+- Separate shared installation mode requires approval. Enroll each workspace with `enable --stable` or choose a target with `enable --pin 2.2.0`. Use `enter --idle` to update registered Hosts, `now --idle` for an early check or `disable` to withdraw enrollment. Only enrolled workspaces are checked as a group. For unsettled changes inspect pending.json under `%LOCALAPPDATA%/MALTS/team-v1` and the [lifecycle journals](LIFECYCLE.md). Resolve the original transaction first. Use one update strategy at a time.
 
 ## Repository Update Review
 
@@ -118,7 +134,7 @@ After updating the controller or Host, inspect the selected execution route and 
 
 The installer also distinguishes an unowned MCP entry, a modified managed entry and formatting-only drift. Formatting reconciliation remains an explicit plan against the exact installed source; semantic user changes are still protected.
 
-The offline bootstrap verifier now checks v2.1.7 archives with matching internal version and tag. The release lint validates both values to catch future drift.
+The offline bootstrap verifier now checks v2.2.0 archives with matching internal version and tag. The release lint validates both values to catch future drift.
 
 ### Antigravity
 

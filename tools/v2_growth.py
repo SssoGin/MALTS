@@ -258,7 +258,17 @@ class Growth:
                     helped_tasks.add(task_id)
                     keys.update(trial_keys)
                 reports.append({'trial_id':trial_id,'task_id':task_id,'eligible_helped':not reasons,'reasons':sorted(reasons)})
-                blockers.update(reasons)
+                # Keep every trial in the assessment digest. A resolved neutral
+                # or inconclusive result is not positive evidence and does not
+                # veto later independent successes. Never hide counterevidence,
+                # mixed claims or missing/revoked evidence in the active epoch.
+                if execution_epoch != epoch:
+                    continue
+                outcomes_here = {r[3] for r in records}
+                if outcomes_here and outcomes_here <= {'neutral', 'inconclusive'}:
+                    blockers.update(reasons - {'NON_HELPFUL_OR_CONFLICTING_OUTCOME'})
+                else:
+                    blockers.update(reasons)
             if len(helped_tasks)<2 or len(keys)<2: blockers.add('INSUFFICIENT_DISTINCT_FUTURE_EVIDENCE')
             result={'candidate_id':candidate_id,'state':candidate[1],'trial_count':len(trials),'outcome_counts':counts,
                     'eligible_helped_task_count':len(helped_tasks),'declared_independence_key_count':len(keys),
