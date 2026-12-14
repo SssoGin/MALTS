@@ -1,10 +1,10 @@
 # Agent-Assisted Installation
 
-An Agent can inspect and execute the user’s approved MALTS installation/update. Current version is **2.2.2**; inspection does not expand the authorization.
+An Agent can inspect and execute the user’s approved MALTS installation/update. Current version is **2.3.0**; inspection does not expand the authorization.
 
 ## Source Selection
 
-Choose the reviewed public repository normally; ZIP only for an explicit fixed/offline need. Verify actual version, identity, remote/ref and inventory. Select Codex, Claude Code, OpenCode, DeepSeek Harness or Antigravity in the default shared lifecycle.
+Choose the reviewed public repository normally; ZIP only for an explicit fixed/offline need. Verify actual version, identity, remote/ref and inventory. Select Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity or Qoder International in the default shared lifecycle.
 
 ## Required Sequence
 
@@ -22,7 +22,7 @@ Reuse the approved same-scope batch without repeated confirmation. Installation 
 
 ## Capability Projection Verification
 
-MALTS native bridges and marked instructions resolve the shared implementation. Check actual Skills/MCP after reload, not just configuration/file presence. AllIncluded selects all five; Harness uses ToolRootDeepSeekHarness and the default shared lifecycle. Native behavior proof remains separate.
+After reloading, verify actual native instructions, Skills and MCP. Verify model behavior separately. `AllIncluded` keeps the original five Hosts. For all six, also pass `-ToolRootQoder (Join-Path $HOME '.qoder')`. Use the actual root if customized.
 
 ## Privacy and Purity
 
@@ -43,3 +43,7 @@ MCP is installed and enabled for every selected Host as part of ordinary install
 ## Verify workflows after installation
 
 After the client reloads, compare the active version and native Skill names with the [workflow list](USAGE.md#workflow-list). Check that `malts-team-project-init` resolves to the selected installation before setting up a shared checkout. A private project update can select new command-line tools while the already open client's picker still shows older entries. Check the original Host installation separately. [Team setup](UPDATE.md#team-setup).
+
+## 2.3.0 maintenance
+
+For a requested offline install, verify the wheel set and bind both the directory and its reviewed SHA-256 to the plan. Never switch to an online dependency source after a failed offline check. See [offline setup](INSTALL.md#offline-wheels).

@@ -8,7 +8,7 @@ MALTS is an operating framework for AI Agent project work. It connects goal clar
 
 One Agent is the default executor. When independent investigation, implementation or verification helps, explicitly authorized Agents can share the work. The main Agent remains responsible for integration, acceptance and delivery. The same goals, stages, verification and recovery methods apply to both modes.
 
-The current version is **2.2.2**. This page describes MALTS as a complete system; version-specific changes and upgrade implications are in the [Changelog](CHANGELOG.md).
+This guide covers **MALTS 2.3.0**. See the [Changelog](CHANGELOG.md) for changes and upgrade guidance.
 
 ## Problems it addresses
 
@@ -39,7 +39,7 @@ Start from the current task and relevant inputs instead of rereading history. Pr
 
 ### 4. Use multiple Agents when appropriate
 
-The [real-Agent controller](docs/AGENT_SCHEDULING.md) connects five CLI Hosts and a separate Codex native relay to the same Task and budget services. Ordinary delegation requires matching evidence for the selected route, mode and reviewed inputs. Installation does not launch an Agent or certify a route. Codex native responsibilities include Planner, Explorer, Memory Curator, Verifier and Worker, each with its own input-bound qualification. A native Worker returns a file-change proposal for controller review; the controller applies permitted creation or protected updates using the existing Task and Grant.
+The [real-Agent controller](docs/AGENT_SCHEDULING.md) connects six CLI Hosts and a separate Codex native relay to the same Task and budget services. Ordinary delegation requires matching evidence for the selected route, mode and reviewed inputs. Installation does not launch an Agent or certify a route. Codex native responsibilities include Planner, Explorer, Memory Curator, Verifier and Worker, each with its own input-bound qualification. A native Worker returns a file-change proposal for controller review; the controller applies permitted creation or protected updates using the existing Task and Grant.
 
 Delegate separable investigation, implementation or verification with explicit goals, inputs, edit scope, outputs and verification responsibilities. Consider invocation budgets, shared resources and integration costs. Continue with one Agent when there is no useful separation.
 
@@ -99,17 +99,21 @@ The Skill generates the display ID `MALTS_Studio` at the fixed path `MALTS/proje
 
 **Recovery-sensitive engineering.** Keep exact project state/backups and identify what occurred, what remains uncertain and what the next executor can do.
 
-## One formal installation for five Hosts
+## One shared installation for six clients
 
-Codex, Claude Code, OpenCode, DeepSeek Harness and Antigravity share one formal MALTS installation under `~/.agent-system/lifecycle` by default. They use one version and exact content identity, with one plan for installation updates, diagnosis and recovery.
+Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity and Qoder International share one formal MALTS installation under `~/.agent-system/lifecycle` by default. They use one version and exact content identity, with one plan for installation updates, diagnosis and recovery.
 
-Host configuration roots remain `~/.codex`, `~/.claude`, `~/.config/opencode`, `~/.dsh` and `~/.gemini/config`. Accounts, model settings, sessions and native tools remain owned by each Host; sharing MALTS does not merge them or automatically change project state. `AllIncluded` selects all five; provide actual paths when Host roots differ from the defaults.
+[DeepSeek Harness Desktop and CLI](adapters/deepseek-harness/README.md) · [Antigravity Desktop and review](adapters/antigravity/README.md) · [Qoder International](adapters/qoder/README.md)
+
+Each client keeps its account, sessions, model settings and tools. The default configuration roots are `~/.codex`, `~/.claude`, `~/.config/opencode`, `~/.dsh`, `~/.gemini/config` and `~/.qoder`. The installer manages the selected entries only.
 
 Antigravity Desktop can delegate a read-only review through the separate `agy` CLI and collect its result in chat. The CLI requires sign-in and a matching route qualification. [Dispatch and configuration](docs/AGENT_SCHEDULING.md#antigravity-cli)
 
+Qoder International is optional. Choose `-Tool Qoder` for a new single-client plan. `AllIncluded` keeps the original five Hosts. For all six, also pass `-ToolRootQoder (Join-Path $HOME '.qoder')`. Use the actual root if customized. Only use the review profile with matching qualification. Live model behavior is unverified.
+
 ## Start using MALTS
 
-The verified installation path uses Windows and Python3.11+; PowerShell7 is recommended. Supported Agent tools are Codex, Claude Code, OpenCode, DeepSeek Harness and Antigravity, which should already be usable.
+The verified installation path uses Windows and Python3.11+; PowerShell7 is recommended. Supported Agent tools are Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity and Qoder International, which should already be usable.
 
 Obtain the selected version from the [public repository](https://github.com/SssoGin/MALTS). From its root, create an installation plan:
 
@@ -117,7 +121,7 @@ Obtain the selected version from the [public repository](https://github.com/Ssso
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
 ```
 
-Review source, destinations, existing content and recovery, then apply the reported plan hash per [Installation](docs/INSTALL.md). AllIncluded selects Codex, Claude Code, OpenCode, DeepSeek Harness and Antigravity through one installation entry. See [Update](docs/UPDATE.md) for an existing installation.
+Review source, destinations, existing content and recovery. Apply the reported plan hash as described in [Installation](docs/INSTALL.md). For [updates](docs/UPDATE.md), retain all registered client roots including Qoder if selected.
 
 Once installation and actual Host loading are verified, start naturally:
 
@@ -149,6 +153,8 @@ See [Update](docs/UPDATE.md) for tool selection and treatment of user content. I
 
 ## How the current version improves the system
 
+**2.3.0 focuses on continuing existing work.** The project entry checks the selected runtime and can fall back to a usable version. See [cache recovery](docs/UPDATE.md#project-cache), [offline dependencies](docs/INSTALL.md#offline-wheels) and [detached verification](docs/RELEASE_ARTIFACT.md#detached). Growth review distinguishes duplicates from independent support and counterevidence. The same nine workflows serve all six clients.
+
 **2.2.2 adds team project setup.** A maintainer can preview and apply a shared entry with `malts-team-project-init`. The Skill is separate from creating a member workspace. Older v2 clients can use a trusted compatibility entry. Reload an updated client to discover newly installed Skills.
 
 - **2.2.1** added data-only project profiles and member selection from a workspace or its descendants.
@@ -159,7 +165,7 @@ See [Update](docs/UPDATE.md) for tool selection and treatment of user content. I
 
 MALTS organizes project work; reasoning, tools, repositories, editors and user decisions remain with their respective systems. Selecting a workflow does not automatically enable delegation, background work, paid calls or publication.
 
-Code, installation and representative native-task/recovery evidence exist, without a guarantee that every task succeeds or universal speed/money savings. Recorded DeepSeek Harness Desktop evidence uses Windows0.2.0-rc.2; see its [adapter guide](adapters/deepseek-harness/README.md). See [Security](docs/SECURITY.md) for protected restoration and external-tool boundaries.
+Code, installation and representative native-task/recovery evidence exist, without a guarantee that every task succeeds or universal speed/money savings. Recorded DeepSeek Harness Desktop evidence uses Windows0.2.2-rc.5; see its [adapter guide](adapters/deepseek-harness/README.md). See [Security](docs/SECURITY.md) for protected restoration and external-tool boundaries.
 
 ## Workspace records and deliverables
 
@@ -192,7 +198,7 @@ Corresponding workflows maintain these records. Current workspace state remains 
 
 Installation and updates include the `malts` MCP entry for every selected Host. The installer provisions a private dependency environment, preserves unrelated settings, and tests a real stdio connection. MCP provides installed-version checks, packaged workflows, workspace readiness, Task context and current-evidence verification. Supply the current opted-in workspace for project queries; installation creates no global Project or execution rights. Restart or reconnect a Host that has not reloaded its configuration. See [MCP configuration](docs/MCP_CONFIGURATION.md).
 
-Ordinary read-only projects inherit global MCP; dedicated projects can use a stable entry retaining binding and permissions. MALTS supports preserving project configuration management and original-operation recovery for all five Hosts, with protected plans and native layer rules. Selected-reference checks protect updates and generation retirement. See [MCP configuration](docs/MCP_CONFIGURATION.md#selected-project-configuration).
+Ordinary read-only projects inherit global MCP; dedicated projects can use a stable entry retaining binding and permissions. MALTS supports preserving project configuration management and original-operation recovery for all six Hosts, with protected plans and native layer rules. Selected-reference checks protect updates and generation retirement. See [MCP configuration](docs/MCP_CONFIGURATION.md#selected-project-configuration).
 
 MALTS distinguishes native MCP scopes and installer-owned entries, reports actual same-name shadowing, and offers inheritance only when its read-only preview is applicable. See [MCP configuration](docs/MCP_CONFIGURATION.md).
 
@@ -207,11 +213,11 @@ scripts/      Installation, updates and installation lifecycle
 docs/         System, usage, design and technical references
 ```
 
-MALTS provides reviewed legacy-workspace adoption and long-project readiness queries. Ordinary new workspaces keep management data inside the project; existing external stores can relocate through a reviewed workflow. The five tools continue to share one core and task state. See [workspace management and migration](docs/MANAGEMENT_AND_RELOCATION.md).
+MALTS provides reviewed legacy-workspace adoption and long-project readiness queries. Ordinary new workspaces keep management data inside the project; existing external stores can relocate through a reviewed workflow. The six clients continue to share one core and task state. See [workspace management and migration](docs/MANAGEMENT_AND_RELOCATION.md).
 
 ## Version
 
-Current release: **2.2.2**. See the [MALTS 2.2.2 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.2) for notes/optional offline ZIP and [Changelog](CHANGELOG.md) for history.
+See the [MALTS 2.3.0 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) for the distribution ZIP, source revision and checksum. Earlier changes are in the [Changelog](CHANGELOG.md).
 
 ## Documentation languages
 

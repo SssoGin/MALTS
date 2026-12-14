@@ -1,6 +1,6 @@
 # Security
 
-Security and privacy apply to the whole MALTS workflow, installation and distribution. Current version: **2.2.2**.
+Security and privacy apply to the whole MALTS workflow, installation and distribution. Current version: **2.3.0**.
 
 ## Verify Before Use
 
@@ -65,3 +65,7 @@ Real Agent qualification is not authentication of arbitrary same-user callers. C
 ## Shared checkouts
 
 Review the source of a shared helper before running it. A trusted layout describes relative directories and optional project context. It cannot set a download source, grant access or choose another member. Keep local bindings, private evidence, credentials and active state databases out of shared configuration. Treat setup conflicts as review items. Use [the setup preview](UPDATE.md#team-setup) before sharing changes.
+
+## 2.3.0 maintenance
+
+The optional [offline verifier](RELEASE_ARTIFACT.md#detached) requires a trusted verifier, current trust policy, independent digest and a reliable local clock. A digest from the same transport does not identify a publisher. Signed evidence authenticates bytes within that trust policy. It does not prove software quality or authorize installation.

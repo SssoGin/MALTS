@@ -1,11 +1,11 @@
 # 安装 MALTS
 
-用户可以选择将 MALTS 安装到所需 Agent 工具。共享核心提供项目工作、接续、验证和经验工作流，各工具使用自己的原生入口。当前版本：**2.2.2**。安装遵循先审阅计划再执行，不调用模型、不安装宿主程序，也不自动采用已有项目。
+用户可以选择将 MALTS 安装到所需 Agent 工具。共享核心提供项目工作、接续、验证和经验工作流，各工具使用自己的原生入口。当前版本：**2.3.0**。安装遵循先审阅计划再执行，不调用模型、不安装宿主程序，也不自动采用已有项目。
 
 ## 前置条件
 
 - Windows、Python 3.11+ 和 PowerShell，推荐 PowerShell 7；当前 v2 受保护内容使用 Windows 当前用户 DPAPI。
-- 至少已安装一端：**Codex、Claude Code、OpenCode、DeepSeek Harness 或 Antigravity**。
+- 至少已安装一端：**Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 或 Qoder 国际版**。
 - 已审阅的公开仓库 checkout，或明确核验的离线包。
 - 生命周期根位于所有所选工具配置根之外；新计划文件位于分发树之外。
 
@@ -17,7 +17,7 @@
 
 ## 仓库安装（主要路径）
 
-使用已审阅的[公开仓库](https://github.com/SssoGin/MALTS) checkout，核实际 remote/ref，并确认 `MALTS_RELEASE.json` 与 `VERSION` 都为 2.2.2。`main` 上文档修订可保持相同版本，但具有独立、准确的源树身份。安装器核所选真实树；业务文件或缓存不能混入。
+核对[公开仓库](https://github.com/SssoGin/MALTS)和所选修订，确认 `MALTS_RELEASE.json` 与 `VERSION` 都为 2.3.0。`main` 上的文档修订可能沿用版本号，但源码树的校验值会变化。业务文件和缓存请放在待校验目录之外。
 
 | 宿主 | 入口 | 范围 |
 |---|---|---|
@@ -26,18 +26,21 @@
 | OpenCode | `Install-MALTS.ps1 -Tool OpenCode` | 所选 OpenCode 根 |
 | DeepSeek Harness | `Install-MALTS.ps1 -Tool DeepSeekHarness` | 所选 Harness 工具根，默认共享生命周期 |
 | Antigravity | `Install-MALTS.ps1 -Tool Antigravity` | `~/.gemini/config` |
+| Qoder 国际版 | `Install-MALTS.ps1 -Tool Qoder` | `~/.qoder` |
 
-五端共享正式安装的计划示例：
+多端共享正式安装的计划示例：
 
 ```powershell
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
 ```
 
-共享正式安装使用一个计划；**`AllIncluded` 选择 Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 五端。** 显式路径使用 `-LifecycleRoot`、对应的 `-ToolRootCodex`、`-ToolRootClaudeCode`、`-ToolRootOpenCode` 或 `-ToolRootDeepSeekHarness`，以及 `-PlanPath`。
+`AllIncluded` 保留原五端。如需六端，在此基础上加 `-ToolRootQoder (Join-Path $HOME '.qoder')`。目录有变动时传入实际路径。
+
+[Qoder 国际版](../../adapters/qoder/README.zh-CN.md) 的指令在 `AGENTS.md`，技能在 `skills/malts-*/SKILL.md`，标准服务在 `settings.json`。单装这一端时，将上方命令中的 `AllIncluded` 改成 `Qoder`。命令行审阅需要匹配的资格证据，真实模型行为尚未验证。
 
 ### DeepSeek Harness 安装
 
-Harness 与 Codex、Claude Code、OpenCode、Antigravity 共用一套正式安装，使用相同的安装入口。五端完整安装计划：
+Harness 与 Codex、Claude Code、OpenCode、Antigravity 共用一套正式安装，使用相同的安装入口。原五端安装计划：
 
 ```powershell
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
@@ -45,11 +48,11 @@ Harness 与 Codex、Claude Code、OpenCode、Antigravity 共用一套正式安�
 
 默认共享生命周期根为 `~/.agent-system/lifecycle`，Harness 工具根为 `~/.dsh`。需要明确工具路径时使用 `-ToolRootDeepSeekHarness`。各端的账号、会话和模型配置仍各自保留，不复制或合并到 MALTS 安装根。
 
-安装命令仅保存计划并返回路径和哈希。核对来源、五端实际工具根、个人指令合并和恢复前像，再执行下方步骤。已存在的正式安装使用更新流程；安装不能通过手改 Boot、注册或活动代际完成。此过程安装 MALTS 适配，Harness 应用和模型由其自身安装流程管理。
+安装命令仅保存计划并返回路径和哈希。核对来源、所选工具根、个人指令合并和恢复前像，再执行下方步骤。已存在的正式安装使用更新流程；安装不能通过手改 Boot、注册或活动代际完成。此过程安装 MALTS 适配，Harness 应用和模型由其自身安装流程管理。
 
 ## 审阅并执行
 
-Install 命令创建共享安装计划并输出准确路径和哈希。审阅五端目标、来源身份、所属、个人内容合并、可恢复前像与后置检查，再用实际输出值执行：
+Install 命令创建共享安装计划并输出准确路径和哈希。审阅所选目标、来源身份、所属、个人内容合并、可恢复前像与后置检查，再用实际输出值执行：
 
 ```powershell
 .\scripts\Install-MALTS.ps1 -Apply -PlanPath '<reviewed-plan-path>' -ExpectedPlanHash '<reviewed-plan-sha256>'
@@ -69,14 +72,43 @@ Install 命令创建共享安装计划并输出准确路径和哈希。审阅五
 
 ## 可选离线归档
 
-现行 Release 附件为 `MALTS-2.2.2.zip`。同版本重新发布对应独立核验包，来源提交和 SHA-256 见 Release 说明；离线安装前核准确下载修订。GitHub 自动源码归档对应现行版本标签。现行标签、核验仓库和 MALTS 上传包应标识同一来源修订，但归档布局不同。
+请在 [2.3.0 发布页](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) 核对源码提交和 SHA-256。解压前核对 `MALTS-2.3.0.zip` 的摘要。GitHub 自动生成的源码归档具有不同的目录结构和摘要，请使用与所选归档匹配的校验工具。
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.2.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.2.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 校验器取自相应审阅来源。使用解压载荷的生命周期入口和 `-ReleaseRoot '<extracted-package-root>'`，再执行同样的计划/哈希流程。Harness 使用相同生命周期入口和 ReleaseRoot，并提供该安装注册的全部工具根。不能将载荷直接复制进活动代际。见[发布归档](RELEASE_ARTIFACT.md)。
+
+<a id="offline-wheels"></a>
+## 从本机依赖包安装
+
+发布 ZIP 包含 MALTS 程序。首次离线安装还需要匹配的二进制依赖、自带 pip 的 Python 和已安装的客户端。准备与使用时应保持 Python 实现、次版本和平台一致。本次验证的环境为 Windows 64 位 CPython 3.11。
+
+**联网准备时**，在源码、工具和安装根以外选择空目录。先核对软件包来源。准备命令会用本机 pip 模拟依赖解析并比对整个目录。缺少依赖或混入无关的安装包时停止。请只保留适用于当前 Python 和平台的依赖包，再为每个文件生成 SHA-256。
+
+
+~~~powershell
+$wheels = '<absolute-path-to-dedicated-wheelhouse>'
+python -I -B -m pip download --only-binary=:all: --dest $wheels -r .\tools\v2_mcp_requirements.txt
+python -I -B .\tools\malts_offline.py prepare --wheelhouse $wheels
+python -I -B .\tools\malts_offline.py prepare --wheelhouse $wheels --apply
+~~~
+
+单独保存命令返回的摘要。复制整个目录，包括 `MALTS-OFFLINE.json`。若清单与依赖包来自同一个未经核实的来源，不能据此认定可信。使用[独立验签](RELEASE_ARTIFACT.md#detached)时，采用通过验证的 `offline_sha256`。
+
+**断网安装时**，先验证依赖，任何一步报错都要停止。以下用已核验仓库创建计划。若使用解压包，从 `lifecycle_artifact/payload` 运行，将 `-RepositoryRoot (Get-Location).Path` 换成 `-ReleaseRoot '<absolute-release-root>'`。
+
+
+~~~powershell
+$wheels = '<absolute-path-to-dedicated-wheelhouse>'
+$pin = '<independently-reviewed-sha256>'
+python -I -B .\tools\malts_offline.py verify --wheelhouse $wheels --expected-sha256 $pin
+.\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -Tool Codex -UseDefaultRoots -OfflineBundle $wheels -OfflineSha256 $pin
+~~~
+
+计划、应用与恢复应使用同一份支持离线依赖的已核验安装器。旧版安装器可能忽略离线约束。应用时只传已审阅的计划路径和哈希，无需再次提供离线参数。更新计划也接受这两个参数。首次创建环境时仅使用锁定哈希的本地依赖，核对版本、导入和客户端连接。已有兼容的受管环境会先核验后复用。缺包或文件变化时停止，不转为联网安装。恢复时先还原已审阅的依赖目录。路径或摘要变化需要重新生成计划。依赖包不包含 Python、客户端或模型服务。
 
 ## 核验已安装运行时
 
@@ -89,7 +121,7 @@ python -B "$runtime/tools/malts_lifecycle.py" discover --tool-root $toolRoot
 python -B "$runtime/tools/malts_v2.py" capabilities
 ```
 
-要求 discovery PASS，注册、活动指针、代际身份和 VERSION 一致。Doctor 核安装信任与漂移，不自动修复。五端共享安装提供全部实际工具根：
+要求 discovery PASS，注册、活动指针、代际身份和 VERSION 一致。Doctor 核安装信任与漂移，不自动修复。提供全部已注册的工具根，下面以原五端为例：
 
 ```powershell
 $shared = Join-Path $env:USERPROFILE '.agent-system/lifecycle'
@@ -102,7 +134,7 @@ $shared = Join-Path $env:USERPROFILE '.agent-system/lifecycle'
   -ToolRootAntigravity (Join-Path $env:USERPROFILE '.gemini/config')
 ```
 
-共享生命周期的 Doctor 应提供其全部实际所选工具根。宿主重载后核原生 Skill/MCP 发现，不能仅检查文件存在。当前 Harness 原生证据限 Windows Desktop 0.2.0-rc.2；CLI/Web 和 GUI 模型取消另有边界。
+共享安装的 Doctor 需提供全部已登记工具根。重载后，按客户端分别核对原生技能、MCP 连接和当前任务。Harness 桌面配置、无界面进程和网页端的结果分别记录。
 
 ## 核验工作区生命周期
 
@@ -116,7 +148,7 @@ python -B "$runtime/tools/malts_v2.py" workspace --workspace '<project-workspace
 
 ## 首次使用
 
-按目标选择已安装工作流：项目设置、长期工作区、当前任务、交接、复盘或已授权协作。普通进入不创建无关实体。先读[快速开始](GETTING_STARTED.md)，再读[使用指南](USAGE.md)。Harness 加载及配置限制见[适配说明](../../adapters/deepseek-harness/README.md)。
+按目标选择已安装工作流：项目设置、长期工作区、当前任务、交接、复盘或已授权协作。普通进入不创建无关实体。先读[快速开始](GETTING_STARTED.md)，再读[使用指南](USAGE.md)。Harness 加载及配置限制见[适配说明](../../adapters/deepseek-harness/README.zh-CN.md)。
 
 ## 可选的旧代际清理
 
@@ -138,15 +170,15 @@ CPython的marshal序列化会因模块加载后的不可变对象共享和引用
 
 MCP 是每个所选宿主的必需安装项。同一份审阅计划包含独立依赖环境、固定启动入口、受管理的 `malts` 条目、准确的配置前像和实际 stdio 连接检查。成功结果必须包含 `mcp_installation.status=READY`；仅部署文件不能算安装完成。不需要另行开启 MCP。
 
-生命周期目录中的 `runtime/mcp/env-<requirements-digest>` 保存独立环境，位于不可变安装代际之外。固定入口通过该宿主的 Boot、注册表和活动指针核实当前代际，再启动服务。Codex 使用 `config.toml`，Claude Code 使用工具根旁的 `.claude.json`，OpenCode 使用已有的 `opencode.json` 和／或 `opencode.jsonc`；两者同时存在时，在两个合并层中维护相同的受管理条目；Harness 配置各已有 profile 的 `cordis.patch.yml`，没有 profile 时创建 `default`。其他设置和 MCP 服务保留。未经 MALTS 管理的同名 `malts` 条目，或用户对受管理条目的修改，会阻止相关操作，不能直接覆盖。
+受管 Python 位于不可变代际之外的 `runtime/mcp/env-<requirements-digest>`。启动器用本端 Boot、注册表和活动指针核对运行版本。Codex 读取 `config.toml`，Claude Code 读取工具根旁的 `.claude.json`，OpenCode 使用现有 `opencode.json` 与 `opencode.jsonc`，两层并存时受管条目相同。[DeepSeek Harness](../../adapters/deepseek-harness/README.zh-CN.md) 的安装与更新计划覆盖 `profiles/desktop/cordis.patch.yml` 和已有配置目录。[Antigravity](../../adapters/antigravity/README.zh-CN.md) 使用 `mcp_config.json` 中的 `mcpServers.malts`。个人设置和其他 MCP 服务应保留。未受管同名条目或受管内容被改动会阻止覆盖。Qoder 使用用户 `settings.json` 的 `mcpServers.malts`。
 
-首次安装需要取得已固定版本的 Python 依赖；MALTS ZIP 不包含这些依赖的 wheel。因此，离线安装须已有核验过的受管理环境，不使用外部 pip 配置指定包源；离线依赖失败时，安装仍未完成。安装器记录实际依赖版本，不修改 PATH，也不向其他应用的 Python 环境安装包。
+首次离线安装时，提供与目标 Python 和平台匹配的[本机依赖包](#offline-wheels)。MALTS ZIP 单独分发，不含依赖的 wheel 文件。如果已有兼容的受管环境，安装器会先校验再复用。离线依赖检查失败时停止，不会转为联网下载。安装器记录实际依赖版本，忽略外部 pip 配置，保留 PATH 和其他应用的 Python 环境。
 
-宿主未自动重新加载配置时，重连或重启后调用 `malts_installation`，应返回 `MCP_READY` 和版本 `2.2.2`。冷连接检查证明新启动服务可用，不能替换宿主已经运行的旧进程。既有项目专用端点和详细诊断见 [MCP 配置说明](MCP_CONFIGURATION.md)。
+宿主未自动重新加载配置时，重连或重启后调用 `malts_installation`，应返回 `MCP_READY` 和版本 `2.3.0`。冷连接检查证明新启动服务可用，不能替换宿主已经运行的旧进程。既有项目专用端点和详细诊断见 [MCP 配置说明](MCP_CONFIGURATION.md)。
 
 ### 项目 MCP 入口与升级检查
 
-普通只读项目继承全局标准入口；需要固定绑定、解释器、环境或权限的项目保留专用入口。使用 `--workspace`／`--host-config` 将所选项目纳入更新、Doctor 和退役检查，配置覆盖与当前聊天加载分别验证。专用入口可通过 `mcp-config --stable` 跟随活动代际，固定状态和权限仍受原合同约束。MALTS 的五端配置整理提供预览、层指纹、加密前像与原操作恢复，不重建项目状态；按各宿主原生作用域处理，实际加载另行核实。具体命令、策略差异及边界见 [MCP 配置说明](MCP_CONFIGURATION.md#所选项目的配置)。
+普通只读项目继承全局标准入口；需要固定绑定、解释器、环境或权限的项目保留专用入口。使用 `--workspace`／`--host-config` 将所选项目纳入更新、Doctor 和退役检查，配置覆盖与当前聊天加载分别验证。专用入口可通过 `mcp-config --stable` 跟随活动代际，固定状态和权限仍受原合同约束。MALTS 的六端配置整理提供预览、层指纹、加密前像与原操作恢复，不重建项目状态；按各宿主原生作用域处理，实际加载另行核实。具体命令、策略差异及边界见 [MCP 配置说明](MCP_CONFIGURATION.md#所选项目的配置)。
 
 ### Agent 执行前提
 
@@ -163,7 +195,7 @@ MCP 是每个所选宿主的必需安装项。同一份审阅计划包含独立�
 
 ### Antigravity
 
-Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择全部五端。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。
+Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择原有五端。增选 Qoder 国际版时另传 `-ToolRootQoder` 和该端的实际配置目录。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。
 
 ## 项目版本与任务入口
 

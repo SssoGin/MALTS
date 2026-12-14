@@ -24,7 +24,7 @@ def _usage(value,fields):
 
 class HostEvents:
     def __init__(self,host,*,capture_candidate_message=False):
-        if host not in {'claude-code','opencode','deepseek-harness','antigravity'}:raise ValueError('Unsupported native event profile')
+        if host not in {'claude-code','opencode','deepseek-harness','antigravity','qoder'}:raise ValueError('Unsupported native event profile')
         self.host=host;self.capture=capture_candidate_message;self.native=None;self.candidate=None
         self.completed=False;self.failed=False;self.started=False;self.model=None;self.usage=None
         self.pending=[];self.turn_reason=None;self.tool_observations=[];self.failure_codes=[]
@@ -52,6 +52,8 @@ class HostEvents:
         if not isinstance(event,dict):raise ValueError('Native JSON object required')
         if self.host == 'antigravity':
             return self._antigravity(event)
+        if self.host == 'qoder':
+            return self._qoder(event)
         kind=event.get('type')
         if self.host=='claude-code':
             if kind in {'assistant','user'} and isinstance(event.get('message'),dict):
@@ -117,6 +119,42 @@ class HostEvents:
                 if self.capture and self.completed:self.candidate=event['text']
                 return {'type':'status','state':'completed' if self.completed else 'failed'}
         return None
+
+    def _qoder(self, event):
+        """One review turn. No tool activity, replayed messages or inferred success."""
+        kind = event.get('type')
+        if self.failed:
+            return {'type':'status','state':'failed'}
+        if self.completed:
+            self.failed=True
+            raise ValueError('Unexpected event after Qoder result')
+        if 'session_id' in event:
+            self._session(event['session_id'])
+        if kind=='system' and event.get('subtype')=='init':
+            self._session(event.get('session_id'))
+            self.model=_model(event.get('model'))
+            return {'type':'native_session_observed'}
+        message=event.get('message')
+        parts=message.get('content') if isinstance(message,dict) else []
+        if (kind in {'tool_use','tool_result','tool_progress'} or event.get('permission_denials') or
+            (isinstance(parts,list) and any(isinstance(v,dict) and v.get('type') in {'tool_use','tool_result'} for v in parts))):
+            self.failure_codes.append('QODER_UNEXPECTED_TOOL_ACTIVITY')
+        elif kind=='error' or (kind=='result' and (event.get('subtype')!='success' or event.get('is_error') is not False)):
+            self.failure_codes.append('QODER_TURN_FAILED')
+        elif kind=='result':
+            self._session(event.get('session_id'))
+            text=event.get('result')
+            if not isinstance(text,str) or not text.strip():
+                raise ValueError('Qoder final response missing')
+            self.usage=_usage(event.get('usage'),{'input_tokens':'input_tokens','output_tokens':'output_tokens',
+                                                   'cached_input_tokens':'cache_read_input_tokens'})
+            if self.capture:self.candidate=text
+            self.completed=True
+            return {'type':'status','state':'completed'}
+        else:
+            return None
+        self.failed=True
+        return {'type':'status','state':'failed'}
 
     def _antigravity(self, event):
         kind = event.get('event')

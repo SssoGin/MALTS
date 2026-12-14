@@ -1,10 +1,10 @@
 # Agent 协助安装
 
-Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **2.2.2**，检查不扩大授权。
+Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **2.3.0**，检查不扩大授权。
 
 ## 来源选择
 
-通常选择已审阅公开仓库，仅在明确固定/离线需要时使用 ZIP。核版本、身份、remote/ref 和清单，选择 Codex、Claude Code、OpenCode、DeepSeek Harness 或 Antigravity；默认所选工具共用一个安装生命周期。
+通常选择已审阅公开仓库，仅在明确固定/离线需要时使用 ZIP。核版本、身份、remote/ref 和清单，选择 Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 或 Qoder 国际版；默认所选工具共用一个安装生命周期。
 
 ## 必要次序
 
@@ -22,7 +22,7 @@ Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **
 
 ## 能力投影核验
 
-原生桥接与标记指令指向共享实现，重载后核真实 Skill/MCP，不能只看配置/文件。AllIncluded 选择五端；Harness 使用 ToolRootDeepSeekHarness 及默认共享生命周期。原生行为证据另行说明。
+重载后核实原生指令、技能和 MCP 的实际加载情况，模型行为另行验证。`AllIncluded` 保留原五端。如需六端，在此基础上加 `-ToolRootQoder (Join-Path $HOME '.qoder')`。目录有变动时传入实际路径。
 
 ## 隐私与纯净性
 
@@ -43,3 +43,7 @@ Agent 可核查并执行用户已批准的 MALTS 安装/更新。当前版本 **
 ## 安装后的工作流核对
 
 客户端重载后，按[工作流清单](USAGE.md#workflow-list)核对活动版本和原生技能名称。建立共享入口前，确认 `malts-team-project-init` 指向所选安装。项目更新可先选用新命令行工具，已打开的客户端仍可能显示旧菜单，须另核原客户端的正式安装。[建立团队入口](UPDATE.md#team-setup)。
+
+## 2.3.0 维护要点
+
+离线安装时先核依赖包，计划同时绑定路径和已审阅的 SHA-256。离线验证失败时不能转用网络源。见[离线安装](INSTALL.md#offline-wheels)。

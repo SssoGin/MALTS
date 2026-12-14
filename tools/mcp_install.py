@@ -25,12 +25,28 @@ def read_optional(path):
     return _read(path) if path.exists() else b''
 def interpreter(environment):return environment/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
 
-def locations(tool_roots):
+def locations(tool_roots,*,ensure_desktop=True,archived_rows=None):
     result=[]
     for tool,value in tool_roots.items():
         root=_path(value);host=HOSTS[tool]
-        if host=='codex':paths=[root/'config.toml']
+        if archived_rows is not None and host in ('opencode','deepseek-harness'):
+            # A closed journal describes the layers that existed when planned.
+            # A later profile cannot retroactively alter that plan. Reconstruct
+            # only legal paths for this tool, never use these rows for a write.
+            paths=[]
+            for row in archived_rows:
+                if row['host']!=host:continue
+                path=_path(row['path'])
+                if host=='opencode':
+                    if path not in (root/'opencode.json',root/'opencode.jsonc'):raise ConfigError('MCP_PLAN_BINDING_INVALID')
+                elif (path.parent.parent!=root/'profiles' or path.name!='cordis.patch.yml'
+                      or path.parent.name in ('','.','..') or '..' in path.parts):
+                    raise ConfigError('MCP_PLAN_BINDING_INVALID')
+                paths.append(path)
+            if not 1<=len(paths)<=32 or paths!=sorted(paths):raise ConfigError('MCP_PLAN_BINDING_INVALID')
+        elif host=='codex':paths=[root/'config.toml']
         elif host=='antigravity':paths=[root/'mcp_config.json']
+        elif host=='qoder':paths=[root/'settings.json']
         elif host=='claude':paths=[root.parent/'.claude.json']
         elif host=='opencode':
             paths=[p for p in (root/'opencode.json',root/'opencode.jsonc') if p.exists()]
@@ -46,6 +62,12 @@ def locations(tool_roots):
             for child in children:
                 _path(child)
                 if child.is_dir():paths.append(child/'cordis.patch.yml')
+            desktop=profiles/'desktop'/'cordis.patch.yml'
+            if ensure_desktop and desktop not in paths:
+                if len(children)>=32:raise ConfigError('PROFILE_ENTRY_BUDGET')
+                _path(desktop.parent)
+                if desktop.parent.exists():raise ConfigError('INVALID_DESKTOP_PROFILE')
+                paths=sorted([*paths,desktop])
             if not paths:paths=[profiles/'default'/'cordis.patch.yml']
         result.extend((host,_path(path),root) for path in paths)
     if len({os.path.normcase(str(path)) for _,path,_ in result})!=len(result):raise ConfigError('MCP_CONFIGURATION_PATH_COLLISION')
@@ -100,11 +122,18 @@ def _after_image(plan,row,raw):
     return remove(row['host'],raw) if plan['removal'] else patch(row['host'],raw,row['entry'])
 
 
-def make_plan(lifecycle_root,tool_roots,payload_root,operation_id,*,removal=False,reconcile_formatting=False):
+def make_plan(lifecycle_root,tool_roots,payload_root,operation_id,*,removal=False,reconcile_formatting=False,offline=None):
     if type(reconcile_formatting)is not bool or (reconcile_formatting and removal):
         raise ConfigError('MCP_RECONCILIATION_SCOPE_INVALID')
     root=_path(lifecycle_root);payload=_path(payload_root)
     requirement=_read(payload/'tools/v2_mcp_requirements.txt')
+    if offline is not None:
+        from malts_offline import verify
+        if removal:raise ConfigError('OFFLINE_OPERATION')
+        verify(offline,digest(requirement))
+        bundle=_path(offline['folder'])
+        if any(bundle.is_relative_to(Path(p)) or Path(p).is_relative_to(bundle) for p in (root,*tool_roots.values())):
+            raise ConfigError('OFFLINE_LOCATION_OVERLAP')
     launcher=_read(payload/'tools/mcp_launcher.py')
     runtime=root/'runtime/mcp';ledger_path=runtime/'installation.json'
     ledger=read_json(ledger_path) if ledger_path.exists() else None
@@ -115,7 +144,7 @@ def make_plan(lifecycle_root,tool_roots,payload_root,operation_id,*,removal=Fals
     installed_launcher=runtime/'mcp_launcher.py'
     old_records={row['path']:row for row in ledger['configurations']} if ledger and ledger.get('state')!='UNINSTALLED' else {}
     rows=[]
-    for host,path,tool_root in locations(tool_roots):
+    for host,path,tool_root in locations(tool_roots,ensure_desktop=not (removal or reconcile_formatting)):
         raw=read_optional(path);old=old_records.get(str(path));deferred=False
         try:current=owned_entry(host,document(host,raw))
         except ConfigError as error:
@@ -130,7 +159,8 @@ def make_plan(lifecycle_root,tool_roots,payload_root,operation_id,*,removal=Fals
                      'yaml_preparation_deferred':deferred})
     if installed_launcher.exists() and (ledger is None or digest(_read(installed_launcher))!=ledger['launcher_sha256']):
         raise ConfigError('MANAGED_MCP_LAUNCHER_DRIFT')
-    return {**({'reconcile_formatting':True}if reconcile_formatting else{}),'profile':PROFILE,'operation_id':operation_id,'lifecycle_root':str(root),
+    return {**({'offline':dict(offline)} if offline is not None else {}),
+            **({'reconcile_formatting':True}if reconcile_formatting else{}),'profile':PROFILE,'operation_id':operation_id,'lifecycle_root':str(root),
             'tool_roots':{k:str(v) for k,v in tool_roots.items()},'runtime_root':str(runtime),
             'environment':str(environment),'python':str(python),'base_python':str(_path(Path(sys.executable).resolve(strict=True))),
             'requirements_sha256':digest(requirement),'launcher_sha256':digest(launcher),
@@ -138,10 +168,12 @@ def make_plan(lifecycle_root,tool_roots,payload_root,operation_id,*,removal=Fals
             'ledger_sha256':digest(_read(ledger_path)) if ledger_path.exists() else 'MISSING',
             'configurations':rows,'required':True,'write_enabled':False,'removal':removal}
 
-def validate(plan,lifecycle_root,tool_roots,*,operation_id=None,removal=None):
+def validate(plan,lifecycle_root,tool_roots,*,operation_id=None,removal=None,archived=False):
     required={'profile','operation_id','lifecycle_root','tool_roots','runtime_root','environment','python','base_python',
               'requirements_sha256','launcher_sha256','previous_launcher_sha256','ledger_sha256','configurations','required','write_enabled','removal'}
-    if (set(plan)-{'reconcile_formatting'}!=required or
+    if (set(plan)-{'reconcile_formatting','offline'}!=required or
+        ('offline' in plan and (plan['removal'] or not isinstance(plan['offline'],dict) or
+                                set(plan['offline'])!={'folder','sha256'})) or
         ('reconcile_formatting'in plan and (plan['reconcile_formatting']is not True or plan['removal'])) or
         plan['profile']!=PROFILE or plan['required'] is not True or plan['write_enabled'] is not False or type(plan['removal']) is not bool):
         raise ConfigError('MCP_PLAN_CONTRACT_INVALID')
@@ -155,7 +187,8 @@ def validate(plan,lifecycle_root,tool_roots,*,operation_id=None,removal=None):
         plan['environment']!=str(runtime/('env-'+plan['requirements_sha256'][:12])) or
         plan['python']!=str(interpreter(Path(plan['environment'])))):
         raise ConfigError('MCP_PLAN_BINDING_INVALID')
-    targets=locations(tool_roots)
+    targets=locations(tool_roots,ensure_desktop=not (plan['removal'] or plan.get('reconcile_formatting')),
+                      archived_rows=plan['configurations'] if archived else None)
     if len(plan['configurations'])!=len(targets):raise ConfigError('MCP_PLAN_BINDING_INVALID')
     for row,(host,path,tool_root) in zip(plan['configurations'],targets):
         if (set(row)!={'host','path','tool_root','before_sha256','after_sha256','entry','entry_sha256','managed_bytes_sha256','yaml_preparation_deferred'} or
@@ -167,6 +200,11 @@ def validate(plan,lifecycle_root,tool_roots,*,operation_id=None,removal=None):
             raise ConfigError('MCP_PLAN_BINDING_INVALID')
 
 def verify_inputs(plan):
+    if 'offline' in plan:
+        from malts_offline import verify
+        # The plan binds the already resolved manifest. Re-hash all files on
+        # each precondition check. Resolve again immediately before creation.
+        verify(plan['offline'],plan['requirements_sha256'],resolve=False)
     marker=Path(plan['environment'])/'.malts-mcp-environment.json'
     if marker.is_file() and Path(plan['python']).is_file():_environment_yaml(plan)
     for row in plan['configurations']:
@@ -268,6 +306,10 @@ def prepare(plan,payload_root,transaction_root):
         if match is None:raise ConfigError('MCP_REQUIREMENTS_PROFILE_INVALID')
         packages_required.append(match.groups())
     if not packages_required or len(packages_required)>32:raise ConfigError('MCP_REQUIREMENTS_PROFILE_INVALID')
+    offline = None
+    if 'offline' in plan:
+        from malts_offline import verify, locked
+        offline = verify(plan['offline'],plan['requirements_sha256'])
     folder=transaction/'mcp';folder.mkdir(parents=True,exist_ok=True)
     evidence=folder/'environment.json'
     environment=Path(plan['environment']);_path(environment)
@@ -284,11 +326,34 @@ def prepare(plan,payload_root,transaction_root):
         write_json(marker,{'profile':PROFILE,'operation_id':plan['operation_id'],'requirements_sha256':plan['requirements_sha256'],'state':'PREPARING'})
     owner=read_json(marker)
     if owner['state']!='READY':
-        create_environment(plan,packages_required)
+        if offline:
+            # Generate only pinned name/version/hash lines. Never consume options
+            # or URLs from a user-provided requirements file.
+            for name, bootstrap in [('bootstrap.txt',True),('wheels.txt',False)]:
+                path=folder/name
+                expected=locked(offline,bootstrap=bootstrap)
+                if path.exists():
+                    if _read(path)!=expected:raise ConfigError('OFFLINE_RECOVERY_DRIFT')
+                else:
+                    with path.open('xb') as stream:stream.write(expected)
+            create_environment(plan,packages_required,bootstrap_file=folder/'bootstrap.txt')
+        else:
+            create_environment(plan,packages_required)
         requirements=folder/'requirements.txt'
         if requirements.exists() and _read(requirements)!=requirement:raise ConfigError('MCP_RECOVERY_REQUIREMENTS_DRIFT')
         requirements.write_bytes(requirement)
-        prepare_packages(plan['python'],packages_required,requirements)
+        if offline:
+            _run([plan['python'],'-I','-B','-m','pip','install','--no-index','--no-deps','--require-hashes',
+                  '--disable-pip-version-check','--no-input','--no-cache-dir','--only-binary=:all:',
+                  '--find-links',plan['offline']['folder'],'-r',folder/'wheels.txt'])
+            _run([plan['python'],'-I','-B','-m','pip','check','--disable-pip-version-check'])
+            installed=json.loads(_run([plan['python'],'-I','-B','-m','pip','list','--format=json','--disable-pip-version-check']))
+            from malts_offline import normalize
+            if {normalize(r['name']):r['version'] for r in installed}!={r['name']:r['version'] for r in offline['wheels']}:
+                raise ConfigError('OFFLINE_CLOSURE_MISMATCH')
+            owner['offline_sha256']=plan['offline']['sha256']
+        else:
+            prepare_packages(plan['python'],packages_required,requirements)
         owner['state']='READY';write_json(marker,owner)
     _run([plan['python'],'-B','-c','import mcp, anyio, jsonschema, yaml; from mcp.server.lowlevel import Server'])
     packages=json.loads(_run([plan['python'],'-B','-m','pip','list','--format=json','--disable-pip-version-check']))
@@ -312,7 +377,7 @@ def prepare(plan,payload_root,transaction_root):
     return {'status':'DEPENDENCIES_READY','required':True}
 
 
-def create_environment(plan,packages_required):
+def create_environment(plan,packages_required,*,bootstrap_file=None):
     # ensurepip installs the base Python's bundled setuptools first. Its old
     # nested test fixtures can exceed Windows MAX_PATH before our pinned
     # installer is available. Create an empty venv and run the Python-bundled
@@ -333,12 +398,14 @@ print(wheels[0])
     if not wheel.is_file() or not wheel.name.startswith('pip-') or wheel.suffix!='.whl':
         raise ConfigError('MCP_BOOTSTRAP_WHEEL_UNAVAILABLE')
     script="""import runpy,sys
-wheel,version=sys.argv[1:]
+wheel,version,*offline=sys.argv[1:]
 sys.path.insert(0,wheel)
-sys.argv=['pip','install','--only-binary=:all:','--no-deps','--upgrade','--no-input','--no-cache-dir','--disable-pip-version-check','pip=='+version]
+args=['--no-index','--find-links',offline[0],'--require-hashes','-r',offline[1]] if offline else ['pip=='+version]
+sys.argv=['pip','install','--only-binary=:all:','--no-deps','--upgrade','--no-input','--no-cache-dir','--disable-pip-version-check',*args]
 runpy.run_module('pip',run_name='__main__',alter_sys=True)
 """
-    _run([plan['python'],'-I','-B','-c',script,str(wheel),bootstrap[0]])
+    local=[plan['offline']['folder'],bootstrap_file] if bootstrap_file else []
+    _run([plan['python'],'-I','-B','-c',script,str(wheel),bootstrap[0],*local])
 
 def prepare_packages(python,packages_required,requirements):
     # Upgrade the environment's own installer before it processes SDK wheels.

@@ -137,18 +137,23 @@ class SupervisedProcessHost:
             value=spec['runtime_tool_root']
             if not isinstance(value,str) or not Path(value).is_absolute():raise ValueError('Explicit absolute runtime tool root required')
             _regular_path(Path(value))
+        if spec.get('event_protocol')=='qoder-jsonl-v1':
+            if 'runtime_tool_root' not in spec or spec.get('environment')!={'QODER_CONFIG_DIR':spec['runtime_tool_root']}:
+                raise ValueError('Qoder user configuration root differs from reviewed runtime')
         if 'environment' in spec:
             value=spec['environment']
             allowed={'ELECTRON_RUN_AS_NODE','OPENCODE_CONFIG_CONTENT','OPENCODE_CONFIG','OPENCODE_DISABLE_AUTOUPDATE',
                 'DSH_TOOLS_MODE','DSH_HOME','DSH_TELEMETRY_DISABLED','PYTHONDONTWRITEBYTECODE','PYTHONUTF8','TEMP','TMP'}
             if spec.get('event_protocol') == 'antigravity-jsonl-v1':
                 allowed.update(('HTTP_PROXY','HTTPS_PROXY'))
+            if spec.get('event_protocol') == 'qoder-jsonl-v1':
+                allowed.add('QODER_CONFIG_DIR')
             if not isinstance(value,dict) or not set(value)<=allowed or any(not isinstance(v,str) or '\0' in v or len(v)>131072 for v in value.values()):
                 raise ValueError('Unsupported private process-local environment override')
         if set(spec)&(optional-{'runtime_tool_root'}):
             spec={**spec,'stdin_text':spec.get('stdin_text',''),'event_protocol':spec.get('event_protocol','bounded-jsonl-v1'),
                   'max_output_bytes':spec.get('max_output_bytes',262144),'max_line_bytes':spec.get('max_line_bytes',16384),'max_events':spec.get('max_events',100)}
-            if spec['event_protocol'] not in {'bounded-jsonl-v1','codex-jsonl-v1','claude-jsonl-v1','opencode-jsonl-v1','harness-jsonl-v1','antigravity-jsonl-v1'} or not isinstance(spec['stdin_text'],str) or len(spec['stdin_text'].encode('utf-8'))>1048576:
+            if spec['event_protocol'] not in {'bounded-jsonl-v1','codex-jsonl-v1','claude-jsonl-v1','opencode-jsonl-v1','harness-jsonl-v1','antigravity-jsonl-v1','qoder-jsonl-v1'} or not isinstance(spec['stdin_text'],str) or len(spec['stdin_text'].encode('utf-8'))>1048576:
                 raise ValueError('Unsupported event profile or oversized stdin')
             capture=spec.get('capture_candidate_message',False)
             if type(capture) is not bool or (capture and spec['event_protocol']=='bounded-jsonl-v1'):
@@ -251,7 +256,7 @@ def supervise(root,key):
             if row[2]:
                 c.execute("UPDATE run SET state='EXITED',cancel_acknowledged=1,quiesced=1,return_status='NOT_STARTED',stop_reason='CANCEL_BEFORE_START' WHERE backend_key=?",(key,));return 0
             started=time.monotonic()
-            streams=spec.get('event_protocol') in {'bounded-jsonl-v1','codex-jsonl-v1','claude-jsonl-v1','opencode-jsonl-v1','harness-jsonl-v1','antigravity-jsonl-v1'}
+            streams=spec.get('event_protocol') in {'bounded-jsonl-v1','codex-jsonl-v1','claude-jsonl-v1','opencode-jsonl-v1','harness-jsonl-v1','antigravity-jsonl-v1','qoder-jsonl-v1'}
             from contextlib import nullcontext
             from v2_runtime_admission import runtime_admission
             # Release before serving child MCP requests, which acquire this

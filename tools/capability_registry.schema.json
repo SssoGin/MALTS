@@ -487,7 +487,8 @@
               "opencode",
               "deepseek-harness",
               "deepseek-desktop",
-              "antigravity"
+              "antigravity",
+              "qoder"
             ]
           }
         },
@@ -521,7 +522,8 @@
             "opencode",
             "deepseek-harness",
             "deepseek-desktop",
-            "antigravity"
+            "antigravity",
+            "qoder"
           ]
         },
         "projection": {
@@ -631,6 +633,13 @@
               ]
             },
             "antigravity": {
+              "enum": [
+                "hidden",
+                "advisory",
+                "visible"
+              ]
+            },
+            "qoder": {
               "enum": [
                 "hidden",
                 "advisory",
@@ -776,7 +785,8 @@
             "opencode",
             "deepseek-harness",
             "deepseek-desktop",
-            "antigravity"
+            "antigravity",
+            "qoder"
           ]
         },
         "projection": {
@@ -852,7 +862,8 @@
             null,
             "deepseek-harness",
             "deepseek-desktop",
-            "antigravity"
+            "antigravity",
+            "qoder"
           ]
         },
         "evidence_ref": {

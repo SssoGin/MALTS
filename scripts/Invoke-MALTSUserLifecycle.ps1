@@ -8,18 +8,21 @@ param(
     [string] $RepositoryRoot,
     [string] $LifecycleRoot,
 
-    [ValidateSet('Codex', 'ClaudeCode', 'OpenCode', 'DeepSeekHarness', 'Antigravity', 'AllIncluded')]
+    [ValidateSet('Codex', 'ClaudeCode', 'OpenCode', 'DeepSeekHarness', 'Antigravity', 'Qoder', 'AllIncluded')]
     [string[]] $Tool = @(),
 
     [string] $ToolRootCodex,
     [string] $ToolRootClaudeCode,
     [string] $ToolRootOpenCode,
     [string] $ToolRootAntigravity,
+    [string] $ToolRootQoder,
     [Alias('ToolRootDeepSeekDesktop')]
     [string] $ToolRootDeepSeekHarness,
     [string[]] $LegacyRoot = @(),
     [string[]] $HostConfig = @(),
     [string[]] $Workspace = @(),
+    [string] $OfflineBundle,
+    [string] $OfflineSha256,
     [string] $OperationId,
     [string] $PlanPath,
     [string] $ExpectedPlanHash,
@@ -71,6 +74,7 @@ function Get-DefaultToolRoot {
         'ClaudeCode' { return (Join-Path $env:USERPROFILE '.claude') }
         'OpenCode' { return (Join-Path $env:USERPROFILE '.config\opencode') }
         'Antigravity' { return (Join-Path $env:USERPROFILE '.gemini/config') }
+        'Qoder' { return (Join-Path $env:USERPROFILE '.qoder') }
         'DeepSeekHarness' { return (Join-Path $env:USERPROFILE '.dsh') }
     }
 }
@@ -90,6 +94,7 @@ if (-not (Test-Path -LiteralPath $lifecycleScript -PathType Leaf)) {
 }
 
 if ($Apply) {
+    if ($OfflineBundle -or $OfflineSha256) { throw 'Supply offline inputs when planning. Apply uses the reviewed plan.' }
     if ([string]::IsNullOrWhiteSpace($PlanPath) -or [string]::IsNullOrWhiteSpace($ExpectedPlanHash)) {
         throw '-Apply requires both -PlanPath and -ExpectedPlanHash from a previously reviewed plan.'
     }
@@ -147,9 +152,10 @@ if (-not [string]::IsNullOrWhiteSpace($ToolRootClaudeCode)) { Add-SelectedTool -
 if (-not [string]::IsNullOrWhiteSpace($ToolRootOpenCode)) { Add-SelectedTool -Items $selected -Name 'OpenCode' }
 if (-not [string]::IsNullOrWhiteSpace($ToolRootDeepSeekHarness)) { Add-SelectedTool -Items $selected -Name 'DeepSeekHarness' }
 if (-not [string]::IsNullOrWhiteSpace($ToolRootAntigravity)) { Add-SelectedTool -Items $selected -Name 'Antigravity' }
+if (-not [string]::IsNullOrWhiteSpace($ToolRootQoder)) { Add-SelectedTool -Items $selected -Name 'Qoder' }
 
 if ($selected.Count -eq 0 -and $Interactive) {
-    $selection = Read-Host 'Select tools: Codex, ClaudeCode, OpenCode, DeepSeekHarness, Antigravity, or AllIncluded'
+    $selection = Read-Host 'Select tools: Codex, ClaudeCode, OpenCode, DeepSeekHarness, Antigravity, Qoder, or AllIncluded'
     if ([string]::IsNullOrWhiteSpace($selection)) {
         throw 'At least one tool must be selected.'
     }
@@ -159,7 +165,7 @@ if ($selected.Count -eq 0 -and $Interactive) {
             foreach ($included in @('Codex', 'ClaudeCode', 'OpenCode', 'DeepSeekHarness', 'Antigravity')) {
                 Add-SelectedTool -Items $selected -Name $included
             }
-        } elseif ($trimmed -in @('Codex', 'ClaudeCode', 'OpenCode', 'DeepSeekHarness', 'Antigravity')) {
+        } elseif ($trimmed -in @('Codex', 'ClaudeCode', 'OpenCode', 'DeepSeekHarness', 'Antigravity', 'Qoder')) {
             Add-SelectedTool -Items $selected -Name $trimmed
         } else {
             throw "Unsupported tool selection: $trimmed"
@@ -176,6 +182,7 @@ $toolRoots = @{
     OpenCode = $ToolRootOpenCode
     DeepSeekHarness = $ToolRootDeepSeekHarness
     Antigravity = $ToolRootAntigravity
+    Qoder = $ToolRootQoder
 }
 foreach ($name in $selected) {
     if ([string]::IsNullOrWhiteSpace($toolRoots[$name])) {
@@ -211,11 +218,14 @@ $planParameters = @{
 if (-not [string]::IsNullOrWhiteSpace($ReleaseRoot)) { $planParameters.ReleaseRoot = $ReleaseRoot }
 if (-not [string]::IsNullOrWhiteSpace($RepositoryRoot)) { $planParameters.RepositoryRoot = $RepositoryRoot }
 if (-not [string]::IsNullOrWhiteSpace($OperationId)) { $planParameters.OperationId = $OperationId }
+if ($OfflineBundle) { $planParameters.OfflineBundle = $OfflineBundle }
+if ($OfflineSha256) { $planParameters.OfflineSha256 = $OfflineSha256 }
 if ($selected.Contains('Codex')) { $planParameters.ToolRootCodex = $toolRoots.Codex }
 if ($selected.Contains('ClaudeCode')) { $planParameters.ToolRootClaudeCode = $toolRoots.ClaudeCode }
 if ($selected.Contains('OpenCode')) { $planParameters.ToolRootOpenCode = $toolRoots.OpenCode }
 if ($selected.Contains('DeepSeekHarness')) { $planParameters.ToolRootDeepSeekHarness = $toolRoots.DeepSeekHarness }
 if ($selected.Contains('Antigravity')) { $planParameters.ToolRootAntigravity = $toolRoots.Antigravity }
+if ($selected.Contains('Qoder')) { $planParameters.ToolRootQoder = $toolRoots.Qoder }
 
 $planOutput = @(& $lifecycleScript @planParameters)
 if ($LASTEXITCODE -ne 0) {

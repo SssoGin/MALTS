@@ -234,7 +234,7 @@ Before reporting success:
 3. Confirm `active_session_id` remains `None` unless the user explicitly opened a bounded Session.
 4. Run `python -B <MALTS_ROOT>\tools\malts_user_tools.py check-project-control --project-control PROJECT_CONTROL.md --malts-root <MALTS_ROOT>`.
 5. For recovery-sensitive delivery, run `recover` from a fresh process and record its ordered read evidence.
-6. Keep full three-tool discovery/invocation/behavior verification for the G4 runtime gate; component tests alone are not G4.
+6. For the G4 runtime gate, record discovery, invocation and observed behavior for each supported Host. Identify any unverified steps separately. Component tests alone cannot establish runtime behavior.
 7. For an active S3/S4 Phase, run the matching `plan-recheck` trigger and require `recheck_result=PASS` before the gated action or completion claim.
 8. If Artifact enrollment is `ENROLLED`, require `artifact audit`, top-level `validate`, exact registry/index references, zero unresolved close blockers, and no stale transaction lock/journal before qualification.
 9. For CURRENT contract, require empty safety-critical structural/binding/deterministic issue lists, classify derived-view drift as warnings, and verify the selected governance profile. For a legacy compatibility input, require its existing strict projection bindings and the explicit legacy classification reported by `validate`.

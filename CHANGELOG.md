@@ -1,5 +1,51 @@
 # Changelog
 
+## v2.3.0 — 2026-12-14
+
+### English
+
+#### Project continuity and recovery
+
+Existing v2 projects keep their tasks, stages and evidence. On eligible tasks the project entry checks for a stable update once seven days have passed since the last successful check. It verifies the selected runtime, checks workspace compatibility and can return to the previous verified version or the original installation. Resolve any uncertain effects before retrying an interrupted operation.
+
+- Inspect cache size, references and retention reasons. Retire or restore a verified historical version without deleting its files.
+- Growth distinguishes repeated evidence from independent support and keeps counterexamples and revoked evidence visible for review.
+- A separate wheel bundle can supply offline dependencies. The optional Ed25519 verifier checks a separately signed archive and, when covered by that signature, its dependency manifest. This release uses the standard GitHub digest and has no detached production signature.
+
+#### Client and workflow support
+
+Codex, Claude Code, OpenCode, DeepSeek Harness and Antigravity remain the default set. Harness Desktop has an explicit profile. Antigravity keeps its own MCP configuration and a read-only delegated CLI route. Qoder International is an optional sixth client with nine workflow entries and read-only MCP. Its model execution has not been verified.
+
+#### Upgrade
+
+Use the verified repository or distribution ZIP. Review the installation plan and its hash, retain registered tool roots and reload the client after upgrading. Existing v2 workspaces need no reinitialization. If you distribute a standalone project entry, refresh it from the verified package to use the new recovery checks.
+
+#### Package and verification
+
+Compare the SHA-256 of `MALTS-2.3.0.zip` with the release page before extraction. See `docs/RELEASE_ARTIFACT.md` and `docs/INSTALL.md` for verification and offline prerequisites. The ZIP does not include dependency wheels or trust keys.
+
+### 简体中文
+
+#### 项目接续与异常恢复
+
+已有 v2 项目保留原任务、阶段和证据。距上次成功检查满七天后，项目入口会在下一次符合条件的任务开始时检查稳定版。入口核对运行文件和工作区兼容性，必要时可回退到已核验的上一版或原安装。遇到执行结果不明的操作，先确认原操作的影响再重试。
+
+- 可以查看各版本缓存大小、引用和保留原因，手动移出或还原已核验的历史版本，保留原文件。
+- 成长系统区分重复证据和独立验证，保留反例和已撤回证据，方便复核。
+- 安装器可使用另行准备的离线依赖包。可选的 Ed25519 验签工具能核验另行签名的归档，以及签名覆盖的依赖清单。本次发行使用 GitHub 摘要校验，未提供独立正式签名。
+
+#### 客户端与技能
+
+默认安装仍覆盖 Codex、Claude Code、OpenCode、DeepSeek Harness 和 Antigravity。DeepSeek Harness 增加桌面端配置。Antigravity 使用独立的 MCP 配置，命令行委派限只读审查。Qoder 国际版可单独选装，提供九项技能入口与只读 MCP，尚未验证真实模型执行。
+
+#### 升级
+
+使用已核验的仓库或分发 ZIP。审阅安装计划和哈希，保留已登记的客户端配置根，升级后重新加载客户端。已有 v2 工作区无需重新初始化。团队若单独分发项目入口，请从已核验的正式包同步入口脚本以使用新的恢复检查。
+
+#### 包体与校验
+
+解压前请核对 `MALTS-2.3.0.zip` 的 SHA-256 与发布页是否一致。校验步骤和离线准备分别见 `docs/zh-CN/RELEASE_ARTIFACT.md` 和 `docs/zh-CN/INSTALL.md`。分发包不含离线依赖和信任密钥。
+
 ## v2.2.2 — 2026-12-14
 
 ### English

@@ -8,7 +8,8 @@
     "claude-code": "malts-multi-agent-long-task-scheduling",
     "opencode": "malts-multi-agent-long-task-scheduling",
     "deepseek-harness": "malts-multi-agent-long-task-scheduling",
-    "antigravity": "malts-multi-agent-long-task-scheduling"
+    "antigravity": "malts-multi-agent-long-task-scheduling",
+    "qoder": "malts-multi-agent-long-task-scheduling"
   },
   "display_name": "MALTS Multi-Agent Long-Task Scheduling",
   "short_description": "Coordinate admitted work with cost-aware Agent routing",
@@ -149,7 +150,8 @@
     "claude-code",
     "opencode",
     "deepseek-harness",
-    "antigravity"
+    "antigravity",
+    "qoder"
   ],
   "package_variants": [
     "local",
@@ -173,6 +175,10 @@
       "include_openai_metadata": false
     },
     "antigravity": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "qoder": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

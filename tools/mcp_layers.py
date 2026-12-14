@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from mcp_config_check import ConfigError, HOSTS, _path, _read, _same, _malts, _launch, _binding, _generation, endpoint_kind
+from mcp_config_check import ConfigError, HOSTS, _path, _read, _same, _malts, _launch, _binding, _generation, _enabled, endpoint_kind
 from mcp_host_config import document as _document
 
 
@@ -33,6 +33,11 @@ def locations(host, tool_root, workspace, *, profile='desktop', overlays=None):
     if host == 'codex':
         add(tool/'config.toml','USER',('mcp_servers',))
         for directory in reversed(directories): add(directory/'.codex/config.toml','PROJECT',('mcp_servers',))
+    elif host == 'qoder':
+        add(tool/'settings.json','USER',('mcpServers',))
+        add(workspace/'.qoder/settings.json','PROJECT',('mcpServers',))
+        add(workspace/'.mcp.json','PROJECT',('mcpServers',))
+        add(workspace/'.qoder/settings.local.json','LOCAL',('mcpServers',))
     elif host == 'antigravity':
         add(tool/'mcp_config.json','USER',('mcpServers',))
         add(workspace/'.agents/mcp_config.json','PROJECT',('mcpServers',))
@@ -139,7 +144,7 @@ def resolve_layers(host, tool_root, workspace, *, profile='desktop', overlays=No
                 if not (_malts(name,entry) or name in entries): continue
                 if not isinstance(entry,dict): raise ConfigError('INVALID_MCP_ENTRY')
                 previous=entries.get(name,{}).get('entry',{})
-                entries[name]={**layer,'pointer':[*layer['pointer'],name],'entry':copy.deepcopy(entry) if host in ('claude','antigravity') else merge(previous,entry)}
+                entries[name]={**layer,'pointer':[*layer['pointer'],name],'entry':copy.deepcopy(entry) if host in ('claude','antigravity','qoder') else merge(previous,entry)}
         if layer['scope'] in ('USER','PROFILE'):
             baselines={name:copy.deepcopy(row) for name,row in entries.items() if row['scope'] in ('USER','PROFILE')}
     for name,row in entries.items():
@@ -216,9 +221,9 @@ def effective_rows(host,tool_root,workspace,*,lifecycle_root=None,profile='deskt
             disabled=row.get('disabled',False)
             if disabled is None:disabled=False
             if type(disabled) is not bool: raise ConfigError('DYNAMIC_MCP_DISABLED_VALUE')
-            enabled=entry.get('enabled',entry.get('disabled') is not True) and not disabled
-            if type(enabled) is not bool: raise ConfigError('DYNAMIC_MCP_ENABLED_VALUE')
+            enabled=_enabled(entry) and not disabled
             unknown=['Host session/reload','CLI/environment overrides','managed policy','trust/approval']
+            if host=='qoder': unknown+=['project trust and server approval','plugins','--settings and --mcp-config']
             if host=='deepseek-harness': unknown+=['bundle patches','native groups/includes','unmatched patch IDs']; scope='CHECKED_NATIVE_PATCH_LAYERS'
             else: scope='CHECKED_DISK_LAYERS_IF_PROJECT_TRUSTED'
             policy_env=entry.get('env',entry.get('environment',{}))

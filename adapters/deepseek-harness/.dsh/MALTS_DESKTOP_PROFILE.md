@@ -1,23 +1,16 @@
-# MALTS projection for DeepSeek Harness
+# MALTS for DeepSeek Harness Desktop
 
-Research baseline: prerelease `dsh-v0.2.0-rc.2`, commit
-`639ed015397290b3745d163aafe02ffee4aa3f84`. This projection is not evidence of
-Desktop or model qualification. See the maintained v2 usage guide and Host matrix.
+Use the selected `DSH_HOME` as the tool root. It defaults to `~/.dsh`.
+The installer maintains its `AGENTS.md` block, `MALTS_BOOT.md`, native
+`skills/malts-*/SKILL.md` bridges and standard read-only MCP entry.
+Preserve personal instructions, other plugin patches and unrelated servers.
 
-Select the actual `DSH_HOME` as the lifecycle tool root. Its default is `.dsh`
-under the user's home. MALTS installs its managed `AGENTS.md` block,
-`MALTS_BOOT.md` discovery pointer and `skills/malts-*/SKILL.md` bridges there.
-Preserve the user's instruction content outside the managed block.
+Review `profiles/desktop/cordis.patch.yml` for the `malts-default` entry
+of `@deepseek-ai/dsh-mcp-client`. A previous `profiles/default` patch
+does not establish Desktop discovery. The formal install or update plan
+covers Desktop and existing profiles. If a profile changes after planning,
+review the current plan again. Never duplicate a managed entry manually.
 
-Desktop's plugin profile is `DSH_HOME/profiles/desktop`. CLI and Web profiles
-are distinct. Do not put OpenCode JSON or Codex TOML into this profile. Desktop
-does not enable the MCP client by default in the pinned baseline. The controller
-`mcp-config --host deepseek-harness` emits a Cordis patch fragment for
-`@deepseek-ai/dsh-mcp-client`; review and merge it with the existing profile's
-`cordis.patch.yml` under the appropriate authorization. Do not replace the user's
-whole patch or assume a fragment installs its plugin dependency.
-
-Project `.dsh/skills` and `.agents/skills` are separate search roots. Do not also
-copy the same MALTS bridges there automatically. Verify actual Desktop discovery,
-plugin resolution, tool execution and resumed task behavior before claiming this
-Host is qualified. A Chrome-installed Web PWA is not the native Desktop product.
+Reload Desktop and check `malts_installation` before reading a workspace
+Task. CLI, headless and Web behavior require separate verification.
+Avoid copying the bridges to a project or another tool root.

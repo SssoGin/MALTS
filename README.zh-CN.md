@@ -8,7 +8,7 @@ MALTS 是一套用于 AI Agent 项目工作的运行框架，将目标澄清、�
 
 MALTS 默认由一个 Agent 完成工作。需要独立调查、验证或分开实施时，可以在明确分工和授权后使用多个 Agent；负责项目的主 Agent 仍承担整合、验收和最终交付责任。无论使用一个还是多个 Agent，都沿用同一套目标、阶段、验证和恢复方法。
 
-当前版本为 **2.2.2**。本页介绍完整的 MALTS 系统；本版本的新增、改进和升级影响见[版本说明](CHANGELOG.md)。
+本页介绍 **MALTS 2.3.0**。新增功能、改进和升级注意事项见[版本说明](CHANGELOG.md)。
 
 ## 它解决什么问题
 
@@ -39,7 +39,7 @@ Agent 从当前任务及相关资料开始，不需要每次重新阅读全部�
 
 ### 4. 按需要使用多个 Agent
 
-[真实 Agent 控制端](docs/zh-CN/AGENT_SCHEDULING.md)将五端 CLI 与独立的 Codex 原生子 Agent 路线连接到同一套 Task 和预算服务。普通委派要求所选路线、模式及已审阅输入具有匹配的资格证据。安装本身不派出 Agent，也不认证执行路线。Codex 原生职责包括 Planner（规划）、Explorer（探索）、Memory Curator（经验整理）、Verifier（验证）和 Worker（执行），各自保留绑定输入的资格。原生 Worker 返回文件变更提案，由控制端审阅后，按已有 Task 和授权执行允许的创建或保留前像的更新。
+[真实 Agent 控制端](docs/zh-CN/AGENT_SCHEDULING.md)将六端 CLI 与独立的 Codex 原生子 Agent 路线连接到同一套 Task 和预算服务。普通委派要求所选路线、模式及已审阅输入具有匹配的资格证据。安装本身不派出 Agent，也不认证执行路线。Codex 原生职责包括 Planner（规划）、Explorer（探索）、Memory Curator（经验整理）、Verifier（验证）和 Worker（执行），各自保留绑定输入的资格。原生 Worker 返回文件变更提案，由控制端审阅后，按已有 Task 和授权执行允许的创建或保留前像的更新。
 
 主 Agent 可以将可分离的调查、实施或验证工作交给其他 Agent。分工应说明每位执行者的目标、输入、修改范围、返回结果和验证责任，并考虑调用预算、共享资源与整合成本。没有合适分工时，继续单 Agent 工作。
 
@@ -99,17 +99,21 @@ Agent 从当前任务及相关资料开始，不需要每次重新阅读全部�
 
 **需要恢复与交接的工程工作。** 保留准确项目状态和必要备份，说明发生了什么、当前有哪些不确定项、下一个执行者可以继续哪些工作。
 
-## 五端共享正式安装
+## 六端共用一套正式安装
 
-Codex、Claude Code、OpenCode、DeepSeek Harness 和 Antigravity 共用一套 MALTS 正式安装，默认运行根为 `~/.agent-system/lifecycle`。五端使用同一版本和准确内容身份，由一个安装计划统一更新、诊断和恢复。
+Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 和 Qoder 国际版共用一套 MALTS 正式安装，默认运行根为 `~/.agent-system/lifecycle`。各端使用同一版本和准确内容身份，由一个安装计划统一更新、诊断和恢复。
 
-各宿主仍保留自己的工具配置根：`~/.codex`、`~/.claude`、`~/.config/opencode`、`~/.dsh` 和 `~/.gemini/config`。账号、模型设置、会话与原生工具由各宿主管理；共享安装不合并这些资料，也不自动改变项目状态。`AllIncluded` 选择五端，工具根另有位置时提供其实际路径。
+[DeepSeek Harness 桌面端与 CLI](adapters/deepseek-harness/README.zh-CN.md) · [Antigravity 桌面端与只读审查](adapters/antigravity/README.zh-CN.md) · [Qoder 国际版](adapters/qoder/README.zh-CN.md)
+
+各端分别保留账号、会话、模型设置与工具。按上述客户端顺序，默认配置根为 `~/.codex`、`~/.claude`、`~/.config/opencode`、`~/.dsh`、`~/.gemini/config`、`~/.qoder`。安装器只处理选中的入口。
 
 在 Antigravity 桌面聊天中，也可让 MALTS 通过独立的 `agy` CLI 派发只读审查并收回结果。需要登录 CLI 并使用与当前配置匹配的资格。[调度与配置](docs/zh-CN/AGENT_SCHEDULING.md#antigravity-cli)
 
+Qoder 国际版按需选装。首次只装这一端用 `-Tool Qoder`。`AllIncluded` 保留原五端。如需六端，在此基础上加 `-ToolRootQoder (Join-Path $HOME '.qoder')`。目录有变动时传入实际路径。 命令行审阅需要匹配的资格证据，真实模型行为尚未验证。
+
 ## 开始使用
 
-MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本；推荐 PowerShell 7。支持的 Agent 工具包括 Codex、Claude Code、OpenCode、DeepSeek Harness 和 Antigravity，工具自身应已安装并能够正常使用。
+MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本；推荐 PowerShell 7。支持的 Agent 工具包括 Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 和 Qoder 国际版，工具自身应已安装并能够正常使用。
 
 从[公开仓库](https://github.com/SssoGin/MALTS)取得准备使用的版本，在仓库根目录先生成安装计划：
 
@@ -117,7 +121,7 @@ MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本�
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
 ```
 
-安装计划会说明来源、写入位置、已有内容处理及恢复方式。审阅后，按[安装说明](docs/zh-CN/INSTALL.md)使用输出的准确计划哈希执行；五端使用同一安装入口，`AllIncluded` 选择全部五端。更新已有共享安装见[升级指南](docs/zh-CN/UPDATE.md)。
+核对来源、目标、已有内容和恢复方式，按[安装说明](docs/zh-CN/INSTALL.md)使用输出的计划哈希执行。[更新](docs/zh-CN/UPDATE.md)时保留全部已注册的客户端根目录，包括已选装的 Qoder。
 
 安装并确认工具已加载 MALTS 后，可以用自然语言开始：
 
@@ -149,6 +153,8 @@ MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本�
 
 ## 当前版本怎样完善这套系统
 
+**2.3.0 重点保证升级后能继续原任务。** 入口会核对项目版本，损坏时优先回到可用版本。支持[查看并还原项目缓存](docs/zh-CN/UPDATE.md#project-cache)、[离线准备依赖](docs/zh-CN/INSTALL.md#offline-wheels)和[独立验签](docs/zh-CN/RELEASE_ARTIFACT.md#detached)。成长复核会区分重复记录、独立支持和反例。六端共用现有九项工作流。
+
 **2.2.2 新增团队项目初始化。** 维护者可用 `malts-team-project-init` 预览并建立共享入口。成员工作区单独管理。早期 v2 客户端可使用受信任的兼容入口。更新正式安装后重新加载客户端，才能在原生菜单中发现新技能。
 
 - **2.2.1** 引入纯数据项目配置，支持从成员工作区或子目录定位本人工作区。
@@ -159,7 +165,7 @@ MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本�
 
 MALTS 组织 Agent 的项目工作；模型推理、具体工具能力、代码仓库、编辑器和用户决策仍由各自系统提供。选择工作流不自动启用多 Agent、后台运行、付费调用或公开发布。
 
-当前已有代码、安装与代表性原生任务/恢复验证，但不保证任意任务都成功，也不承诺普遍提速或费用节省。DeepSeek Harness 的已记录 Desktop 验证使用 Windows 0.2.0-rc.2，具体能力和限制见[适配说明](adapters/deepseek-harness/README.zh-CN.md)。跨用户恢复及外部工具控制等详细边界见[安全说明](docs/zh-CN/SECURITY.md)。
+当前已有代码、安装与代表性原生任务/恢复验证，但不保证任意任务都成功，也不承诺普遍提速或费用节省。DeepSeek Harness 的已记录 Desktop 验证使用 Windows 0.2.2-rc.5，具体能力和限制见[适配说明](adapters/deepseek-harness/README.zh-CN.md)。跨用户恢复及外部工具控制等详细边界见[安全说明](docs/zh-CN/SECURITY.md)。
 
 ## 工作区与主要产物
 
@@ -192,7 +198,7 @@ MALTS 组织 Agent 的项目工作；模型推理、具体工具能力、代码�
 
 安装和更新默认配置每个所选宿主的 `malts` MCP 入口。安装器建立独立依赖环境，保留其他设置，并检查实际 stdio 连接。MCP 可查询安装版本、读取工作流说明、核查工作区就绪状态、读取任务上下文及复核当前验收证据。项目查询使用当前已启用工作区；安装不会创建全局项目，也不授予执行权限。宿主尚未重新加载配置时，需要重连或重启。详见 [MCP 配置说明](docs/zh-CN/MCP_CONFIGURATION.md)。
 
-普通只读项目默认继承全局 MCP；专用项目可使用保留绑定和权限的稳定入口。MALTS 将所选配置编辑和原操作恢复补齐到五端，并提供加密计划及原生配置层解析；所选引用检查保护更新和安装代际退役。范围与示例见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md#所选项目的配置)。
+普通只读项目默认继承全局 MCP；专用项目可使用保留绑定和权限的稳定入口。MALTS 将所选配置编辑和原操作恢复覆盖六端，并提供加密计划及原生配置层解析；所选引用检查保护更新和安装代际退役。范围与示例见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md#所选项目的配置)。
 
 MALTS 区分 MCP 原生作用域与安装器受管条目，核对真实同名遮蔽，并仅在只读预览适用时给出继承建议。详见 [MCP 配置](docs/zh-CN/MCP_CONFIGURATION.md)。
 
@@ -207,11 +213,11 @@ scripts/      安装、升级与安装生命周期入口
 docs/         系统说明、使用指南、设计与技术参考
 ```
 
-MALTS 提供经审阅的旧工作区采用和长项目就绪查询。普通新工作区默认在项目内保存管理数据，已有外置库可经审阅流程重定位；五端沿用同一套核心和任务状态。参见[工作区管理与迁移](docs/zh-CN/MANAGEMENT_AND_RELOCATION.md)。
+MALTS 提供经审阅的旧工作区采用和长项目就绪查询。普通新工作区默认在项目内保存管理数据，已有外置库可经审阅流程重定位；六端沿用同一套核心和任务状态。参见[工作区管理与迁移](docs/zh-CN/MANAGEMENT_AND_RELOCATION.md)。
 
 ## 版本
 
-当前发布版本：**2.2.2**。版本说明与可选离线包见[MALTS 2.2.2 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.2.2)，历史变化见[CHANGELOG](CHANGELOG.md)。
+在 [MALTS 2.3.0 发布页](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) 下载分发包，核对源码提交和校验值。历史变化见[版本记录](CHANGELOG.md)。
 
 ## 文档语言
 

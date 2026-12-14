@@ -8,7 +8,8 @@
     "claude-code": "malts-team-project-init",
     "opencode": "malts-team-project-init",
     "deepseek-harness": "malts-team-project-init",
-    "antigravity": "malts-team-project-init"
+    "antigravity": "malts-team-project-init",
+    "qoder": "malts-team-project-init"
   },
   "display_name": "MALTS Team Project Init",
   "short_description": "Set up a shared team entry and weekly updates",
@@ -79,7 +80,8 @@
     "claude-code",
     "opencode",
     "deepseek-harness",
-    "antigravity"
+    "antigravity",
+    "qoder"
   ],
   "package_variants": [
     "local",
@@ -103,6 +105,10 @@
       "include_openai_metadata": false
     },
     "antigravity": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "qoder": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

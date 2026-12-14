@@ -8,7 +8,8 @@
     "claude-code": "malts-single-agent-lightweight-growth",
     "opencode": "malts-single-agent-lightweight-growth",
     "deepseek-harness": "malts-single-agent-lightweight-growth",
-    "antigravity": "malts-single-agent-lightweight-growth"
+    "antigravity": "malts-single-agent-lightweight-growth",
+    "qoder": "malts-single-agent-lightweight-growth"
   },
   "display_name": "MALTS Single-Agent Lightweight Growth",
   "short_description": "Review concrete Growth signals or an authorized retrospective",
@@ -99,7 +100,8 @@
     "claude-code",
     "opencode",
     "deepseek-harness",
-    "antigravity"
+    "antigravity",
+    "qoder"
   ],
   "package_variants": [
     "local",
@@ -123,6 +125,10 @@
       "include_openai_metadata": false
     },
     "antigravity": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "qoder": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

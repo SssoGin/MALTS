@@ -1,6 +1,6 @@
 # MALTS 系统概览
 
-MALTS 在 AI Agent 多轮执行中保留项目目标、当前进度、实际结果和恢复信息，通过共用项目/任务合同连接交付、可选协作与有依据的经验使用。当前版本：**2.2.2**。
+MALTS 在 AI Agent 多轮执行中保留项目目标、当前进度、实际结果和恢复信息，通过共用项目/任务合同连接交付、可选协作与有依据的经验使用。当前版本：**2.3.0**。
 
 ## 1. 系统目的
 
@@ -91,12 +91,15 @@ Git、外部记忆、翻译报告和无人值守依实际需要及相应授权�
 | Codex | 原生 Skill、项目指令、CLI/MCP 与受管执行 | 代表性任务、冷恢复和所选专题/profile |
 | Claude Code | 原生 Skill、工具配置和共同工作流 | 固定 profile 的任务与独立冷后继，记录版本 2.1.207 |
 | OpenCode | 原生 Skill、工具配置和共同工作流 | 代表性任务与冷恢复，记录版本 1.17.18 |
-| DeepSeek Harness | 发现入口、配置、工具投影与 Desktop 适配 | Windows 0.2.0-rc.2 的任务、重开、终端及关联后端 |
+| DeepSeek Harness | 工作区入口、九项技能与原生 MCP | `profiles/desktop/cordis.patch.yml` 与无界面任务使用不同的配置，单独核验 |
 | Antigravity | 全局规则、技能和 MCP | 使用共享运行根，按工作区读取任务状态 |
+| Qoder 国际版 | 用户指令、九项技能、只读 MCP | 需明确选装。审阅通道待真实模型验证 |
 
 这些记录覆盖所用版本和条件，不能由安装成功推断任意模型或工具行为。请求的模型名称与实际可认证身份分别记录。英文与简体中文指南描述同一系统，项目目标和用户手工记录保持原语言，不创建两套项目状态。
 
-[安装说明](INSTALL.md)提供五端选择；AllIncluded 选择五端共享安装，各宿主配置根仍独立。
+见[安装说明](INSTALL.md)。`AllIncluded` 保留原五端。如需六端，在此基础上加 `-ToolRootQoder (Join-Path $HOME '.qoder')`。目录有变动时传入实际路径。
+
+[DeepSeek Harness](../../adapters/deepseek-harness/README.zh-CN.md) · [Antigravity](../../adapters/antigravity/README.zh-CN.md) · [Qoder 国际版](../../adapters/qoder/README.zh-CN.md)
 
 ## 7. 典型使用场景
 
@@ -168,3 +171,15 @@ Agent 负责在授权任务前调用一次入口。程序按需查 GitHub，使�
 | 成员工作区 | 独立保存绑定、计划、任务、证据和成长历史。共享配置不会同步这些状态。 |
 
 [建立团队入口](UPDATE.md#team-setup) · [任务入口与恢复](UPDATE.md#team-update) · [设计与后续方向](CORE_DESIGN.md#team-runtime)。
+
+## 本机组件与职责
+
+| 组件 | 管理对象 | 故障处理 |
+|---|---|---|
+| 客户端安装 | 引导、登记、活动代际和原生入口 | 重新连接旧会话，核实际载入版本 |
+| 项目选版 | 每个工作区的本地选择和共用的每周发布信息 | 准备期间保留原选择，回退前检查可用版本 |
+| 工作区服务 | 项目、阶段、任务、证据和未决操作 | 保留原编号，先核结果不明的操作 |
+| 缓存管理 | 每次预览选定的一个历史版本 | 复核归属、进程、完整内容，按原路径还原 |
+| 离线安装与验签 | 指定的依赖清单和可选的独立归档签名 | 不匹配时停止激活 |
+
+详见[项目恢复](UPDATE.md#project-cache)、[离线准备](INSTALL.md#offline-wheels)和[成长证据](CORE_DESIGN.md)。

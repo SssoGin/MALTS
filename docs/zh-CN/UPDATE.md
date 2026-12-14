@@ -1,10 +1,10 @@
 # 更新 MALTS
 
-更新选择核验来源，通过审阅事务改变所选安装，按计划保全项目工作和用户配置，不自动选择新目标或迁移项目。当前版本：**2.2.2**。
+更新选择核验来源，通过审阅事务改变所选安装，按计划保全项目工作和用户配置，不自动选择新目标或迁移项目。当前版本：**2.3.0**。
 
 ## 更新前
 
-分别核已安装身份、所选来源、工作区绑定、用户修改、相关写者和未决效果，保留恢复材料。常规手动更新器不会执行 Git 拉取、不自动下载 ZIP、不调用 Provider，也不隐式迁移项目。当前版本保持 **2.2.2**。
+分别核已安装身份、所选来源、工作区绑定、用户修改、相关写者和未决效果，保留恢复材料。常规手动更新器不会执行 Git 拉取、不自动下载 ZIP、不调用 Provider，也不隐式迁移项目。当前版本保持 **2.3.0**。
 
 比较活动来源类型/哈希、拟用仓库/包身份及实际工具根，判断是常规版本更新还是同版本内容归并。事务快照和项目备份具有不同恢复用途，均保留所需材料。
 
@@ -20,8 +20,8 @@ python -I -B tools/malts_team.py project --workspace "<本人工作区>" --tool-
 ```
 
 - Agent 在每次新任务开始前至多调用一次。确认相关写者空闲才加 `--idle`。使用本机原 Boot，早期独立状态库传已验证的状态目录。不要猜测他人目录或修改绑定。
-- 默认启用。成功后满 7 天再检查，同一用户的安装共享发布信息，失败退避 1 小时。只接受 SssoGin/MALTS 的 v2 正式 Release、唯一 ZIP 和 GitHub SHA-256。信任发布账户和 HTTPS，无独立签名。不上传工作区数据。
-- 使用 `%LOCALAPPDATA%/MALTS/projects` 中的独立版本。尽可能复用完全匹配的本机托管依赖。缺失时安装器可能需要联网。保留原环境和上一个项目版本，旧目录须核对恢复引用后再清理。无自动降级、迁移或重初始化。
+- 默认启用。成功后满 7 天再检查，同一用户的安装共享发布信息，失败退避 1 小时。只接受 SssoGin/MALTS 的 v2 正式 Release、唯一 ZIP 和 GitHub SHA-256。每周入口信任发布账户与 HTTPS。独立签名只用于另行选择的离线验证流程。不上传工作区数据。
+- 使用 `%LOCALAPPDATA%/MALTS/projects` 中的独立版本。尽可能复用完全匹配的本机托管依赖。缺失时安装器可能需要联网。保留原环境和上一个项目版本，旧目录须核对恢复引用后再清理。拒绝从发布渠道降级。升级不迁移或重新初始化项目。
 - 返回 tool_root 时，从该根读取 MALTS_BOOT.md，用对应生命周期 discover，复核版本、原工作区和任务，使用对应 CLI 和规范技能。客户端已加载的 MCP 和原生菜单不会热切换。必要时用 CLI 继续或重连。下次检查仍从原宿主启动。下载失败或忙碌时用已验证版本。BLOCKED 先查原因，不能擅自重试未知操作。
 - 用户要求暂停、恢复或停留在当前项目版本时，Agent 将 project 换为 `pause`、`resume` 或 `hold`。暂停和停留均停止该项目检查，直到恢复。它们不冻结外部安装。将命令换为 `board --task-id <ID>` 可读取指定安装上的队列页、阶段、任务验证和恢复信息，无写入。队列页不代表全部历史。
 - 另有共享安装模式。仅在用户明确同意修改共享环境后用 `enable --stable` 登记工作区，或用 `enable --pin 2.2.2` 指定目标。通过 `enter --idle` 升级所有已注册宿主，`now --idle` 提前查询，`disable` 取消登记。只有登记过的项目参与批量预检。遇未结事务，查阅 `%LOCALAPPDATA%/MALTS/team-v1` 下对应的 pending.json 与[生命周期日志](LIFECYCLE.md)，核准原事务后再恢复。不要混用两种更新策略。
@@ -63,6 +63,35 @@ python -I -B tools/malts_team_init.py --root "<checkout>" --name Studio --member
 
 对已存在的成员运行 `python -I -B tools/malts_team.py locate --workspace "<checkout>/Workspaces/Alex"`，核对返回的工作区和可选工程引用。团队入口就绪不能证明成员绑定有效。新成员在本人目录用长期工作区技能初始化。项目更新不会刷新已加载的客户端技能菜单。
 
+<a id="project-cache"></a>
+## 项目恢复与缓存管理
+
+入口按保存的发行清单核对本机引导文件、活动指针、登记信息和程序。每次尝试使用新目录，复核原工作区及任务后才一次性切换版本记录。中断或记录写入失败会保留原选择。若切换已完成但回执丢失，下次进入时读取实际选择。
+
+- `RECOVERED_PREVIOUS` 或 `RECOVERED_BASE` 表示已选择可核验的上一个版本或原安装。重新定位该版本，复核原任务。保留损坏现场，工作区数据库不回滚。
+- `DEFERRED_…` 表示暂用可用版本。若仍有写者、已登记意图、未知结果或未确认退出的宿主，先核原操作。不要重建任务或重复写入。
+- `BLOCKED` 需要核对原身份与原事务，保留目录和日志。
+
+在已核验的安装代际中执行。第一条命令查看逻辑大小、引用和保留原因。第二条只预览一个标为 `action=retire` 的历史版本。
+
+
+~~~powershell
+$workspace = '<verified-local-workspace>'
+$tool = '<original-tool-root>'
+python -I -B .\tools\malts_cache.py list --workspace $workspace
+$slot = '<eligible-slot>'
+python -I -B .\tools\malts_cache.py retire --workspace $workspace --slot $slot
+~~~
+
+核对来源、去向、字节数和哈希。确认没有相关写者或使用中的进程后，仅应用该次预览。
+
+
+~~~powershell
+python -I -B .\tools\malts_cache.py retire --workspace $workspace --tool-root $tool --slot $slot --apply --idle --expected-hash '<reviewed-preview-hash>'
+~~~
+
+还原时两步都换成 `restore`，使用新的预览哈希。目录返回原位，不会切换活动版本。当前版本、回退版本、未知目录、未决事务、链接和存有用户数据的目录受保护。若当前或回退版本未通过核验，先修复选版记录，再移出其他历史版本。旧客户端没有留下归属证据的版本需要人工复核。移出和还原均在同卷进行，实际释放空间为 **0 字节**。全局安装、发行归档与工作区数据不受影响。
+
 ## 仓库更新审阅
 
 选择经审阅仓库版本后创建计划：
@@ -71,7 +100,7 @@ python -I -B tools/malts_team_init.py --root "<checkout>" --name Studio --member
 .\scripts\Update-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
 ```
 
-示例更新已注册五端的共享正式安装。核来源、目标、所属、合并、快照与后置检查，再用实际输出值执行：
+示例使用原五端。每次都要提供全部已注册的工具根。升级到新代际时，可在原选择上追加 `-ToolRootQoder (Join-Path $HOME '.qoder')` 来接入 Qoder 国际版，新根必须尚未绑定其他 MALTS 安装。此后升级时也要保留该根。应用前核对目标、归属和恢复方式。
 
 ```powershell
 .\scripts\Update-MALTS.ps1 -Apply -PlanPath '<reviewed-plan-path>' -ExpectedPlanHash '<reviewed-plan-sha256>'
@@ -79,9 +108,11 @@ python -I -B tools/malts_team_init.py --root "<checkout>" --name Studio --member
 
 ### DeepSeek Harness 更新
 
-Harness 与其他四端共同更新同一正式安装。使用上方 `AllIncluded` 计划，提供五端实际配置根；自定义 Harness 路径使用 `-ToolRootDeepSeekHarness`。规划前从每端准确 Boot 核对共同运行根和内容身份。
+原有 `profiles/default` 仍可保留。正式安装或更新时核对计划中的 `profiles/desktop/cordis.patch.yml`。若变更配置目录后旧计划不再匹配，请重新预览。历史审计按原有配置清单核对，执行与恢复仍要核本机当前目录。仅切换项目版本不会改写宿主 MCP。 [DeepSeek Harness](../../adapters/deepseek-harness/README.zh-CN.md) · [Antigravity](../../adapters/antigravity/README.zh-CN.md) · [Qoder 国际版](../../adapters/qoder/README.zh-CN.md)
 
-保存计划与激活分开。核对来源、五端工具映射、个人内容合并和恢复前像，再用实际路径与哈希执行。版本号相同而内容发生变化时，按下方规则使用审阅的 `finalize` 事务，不修改活动代际或通过改版本绕过核验。安装更新不改变项目状态、账号、模型配置或会话。
+Harness 自定义路径用 `-ToolRootDeepSeekHarness`，Qoder 用存放 `settings.json` 的目录。规划前通过各端 Boot 核实共同运行版本和内容身份。
+
+保存计划与激活分开。核对来源、已注册工具映射、个人内容合并和恢复前像，再用实际路径与哈希执行。版本号相同而内容发生变化时，按下方规则使用审阅的 `finalize` 事务，不修改活动代际或通过改版本绕过核验。安装更新不改变项目状态、账号、模型配置或会话。
 
 ## 版本迁移与冲突处理
 
@@ -111,7 +142,7 @@ U1 适用于可识别混合所属指令块，更新 MALTS 内容并保留标记�
 
 ## 修复前先诊断
 
-对共享生命周期注册的五端实际工具根运行只读 Doctor。先核核心信任，再选修复来源。DoctorRepairPlan 仅准备审阅，Execute 使用审阅哈希。不能改 journal/锁或权限绕过前置失败。
+对共享生命周期注册的全部实际工具根运行只读 Doctor。先核核心信任，再选修复来源。DoctorRepairPlan 仅准备审阅，Execute 使用审阅哈希。不能改 journal/锁或权限绕过前置失败。
 
 宿主仅重新格式化已登记的 MCP 条目、条目值未变时，使用明确审阅的[格式修复](MCP_CONFIGURATION.md#修复格式或管理标记)；普通更新不会静默接受该漂移。先按准确的已安装版本修复，再准备新版本更新计划。
 
@@ -126,6 +157,8 @@ U1 适用于可识别混合所属指令块，更新 MALTS 内容并保留标记�
 安装恢复与项目恢复不必同目标或 journal，各沿自己身份恢复后核对应关系。安装事务不静默赋予新项目预算或验收。
 
 ## 恢复
+
+升级时若新增 Qoder 国际版，请先核实原事务最后保留的注册集合。回退时沿用原有客户端，提交成功后在诊断中包含新增根目录。新增客户端的失败记录保留方式见[生命周期说明](LIFECYCLE.md)。
 
 沿原事务和当前恢复判断处理。项目恢复产生新 epoch，对账备份之后的工作、未知效果和预算消耗，不复活旧 Grant/Host/验收或旧运行权威。跨用户 DPAPI 恢复、任意写者排除和 GUI 模型取消仍未认证。
 
@@ -163,7 +196,7 @@ U1 适用于可识别混合所属指令块，更新 MALTS 内容并保留标记�
 
 ### 项目 MCP 入口与升级检查
 
-普通只读项目继承全局标准入口；需要固定绑定、解释器、环境或权限的项目保留专用入口。使用 `--workspace`／`--host-config` 将所选项目纳入更新、Doctor 和退役检查，配置覆盖与当前聊天加载分别验证。专用入口可通过 `mcp-config --stable` 跟随活动代际，固定状态和权限仍受原合同约束。MALTS 的五端配置整理提供预览、层指纹、加密前像与原操作恢复，不重建项目状态；按各宿主原生作用域处理，实际加载另行核实。具体命令、策略差异及边界见 [MCP 配置说明](MCP_CONFIGURATION.md#所选项目的配置)。
+普通只读项目继承全局标准入口；需要固定绑定、解释器、环境或权限的项目保留专用入口。使用 `--workspace`／`--host-config` 将所选项目纳入更新、Doctor 和退役检查，配置覆盖与当前聊天加载分别验证。专用入口可通过 `mcp-config --stable` 跟随活动代际，固定状态和权限仍受原合同约束。MALTS 的六端配置整理提供预览、层指纹、加密前像与原操作恢复，不重建项目状态；按各宿主原生作用域处理，实际加载另行核实。具体命令、策略差异及边界见 [MCP 配置说明](MCP_CONFIGURATION.md#所选项目的配置)。
 
 ### 更新后的真实 Agent 路线证据
 
@@ -171,8 +204,8 @@ U1 适用于可识别混合所属指令块，更新 MALTS 内容并保留标记�
 
 安装器也区分未受管理的 MCP 条目、受管条目的内容变化与仅格式变化。格式修复仍需以准确匹配的已安装来源生成明确计划；用户对配置内容的改动继续受到保护。
 
-离线引导校验脚本的内部版本与标签现统一为 v2.2.2，能够正确校验当前分发包。发布静态检查同时核对两项值，避免后续只更新标签而遗漏内部版本。
+离线引导校验脚本的内部版本与标签现统一为 v2.3.0，能够正确校验当前分发包。发布静态检查同时核对两项值，避免后续只更新标签而遗漏内部版本。
 
 ### Antigravity
 
-Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择全部五端。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。
+Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择原有五端。增选 Qoder 国际版时另传 `-ToolRootQoder` 和该端的实际配置目录。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。

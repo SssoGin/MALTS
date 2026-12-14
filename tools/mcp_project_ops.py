@@ -1,4 +1,4 @@
-"""Four native Host plans with protected payloads, byte guards and original recovery."""
+"""Native Host plans with protected payloads, byte guards and original recovery."""
 import base64
 import copy
 import hashlib
@@ -7,7 +7,7 @@ import os
 from contextlib import ExitStack
 from pathlib import Path
 import re
-from mcp_config_check import ConfigError, HOSTS, MAX_BYTES, _path, _read, _launch, _binding, _generation, _same
+from mcp_config_check import ConfigError, HOSTS, MAX_BYTES, _path, _read, _launch, _binding, _generation, _same, _enabled
 from mcp_host_config import document as _document
 from mcp_layers import resolve_layers, subtree, cordis_targets, effective_rows
 from mcp_project_edit import edit, at
@@ -60,9 +60,9 @@ def _standard(resolved,root,document_overrides=None):
             value=subtree(data,layer['pointer']).get('malts')
             if value is not None:
                 from mcp_layers import merge
-                entry=copy.deepcopy(value) if resolved['host'] in ('claude','antigravity') else merge(entry or {},value)
+                entry=copy.deepcopy(value) if resolved['host'] in ('claude','antigravity','qoder') else merge(entry or {},value)
     if entry is None:raise ConfigError('GLOBAL_STANDARD_ENTRY_REQUIRED')
-    if entry.get('enabled',entry.get('disabled') is not True) is not True:raise ConfigError('GLOBAL_STANDARD_ENTRY_UNVERIFIED')
+    if not _enabled(entry):raise ConfigError('GLOBAL_STANDARD_ENTRY_UNVERIFIED')
     values=_launch(resolved['host'],entry)
     if values.get('project-bound') or Path(values['script']).name!='mcp_launcher.py' or _generation(values['script'],root)[0]!='CURRENT':raise ConfigError('GLOBAL_STANDARD_ENTRY_UNVERIFIED')
     if _binding(values)[0]:raise ConfigError('GLOBAL_STANDARD_ENTRY_UNVERIFIED')
@@ -99,7 +99,7 @@ def materials(plan,*,document_overrides=None):
         if name!='malts':raise ConfigError('PROJECT_SPECIAL_POLICY_REQUIRES_RETENTION')
         if selected.get('disabled') or selected['entry'].get('enabled',True) is not True:raise ConfigError('PROJECT_SPECIAL_POLICY_REQUIRES_RETENTION')
         for _,_,_,entry,disabled in targets:
-            allowed_keys={'command','args','startup_timeout_sec','tool_timeout_sec'} if host=='codex' else {'command','args','type','timeout','enabled'} if host in ('claude','opencode','antigravity') else {'serverName','command','args'}
+            allowed_keys={'command','args','startup_timeout_sec','tool_timeout_sec'} if host=='codex' else {'command','args','type','timeout','enabled'} if host in ('claude','opencode','antigravity','qoder') else {'serverName','command','args'}
             if set(entry)-allowed_keys or entry.get('enabled',True) is not True or disabled not in (None,False):raise ConfigError('PROJECT_SPECIAL_POLICY_REQUIRES_RETENTION')
         if any(values.get(k) for k in ('enable-write','allow-protected-input-capture','actor','authority-ref','task-id','task-revision','dispatch-id','workflow-topic')):raise ConfigError('PROJECT_SPECIAL_POLICY_REQUIRES_RETENTION')
         if not _same(values['command'],standard_values['command']):raise ConfigError('PROJECT_INTERPRETER_DIFF_REQUIRES_RETENTION')
@@ -124,7 +124,7 @@ def materials(plan,*,document_overrides=None):
     prospective=resolve_layers(host,tool,workspace,profile=plan['profile_name'],overlays=plan['overlays'],overrides={**(document_overrides or {}),**after})
     if plan['strategy']=='inherit-global':
         inherited=prospective['entries'].get(name)
-        if inherited is None or inherited['scope'] not in ('USER','PROFILE') or inherited.get('disabled') or inherited['entry'].get('enabled',True) is not True:raise ConfigError('PROJECT_INHERITANCE_STILL_SHADOWED_OR_DISABLED')
+        if inherited is None or inherited['scope'] not in ('USER','PROFILE') or inherited.get('disabled') or not _enabled(inherited['entry']):raise ConfigError('PROJECT_INHERITANCE_STILL_SHADOWED_OR_DISABLED')
         if _launch(host,inherited['entry'])!=standard_values:raise ConfigError('PROJECT_INHERITANCE_STILL_SHADOWED_OR_DISABLED')
     return resolved,after
 

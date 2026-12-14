@@ -1,6 +1,6 @@
 # Multi-Agent Long-Task Scheduling and Growth System
 
-MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.2.2**.
+MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.3.0**.
 
 ## Workspace authority, entry, and concurrency
 
@@ -26,7 +26,7 @@ The design baseline is:
 - Treat experience as a sourced, bounded proposal to be tested, not an automatically permanent rule.
 - Reuse existing same-scope authorization and valid evidence; additional records and checks must serve a concrete purpose.
 - Support projects without Git. Git can improve recovery, but is not the project-state authority.
-- Keep five tool adapters around one core, with truthful limits for each actual Host/profile.
+- Keep six tool adapters around one core, with truthful limits for each actual Host/profile.
 
 These are operating objectives, not promises of universal speed, success rates or autonomous correctness.
 
@@ -102,7 +102,7 @@ MALTS has three cooperating layers:
 ```text
 Core: project/stage/task definitions, operations, evidence, artifacts and recovery
 Workflow: canonical Skills, templates, checklists, delivery and Growth methods
-Adapters: Codex | Claude Code | OpenCode | DeepSeek Harness | Antigravity
+Adapters: Codex | Claude Code | OpenCode | DeepSeek Harness | Antigravity | Qoder International
 ```
 
 The core provides common contracts. Workflows tell an Agent how to use them for a selected goal. Adapters map that shared behavior to the actual Host's loading and tools. One immutable `MALTS_ROOT` contains canonical implementations; tool-local `malts-*` discovery bridges point there rather than carrying competing implementations.
@@ -117,7 +117,7 @@ The boundaries correspond to different failure modes. A workflow can misundersta
 
 The implementation places domain services behind a common request dispatcher (`tools/v2_service.py`). CLI and MCP expose these contracts through different permission surfaces. A controller can prepare authorized state changes, while a Host-bound worker endpoint exposes only its configured action set and binds its project/actor identity. Sharing a domain service does not make those two entry points interchangeable authorities.
 
-One canonical Skill body reduces conflicting copies of operating rules. Native discovery bridges still differ because the five Hosts have different configuration/loading conventions. When discovery fails, inspect the bridge, target runtime and actual Host loading separately; copying another tool's files into the root does not resolve the identity chain.
+One canonical Skill body reduces conflicting copies of operating rules. Native discovery bridges still differ because the six Hosts have different configuration/loading conventions. When discovery fails, inspect the bridge, target runtime and actual Host loading separately; copying another tool's files into the root does not resolve the identity chain.
 
 ## Activation Model
 
@@ -445,9 +445,9 @@ MALTS does not automatically install a timer, watch context or grant future work
 | DeepSeek Harness | `.dsh/MALTS_BOOT.md`, native Harness workflow/profile entry | Shared default lifecycle, `-Tool DeepSeekHarness` / `-ToolRootDeepSeekHarness` |
 | Antigravity | `.gemini/config/MALTS_BOOT.md`, native Skills and MCP | Shared lifecycle, `-ToolRootAntigravity`. Read-only CLI review uses a separate profile. |
 
-All five use the same core contracts. `AllIncluded` in Install/Update selects all five Hosts. A shared installation has one active generation and registry; Host configuration roots and project state remain separate. See [Install](INSTALL.md) for an executable selection guide.
+Each installation has one active generation and registry. Each client retains its own configuration. The workspace owns task state. See [Install](INSTALL.md). `AllIncluded` keeps the original five Hosts. For all six, also pass `-ToolRootQoder (Join-Path $HOME '.qoder')`. Use the actual root if customized.
 
-MALTS owns only marked managed instruction blocks; surrounding text remains user-owned. Merge idempotently, preserve personal content and stop on ambiguous ownership. Reload each Host and check actual native discovery. CLI, Web and Desktop qualification are not interchangeable. Current DeepSeek evidence is scoped to Windows Desktop 0.2.0-rc.2; GUI model cancellation remains uncertified.
+MALTS owns marked instruction blocks. Preserve personal content and stop on ambiguous ownership. Verify each Host’s root, Boot, generation, native Skills and MCP separately. The registry, runtime evidence and external sidecars recognize all six Host IDs. Use `deepseek-harness` for new records and keep the old ID for historical data. The `antigravity` workspace adapter and the separately approved `agy` review route have different scopes. Verify configuration, live connection, model execution and cancellation independently. [DeepSeek Harness](../adapters/deepseek-harness/README.md) · [Antigravity](../adapters/antigravity/README.md) · [Qoder International](../adapters/qoder/README.md)
 
 ## Bilingual Documentation
 
@@ -489,7 +489,7 @@ Acceptance asks whether the agreed result is usable within its stated scope:
 - Reports/handoffs preserve manual content and explain remaining work without becoming authority.
 - Experience reuse has eligible sources, applicable trials and a withdrawal path.
 - Installation, workspace adoption, native Host behavior and whole-plan acceptance are reported separately.
-- Five adapters have installation entries, with actual qualification limits stated.
+- Six adapters have installation entries, with actual qualification limits stated.
 
 Installation success, a version label, component tests or an old receipt cannot establish all these claims. Use current task/phase verification for the declared scope. No universal speedup or savings claim follows from acceptance.
 
@@ -599,7 +599,7 @@ The installation owns a fixed MCP launcher and isolated dependency environment o
 
 ### Project MCP Entries And Upgrade Checks
 
-Ordinary read-only projects inherit the global standard entry. Dedicated bindings, interpreters, environments or permissions can retain a project endpoint. Select `--workspace` / `--host-config` for update, Doctor and retirement checks; configuration precedence and actual Host loading are verified separately. `mcp-config --stable` follows the active generation while retaining fixed state and policy. MALTS provides five-Host reviewed entry changes, layer fingerprints, protected preimages and original-operation recovery without recreating project state; native scope and actual Host loading remain separate. See [MCP configuration](MCP_CONFIGURATION.md#selected-project-configuration) for commands and limits.
+Ordinary read-only projects inherit the global standard entry. Dedicated bindings, interpreters, environments or permissions can retain a project endpoint. Select `--workspace` / `--host-config` for update, Doctor and retirement checks; configuration precedence and actual Host loading are verified separately. `mcp-config --stable` follows the active generation while retaining fixed state and policy. MALTS provides six-Host reviewed entry changes, layer fingerprints, protected preimages and original-operation recovery without recreating project state; native scope and actual Host loading remain separate. See [MCP configuration](MCP_CONFIGURATION.md#selected-project-configuration) for commands and limits.
 
 ### Real Host execution and scoped qualification
 
@@ -629,3 +629,11 @@ Task entry resolves a member first. A local clock avoids routine network access.
 The available `board` command returns a read-only view. A graphical workbench, conversations with attachments and automatic controller selection are proposals. A future controller could be fixed globally, selected per project or task, or chosen from qualified candidates. Execution could start within existing authorization or wait for plan review. Neither choice expands permissions.
 
 A future team service would need separate project, member, device and resource identities, explicit sharing policies and auditable handoffs. Local paths, credentials, private conversations and live databases stay local by default. Cross-device scheduling and a team service are outside this release.
+
+## Continuity and evidence in 2.3.0
+
+One global lifecycle manages the selected client projections. A project channel can select an isolated verified runtime. The selected workspace owns task revisions, dependencies, approvals, evidence and effect recovery. Checking a release reads that state without adopting or migrating the project. A channel write never grants execution rights.
+
+Two distinct, current positive trials permit controller review. Three or more successes still require a separate accepted review. The assessment counts a task, a normalized source key and a comparison payload at most once. Equal JSON content with different formatting is a duplicate. A positive result needs a passing record for the trial operation. A separate inspection can document a failure. Matching keys and content are conservative checks, not causal proof.
+
+Pure neutral or inconclusive results remain visible. Mixed claims, unavailable evidence and harm block validation. The review digest covers all trials, but only counted positive trials may be labeled `SUPPORTED`. Revocation, changed outputs or an invalidated review prevent later reuse. Historical evidence cannot vote in a new recovery epoch. Local approval never changes global rules.

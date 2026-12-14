@@ -46,6 +46,7 @@ MALTS 为所选宿主安装和更新必需的 `malts` MCP 服务；针对受管�
   -ToolRootClaudeCode '<Claude-Code-tool-root>' `
   -ToolRootOpenCode '<OpenCode-tool-root>' `
   -ToolRootDeepSeekHarness '<DeepSeek-Harness-tool-root>' `
+  -ToolRootAntigravity '<Antigravity-tool-root>' `
   -ReleaseRoot '<verified-extracted-installed-release-root>' `
   -ReconcileMcpFormatting
 ```
@@ -80,7 +81,9 @@ python -B "$runtime/tools/malts_v2.py" mcp-config `
 | Codex | `config.toml` | TOML `mcp_servers` |
 | Claude Code | 同级 `.claude.json`；工具根下的 `mcp.json` | JSON `mcpServers`，含可识别的项目配置段 |
 | OpenCode | `opencode.json`；`opencode.jsonc` | JSON／JSONC `mcp`，支持注释和末尾逗号 |
-| DeepSeek Harness | `profiles/<profile>/cordis.patch.yml` | 包含 `@deepseek-ai/dsh-mcp-client` 的 Cordis 插入补丁 |
+| DeepSeek Harness | `profiles/desktop/cordis.patch.yml` 和其他已选配置 | `@deepseek-ai/dsh-mcp-client` 的 Cordis 插入补丁 |
+| Antigravity | `mcp_config.json` | `mcpServers.malts` 的标准输入输出配置 |
+| Qoder 国际版 | `settings.json` | `mcpServers.malts` |
 
 生成的 Cordis JSON 即使带有独立 YAML 注释行，也无需额外解析器。安装的 MCP 环境包含解析块式 YAML 的 PyYAML；另行选用的诊断解释器也需要该解析器。MALTS将 MALTS 之外的原生 `!!js` 保留为不可执行数据，拒绝 MALTS 中的动态字段、其他标签、锚点、别名、重复键及过深嵌套。解析器缺失时为 `UNSUPPORTED`，不能算检查通过；诊断不会自行安装依赖。不使用 PyYAML 时，核心 JSON／TOML 操作仍然可用。
 
@@ -95,6 +98,7 @@ python -B "$runtime/tools/malts_lifecycle.py" doctor `
   --tool-root 'claude-code=<Claude-Code-tool-root>' `
   --tool-root 'opencode=<OpenCode-tool-root>' `
   --tool-root 'deepseek-harness=<DeepSeek-Harness-tool-root>' `
+  --tool-root 'antigravity=<Antigravity-tool-root>' `
   --host-config 'claude=<workspace-root>/.mcp.json'
 ```
 
@@ -146,20 +150,22 @@ MALTS按每个宿主自己的规则解析所选磁盘配置层：
 | Claude Code | 用户 `~/.claude.json`、项目 `.mcp.json`、该工作区的本地 `projects` 段；高层条目整体替换低层条目 | 所选项目条目或准确的本地嵌入段，保留其他项目 |
 | OpenCode | 全局 `config.json`、`opencode.json`、`opencode.jsonc`，有界项目文件，再按原生向上顺序处理 `.opencode` 目录；嵌套字段合并 | 所选 JSON/JSONC 条目；继承方案核对所有已检查的覆盖条目 |
 | DeepSeek Harness | 所选 Profile 补丁、Home 补丁，再到明确选择的命令行覆盖层；ID 补丁整体替换插件配置 | Profile、Home 或所选覆盖层中的已知 MCP 插入条目或 ID 配置 |
+| Antigravity | 工具根 `mcp_config.json`，再核对项目 `.agents/mcp_config.json` | 项目中的同名条目整体替换用户配置，单独核对作用域与实际加载 |
+| Qoder 国际版 | 用户 `settings.json` → 项目 `.qoder/settings.json` → `.mcp.json` → `.qoder/settings.local.json` | 后一层同名服务整项替换。另核项目可信状态、服务批准、插件与命令行参数 |
 
 Claude 的禁用与审批设置参与检查，但不授予信任或自动批准项目服务。OpenCode 的环境变量、命令行、远程及受管覆盖层仍须另行选择和核实。Harness 的 bundle 补丁、原生分组与 include，以及 MALTS 中的动态表达式不属于这一磁盘解析范围。MALTS 以不可执行数据保留无关配置中的原生 `!!js`，不求值。覆盖文件只有在宿主实际通过 `--patch` 加载后才生效；不会创建假定自动加载的项目文件。
 
-磁盘解析以宿主实际加载这些配置层为前提。报告对实际连接、信任及未观测层保留 `NOT_VERIFIED`；不支持或不可读的输入不能证明连接健康。规则依据见 [Codex 配置说明](https://developers.openai.com/codex/config-basic/)、[Claude MCP 作用域](https://code.claude.com/docs/en/mcp)、[OpenCode 配置说明](https://docs.opencode.ai/docs/config/)及 [Harness 加载器](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md)。
+磁盘解析以宿主实际加载这些配置层为前提。报告对实际连接、信任及未观测层保留 `NOT_VERIFIED`；不支持或不可读的输入不能证明连接健康。规则依据见 [Codex 配置说明](https://developers.openai.com/codex/config-basic/)、[Claude MCP 作用域](https://code.claude.com/docs/en/mcp)、[OpenCode 配置说明](https://docs.opencode.ai/docs/config/)及 [Harness 加载器](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md)。另见 [Qoder 配置顺序](https://docs.qoder.com/cli/mcp-reference)。
 
 ## 保留专用端点
 
-为 `mcp-config` 增加 `--stable`，并传入已经核实的 `--tool-root`，可生成稳定的固定项目配置片段。片段使用 `runtime/mcp/mcp_launcher.py --project-bound`，保留原 Project、状态库、资源根、actor、authority、Task、dispatch 及写策略参数。四种宿主配置格式均支持这一启动模式。启动器在每个新进程启动时核实活动代际；所选解释器仍须具备 MCP 依赖。项目明确选择的解释器不会被全局环境替换。
+为 `mcp-config` 增加 `--stable`，并传入已经核实的 `--tool-root`，可生成稳定的固定项目配置片段。片段使用 `runtime/mcp/mcp_launcher.py --project-bound`，保留原 Project、状态库、资源根、actor、authority、Task、dispatch 及写策略参数。六个客户端均支持这一启动模式。启动器在每个新进程启动时核实活动代际；所选解释器仍须具备 MCP 依赖。项目明确选择的解释器不会被全局环境替换。
 
 专用端点继续提供既有固定项目接口，不成为通用写服务，也不产生 Grant。状态目录变化仍须明确核对固定绑定；稳定入口解决的是代际路径维护，不是数据库迁址。已经运行的旧进程须通过宿主获得授权的停止或重连流程切换加载版本。
 
 ## 审阅项目配置变更与恢复
 
-五端共用计划、执行和原操作恢复命令。`--host` 选择 `codex`、`claude-code`、`opencode` 或 `deepseek-harness`，缺省为 Codex。Claude 的 `--config-path` 选择 `.mcp.json` 或用户文件中的准确本地项目段；Harness 以 `--profile` 选择 Profile，显式工作区补丁还须同时传入 `--overlay`，与宿主实际 `--patch` 列表对应。只支持已经存在的所选文件，不初始化配置或业务项目。
+六端共用计划、执行和原操作恢复命令。`--host` 选择 `codex`、`claude-code`、`opencode`、`deepseek-harness`、`antigravity` 或 `qoder`，缺省为 Codex。Claude 的 `--config-path` 选择 `.mcp.json` 或用户文件中的准确本地项目段；Harness 以 `--profile` 选择 Profile，显式工作区补丁还须同时传入 `--overlay`，与宿主实际 `--patch` 列表对应。只支持已经存在的所选文件，不初始化配置或业务项目。
 
 ```powershell
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan `
@@ -175,6 +181,7 @@ python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan `
 ```powershell
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host claude-code --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/.mcp.json" --server-name malts --strategy stable-project
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host opencode --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/opencode.jsonc" --server-name malts --strategy stable-project
+python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host antigravity --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/.agents/mcp_config.json" --server-name malts --strategy stable-project
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host deepseek-harness --profile desktop --overlay "$workspace/selected.patch.yml" --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/selected.patch.yml" --server-name malts --strategy stable-project
 ```
 
@@ -212,4 +219,8 @@ Harness 的 `inherit-global` 保留已核实的 Profile 标准条目，只移除
 
 ### Antigravity
 
-Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择全部五端。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。
+Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择原有五端。增选 Qoder 国际版时另传 `-ToolRootQoder` 和该端的实际配置目录。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。
+
+## 2.3.0 维护要点
+
+首次离线建立 MCP 环境时使用本地锁定的 pip 和完整二进制依赖。逐端检查导入和新的标准输入输出连接。见[安装](INSTALL.md#offline-wheels)。

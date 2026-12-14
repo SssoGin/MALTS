@@ -78,7 +78,7 @@
 - [ ] 如果使用无人值守自动继续，`PROJECT_CONTROL` 中已有明确授权包、轮次上限、停止条件和报告记录。
 - [ ] 无人值守批次处于已批准授权包内，或在分派前取得新的范围授权。
 - [ ] 最终验证声明前，任务状态、验收标准、终止状态和报告措辞已对照最新证据完成校准。
-- [ ] 查漏补缺类修改已检查并同步 Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity，除非用户明确把任务限定到更少工具。
+- [ ] 查漏补缺类修改已检查并同步 Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity、Qoder 国际版，除非用户明确把任务限定到更少工具。
 - [ ] 不必要的待办已取消、合并或降级。
 
 ## 工作任务报告

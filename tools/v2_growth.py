@@ -5,12 +5,28 @@ Proposal JSON is data. Host-owned review/authorization must precede this API.
 """
 import hashlib
 import json
+import unicodedata
 from v2_state_store import StateConflict, _json, _text
 from v2_contracts import LEVELS
 from v2_acceptance import Acceptance
 from v2_evidence import EvidenceCorrupt, EvidenceReadLimit, BlobStore
 
 ELIGIBLE = {'CANDIDATE','PROJECT_EXPERIMENTAL','FUTURE_USE_VALIDATING','VALIDATED'}
+
+
+def _source_key(value):
+    return ' '.join(unicodedata.normalize('NFKC',value).casefold().split())
+
+
+def _comparison_key(data):
+    """Catch byte copies and JSON formatting changes, without claiming causal independence."""
+    try:
+        parsed=json.loads(data)
+        if isinstance(parsed,(dict,list)):
+            data=_json(parsed).encode()
+    except (ValueError,UnicodeError,RecursionError):
+        pass
+    return hashlib.sha256(data).hexdigest()
 
 
 def matches_profile(profile, query):
@@ -92,13 +108,41 @@ class Growth:
         if not isinstance(document,dict) or document.get('candidate_id')!=candidate_id or not isinstance(document.get('trial_reviews'),list):
             raise StateConflict('Validation support document changed')
         seen={reference}
+        tasks=set();sources=set();comparisons=set()
+        c=self.store.connection
+        epoch=c.execute('SELECT epoch FROM recovery_state WHERE singleton=1').fetchone()[0]
         for item in document['trial_reviews']:
             if not isinstance(item,dict): raise StateConflict('Invalid validation support references')
+            trial=item.get('trial_id')
+            support=c.execute('''SELECT o.task_id,o.task_revision,o.execution_epoch,o.operation_id
+                FROM growth_trial t JOIN operation o ON o.operation_id=t.operation_id
+                WHERE t.candidate_id=? AND t.trial_id=?''',(candidate_id,trial)).fetchone()
+            if not support or support[2]!=epoch:
+                raise StateConflict('Historical support requires a new review')
+            outcomes=c.execute('''SELECT r.evidence_id,r.outcome,r.independence_key,e.operation_id,e.result
+                FROM growth_outcome r JOIN evidence e ON e.evidence_id=r.evidence_id WHERE r.trial_id=?''',(trial,)).fetchall()
+            keys={_source_key(r[2]) for r in outcomes}
+            if (len(keys)!=1 or keys & sources or support[0] in tasks or
+                item.get('comparison_evidence_id') not in {r[0] for r in outcomes} or
+                any(r[1]!='helped' or r[3]!=support[3] or r[4]!='PASS' for r in outcomes)):
+                raise StateConflict('Trial benefit is no longer distinct or supported')
+            proof=self.evidence.verify_task_completion(task_id=support[0])
+            if proof['task_revision']!=support[1] or proof['decision']!='CURRENT_EVIDENCE_VALID':
+                raise StateConflict('Trial verification is no longer current')
+            sources.update(keys);tasks.add(support[0])
+            trial_hashes=set()
+            for (evidence_id,*_) in outcomes:
+                if evidence_id not in seen:
+                    trial_hashes.add(_comparison_key(reader(evidence_id)));seen.add(evidence_id)
+            if not trial_hashes or trial_hashes & comparisons:
+                raise StateConflict('Trial comparison evidence is not distinct')
+            comparisons.update(trial_hashes)
             for key in ('comparison_evidence_id','cost_evidence_id'):
                 evidence_id=item.get(key)
                 if not isinstance(evidence_id,str) or not evidence_id: raise StateConflict('Validation support reference is missing')
                 if evidence_id not in seen:
                     reader(evidence_id); seen.add(evidence_id)
+        if len(tasks)<2: raise StateConflict('Missing independent supporting trials')
 
     def begin_trial(self, *, trial_id, candidate_id, owner, operation_id, expected_request_hash,
                     actor, authority_ref, rollback_ref, task_type, tool, failure_signature=None):
@@ -174,7 +218,7 @@ class Growth:
             if old:
                 if old[0]!=fingerprint: raise StateConflict('Outcome identity is immutable')
                 return {'decision':'REPLAY','verification':'HISTORICAL_RECEIPT'}
-            row=c.execute('''SELECT t.candidate_id,g.owner,g.state,o.task_id,o.task_revision,o.state,o.execution_epoch
+            row=c.execute('''SELECT t.candidate_id,g.owner,g.state,o.task_id,o.task_revision,o.state,o.execution_epoch,o.operation_id
                 FROM growth_trial t JOIN growth_candidate g ON g.candidate_id=t.candidate_id
                 JOIN operation o ON o.operation_id=t.operation_id WHERE t.trial_id=?''',(trial_id,)).fetchone()
             if row is None or row[1]!=owner: raise PermissionError('Growth trial owner mismatch')
@@ -184,8 +228,10 @@ class Growth:
             # Outcome evidence may come from a separate verification operation on
             # this task, so failed trials can be reviewed without inventing success.
             self._read(evidence_id,owner)
-            evidence=c.execute('SELECT task_id,task_revision FROM evidence WHERE evidence_id=?',(evidence_id,)).fetchone()
-            if evidence!=(row[3],row[4]): raise StateConflict('Outcome evidence must bind the trial Task revision')
+            evidence=c.execute('SELECT task_id,task_revision,operation_id,result FROM evidence WHERE evidence_id=?',(evidence_id,)).fetchone()
+            if not evidence or evidence[:2]!=(row[3],row[4]): raise StateConflict('Outcome evidence must bind the trial Task revision')
+            if outcome=='helped' and (row[5]=='FAILED' or evidence[2:]!=(row[7],'PASS')):
+                raise StateConflict('Positive attribution requires passing evidence for the exact trial operation')
             c.execute('INSERT INTO growth_outcome VALUES (?,?,?,?,?,?,?,?)',
                       (outcome_id,trial_id,evidence_id,outcome,severity,independence_key,reviewer_ref,fingerprint))
             state=row[2]
@@ -218,7 +264,7 @@ class Growth:
                 if candidate[1]=='VALIDATED': self._read_validation(candidate_id,lambda reference:self._read(reference,owner))
             except (PermissionError,EvidenceCorrupt,FileNotFoundError,StateConflict): blockers.add('SOURCE_UNAVAILABLE')
             epoch=c.execute('SELECT epoch FROM recovery_state WHERE singleton=1').fetchone()[0]
-            trials=c.execute('''SELECT t.trial_id,o.task_id,o.task_revision,o.state,o.execution_epoch
+            trials=c.execute('''SELECT t.trial_id,o.task_id,o.task_revision,o.state,o.execution_epoch,o.operation_id
                 FROM growth_trial t JOIN operation o ON o.operation_id=t.operation_id
                 WHERE t.candidate_id=? ORDER BY t.trial_id''',(candidate_id,)).fetchall()
             outcomes=c.execute('''SELECT r.outcome_id,r.trial_id,r.evidence_id,r.outcome,r.severity,r.independence_key
@@ -228,10 +274,12 @@ class Growth:
             for row in outcomes: evidence_by_trial[row[1]].append(row)
             helped_tasks=set()
             keys=set()
+            comparisons=set()
             reports=[]
             counts={key:0 for key in ('helped','neutral','harmful','inconclusive')}
-            for trial_id,task_id,revision,state,execution_epoch in trials:
+            for trial_id,task_id,revision,state,execution_epoch,operation_id in trials:
                 reasons=set()
+                fingerprints=set()
                 records=evidence_by_trial[trial_id]
                 if not records: reasons.add('MISSING_OUTCOME')
                 if execution_epoch!=epoch: reasons.add('HISTORICAL_EPOCH')
@@ -244,7 +292,10 @@ class Growth:
                     counts[outcome]+=1
                     if outcome=='harmful': blockers.add('HARMFUL_EVIDENCE_PRESENT')
                     if outcome!='helped': reasons.add('NON_HELPFUL_OR_CONFLICTING_OUTCOME')
-                    try: self._read(evidence_id,owner)
+                    if outcome=='helped' and c.execute('SELECT operation_id,result FROM evidence WHERE evidence_id=?',
+                                                      (evidence_id,)).fetchone()!=(operation_id,'PASS'):
+                        reasons.add('OUTCOME_MISATTRIBUTED')
+                    try: fingerprints.add(_comparison_key(self._read(evidence_id,owner)))
                     except (PermissionError,EvidenceCorrupt,FileNotFoundError): reasons.add('OUTCOME_EVIDENCE_UNAVAILABLE')
                 # Trial reuse follows the same current proof as task/phase/project
                 # verification, including plan and carry-lineage changes.
@@ -252,12 +303,17 @@ class Growth:
                     proof=self.evidence.verify_task_completion(task_id=task_id)
                     if proof['decision']!='CURRENT_EVIDENCE_VALID':
                         reasons.add('ACCEPTANCE_EVIDENCE_UNAVAILABLE')
-                trial_keys={r[5] for r in records}
+                trial_keys={_source_key(r[5]) for r in records}
                 if len(trial_keys)!=1: reasons.add('INCONSISTENT_INDEPENDENCE_DECLARATION')
+                if not reasons and (task_id in helped_tasks or keys & trial_keys or comparisons & fingerprints):
+                    reasons.add('DUPLICATE_SUPPORT')
                 if not reasons:
                     helped_tasks.add(task_id)
                     keys.update(trial_keys)
-                reports.append({'trial_id':trial_id,'task_id':task_id,'eligible_helped':not reasons,'reasons':sorted(reasons)})
+                    comparisons.update(fingerprints)
+                binding=hashlib.sha256(_json([operation_id,revision,execution_epoch,records,sorted(fingerprints)]).encode()).hexdigest()
+                reports.append({'trial_id':trial_id,'task_id':task_id,'eligible_helped':not reasons,
+                                'outcome_set_sha256':binding,'reasons':sorted(reasons)})
                 # Keep every trial in the assessment digest. A resolved neutral
                 # or inconclusive result is not positive evidence and does not
                 # veto later independent successes. Never hide counterevidence,
@@ -268,7 +324,7 @@ class Growth:
                 if outcomes_here and outcomes_here <= {'neutral', 'inconclusive'}:
                     blockers.update(reasons - {'NON_HELPFUL_OR_CONFLICTING_OUTCOME'})
                 else:
-                    blockers.update(reasons)
+                    blockers.update(reasons-{'DUPLICATE_SUPPORT'})
             if len(helped_tasks)<2 or len(keys)<2: blockers.add('INSUFFICIENT_DISTINCT_FUTURE_EVIDENCE')
             result={'candidate_id':candidate_id,'state':candidate[1],'trial_count':len(trials),'outcome_counts':counts,
                     'eligible_helped_task_count':len(helped_tasks),'declared_independence_key_count':len(keys),
@@ -321,7 +377,9 @@ class Growth:
             if review['candidate_id']!=candidate_id or review['assessment_sha256']!=expected_assessment_sha256:
                 raise StateConflict('Validation document binds a different candidate or assessment')
             _text(review['scope_ref'],'scope_ref')
-            rows=review['trial_reviews']; expected={t['trial_id'] for t in assessment['trials']}; seen=set()
+            # Every observation is bound by the assessment digest. Only positive
+            # current independent supports may be described as SUPPORTED.
+            rows=review['trial_reviews']; expected={t['trial_id'] for t in assessment['trials'] if t['eligible_helped']}; seen=set()
             if not isinstance(rows,list): raise ValueError('Trial comparisons must be explicit')
             for item in rows:
                 if not isinstance(item,dict) or set(item)!={'trial_id','independent','comparison_evidence_id','cost_evidence_id','conclusion'}:
@@ -340,7 +398,7 @@ class Growth:
                     if reference==review_evidence_id or c.execute('SELECT task_id,task_revision FROM evidence WHERE evidence_id=?',(reference,)).fetchone()!=trial:
                         raise StateConflict('Comparison and cost evidence must belong to the trial revision, not the validation review')
                     self.evidence._read_in_transaction(evidence_id=reference,owner=owner,purpose='growth',max_bytes=262144)
-            if seen!=expected: raise StateConflict('Review must account for every current trial')
+            if seen!=expected: raise StateConflict('Review must cover the exact counted positive trials')
             c.execute('INSERT INTO growth_lifecycle VALUES (?,?,?,?,?,?,?,?)',
                 (review_id,candidate_id,assessment['state'],'VALIDATED',review_evidence_id,authority_ref,None,fingerprint))
             c.execute("UPDATE growth_candidate SET state='VALIDATED' WHERE candidate_id=?",(candidate_id,))

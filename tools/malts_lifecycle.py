@@ -33,7 +33,7 @@ from malts_user_contracts import canonical_plan_hash, validate_instance
 
 
 MALTS_ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ("codex", "claude-code", "opencode", "deepseek-harness", "antigravity")
+TOOLS = ("codex", "claude-code", "opencode", "deepseek-harness", "antigravity", "qoder")
 PROJECTION_MANIFEST = ".malts-v1-projection.json"
 LEGACY_PROJECTION_MANIFEST = ".malts-managed-files.json"
 REGISTRY_RELATIVE = Path("registry") / "installation_registry.json"
@@ -41,6 +41,7 @@ POINTER_RELATIVE = Path("registry") / "active_generation.json"
 LOCK_RELATIVE = Path("runtime") / "lifecycle.lock.json"
 TRANSACTIONS_RELATIVE = Path("runtime") / "transactions"
 AUDIT_RELATIVE = Path("state") / "audit"
+HOST_EXTENSION_FAILURES = Path("state") / "audit-host-extension"
 AUDIT_SUCCESS_LIMIT = 20
 AUDIT_FAILURE_LIMIT = 10
 AUDIT_MONTHLY_LIMIT = 12
@@ -670,6 +671,8 @@ def preview_tool_environment(
         environment["CODEX_HOME"] = str(tool_root)
     elif tool == "claude-code":
         environment["CLAUDE_CONFIG_DIR"] = str(tool_root)
+    elif tool == "qoder":
+        environment["QODER_CONFIG_DIR"] = str(tool_root)
     elif tool == "antigravity":
         tool_root = home_root / ".gemini" / "config"
         environment["MALTS_PREVIEW_DISCOVERY_ROOT"] = str(tool_root)
@@ -1434,7 +1437,12 @@ def verify_release_root(root_value: str | Path) -> dict[str, Any]:
         "generation_id": verified["generation_id"],
         "generation_manifest_sha256": verified["generation_manifest_sha256"],
     }
-    if set(manifest.get("supported_tools", [])) != set(TOOLS):
+    supported = set(manifest.get("supported_tools", []))
+    # Existing v2 five-Host packages remain valid for their original profiles.
+    allowed = [set(TOOLS)]
+    if re.fullmatch(r"2\.[0-2]\.\d+", str(manifest.get("version", ""))):
+        allowed.append(set(TOOLS) - {"qoder"})
+    if supported not in allowed:
         raise LifecycleError("TX_RELEASE_TOOL_SUPPORT", "The release root must declare every required MALTS tool projection.", str(root))
     return {"root": root, "manifest": manifest, "artifact": artifact, "identity": identity, "verified": verified}
 
@@ -1537,6 +1545,7 @@ def verify_repository_root(root_value: str | Path) -> dict[str, Any]:
 def _repository_projection_sources(source: Path, tool: str) -> list[tuple[str, str, str]]:
     instruction = {
         "antigravity": "adapters/antigravity/AGENTS.example.md",
+        "qoder": "adapters/qoder/AGENTS.example.md",
         "codex": "adapters/codex/AGENTS.example.md",
         "claude-code": "adapters/claude-code/CLAUDE.example.md",
         "opencode": "adapters/opencode/AGENTS.example.md",
@@ -1546,6 +1555,7 @@ def _repository_projection_sources(source: Path, tool: str) -> list[tuple[str, s
     items: list[tuple[str, str, str]] = [(instruction, instruction_target, "managed-block")]
     support_root = {
         "antigravity": None,
+        "qoder": None,
         "codex": source / "adapters" / "codex" / ".codex",
         "claude-code": source / "adapters" / "claude-code" / ".claude",
         "opencode": source / "adapters" / "opencode" / ".opencode",
@@ -1600,7 +1610,7 @@ def _build_repository_artifact(repository: dict[str, Any], artifact_root: Path) 
         boot_relative = "files/MALTS_BOOT.template.md"
         boot_path = projection_root / Path(boot_relative)
         boot_path.parent.mkdir(parents=True, exist_ok=True)
-        display = {"codex": "Codex", "claude-code": "Claude Code", "opencode": "OpenCode", "deepseek-harness": "DeepSeek Harness", "antigravity": "Antigravity"}[tool]
+        display = {"codex": "Codex", "claude-code": "Claude Code", "opencode": "OpenCode", "deepseek-harness": "DeepSeek Harness", "antigravity": "Antigravity", "qoder": "Qoder"}[tool]
         boot_path.write_text(
             "# MALTS_BOOT\n\n"
             "SchemaVersion: 2\n"
@@ -1640,6 +1650,7 @@ def _build_repository_artifact(repository: dict[str, Any], artifact_root: Path) 
             {"name": "Claude Code", "version_constraint": "runtime-probed", "required": True, "applicability": "selected-tool", "tool": "claude-code"},
             {"name": "OpenCode", "version_constraint": "runtime-probed", "required": True, "applicability": "selected-tool", "tool": "opencode"},
             {"name": "Antigravity", "version_constraint": "runtime-probed", "required": True, "applicability": "selected-tool", "tool": "antigravity"},
+            {"name": "Qoder", "version_constraint": "runtime-probed", "required": True, "applicability": "selected-tool", "tool": "qoder"},
         {"name": "DeepSeek Harness", "version_constraint": "dsh-v0.2.0-rc.2-baseline", "required": True, "applicability": "selected-tool", "tool": "deepseek-harness"},
         ],
         "projection_classification": {
@@ -1649,6 +1660,7 @@ def _build_repository_artifact(repository: dict[str, Any], artifact_root: Path) 
                 "registry/active_generation.json",
                 "runtime/transactions/*",
                 "state/audit/*",
+                "state/audit-host-extension/*",
                 "<tool-root>/.malts-v1-projection.json",
             ],
         },
@@ -2861,7 +2873,7 @@ def _operation_actions(context_hash: str, context: dict[str, Any], operation: st
             {"action_id": "ACT-CONTEXT", "kind": "verify", "target": f"context-sha256:{context_hash}", "dependencies": [], "destructive": False},
         ]
         if 'mcp_installation' in context:
-            for index,row in enumerate(context['mcp_installation']['configurations']):
+            for index,row in enumerate(_mcp_execution_plan(context)['configurations']):
                 actions.append({'action_id':f'ACT-MCP-{index}','kind':'verify','target':row['path'],
                                 'dependencies':['ACT-CONTEXT'],'destructive':False})
         return actions
@@ -2912,7 +2924,7 @@ def _operation_actions(context_hash: str, context: dict[str, Any], operation: st
     actions.append({"action_id": "ACT-POSTVALIDATE", "kind": "verify", "target": context["lifecycle_root"], "dependencies": [previous], "destructive": False})
     mcp_dependencies=[]
     if 'mcp_installation' in context:
-        mcp = context['mcp_installation']
+        mcp = _mcp_execution_plan(context)
         actions.append({'action_id':'ACT-MCP-ENV','kind':'create','target':mcp['environment'],
                         'dependencies':['ACT-SNAPSHOT'],'destructive':False})
         for action in actions:
@@ -2992,7 +3004,7 @@ def _validate_planned_write_path_bounds(
     for modification in modifications:
         atomic_targets.append(("planned user modification", Path(modification["locator"])))
     if 'mcp_installation' in context:
-        mcp = context['mcp_installation']
+        mcp = _mcp_execution_plan(context)
         direct_targets.append(('MCP environment interpreter', Path(mcp['python'])))
         atomic_targets.extend((('MCP launcher', Path(mcp['runtime_root']) / 'mcp_launcher.py'),
                                ('MCP record', Path(mcp['runtime_root']) / 'installation.json')))
@@ -3045,6 +3057,7 @@ def _make_plan_resolved(
     allow_preview: bool = False,
     preview_contract: dict[str, Any] | None = None,
     reconcile_mcp_formatting: bool = False,
+    offline: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     if operation not in {"install", "update", "repair", "finalize", "uninstall"}:
         raise LifecycleError("TX_OPERATION", "Unsupported lifecycle operation.")
@@ -3099,16 +3112,22 @@ def _make_plan_resolved(
         raise LifecycleError("TX_PREVIEW_CONTRACT", "Stable lifecycle plans cannot carry an isolated preview contract.")
     registry = _load_registry(root)
     selected_tools = list(normalized_tools)
-    adding_antigravity = (
+    if artifact is not None and not set(selected_tools) <= set(artifact["manifest"]["supported_tools"]):
+        raise LifecycleError("TX_RELEASE_TOOL_SUPPORT", "The selected client is unavailable in this version.")
+    previous_tools = set(registry["selected_tools"]) if registry else set()
+    additions = set(selected_tools) - previous_tools
+    adding_hosts = (
         operation == "update" and registry and registry["lifecycle_state"] == "stable"
-        and selected_tools == [*registry["selected_tools"], "antigravity"]
-        and not (normalized_tools["antigravity"] / "MALTS_BOOT.md").exists()
+        and previous_tools < set(selected_tools)
+        and additions <= {"antigravity", "qoder"}
+        and additions <= set(artifact["manifest"]["supported_tools"])
+        and all(not (normalized_tools[key] / "MALTS_BOOT.md").exists() for key in additions)
         and artifact["manifest"]["generation_id"] != registry["active_generation_id"]
     )
-    if registry and registry["lifecycle_state"] != "uninstalled" and registry["selected_tools"] != selected_tools and not adding_antigravity:
+    if registry and registry["lifecycle_state"] != "uninstalled" and registry["selected_tools"] != selected_tools and not adding_hosts:
         raise LifecycleError(
             "TX_TOOL_SELECTION_CHANGE",
-            "Update, repair, and uninstall must use the installed selected-tool set; change selection through a fresh install.",
+            "Retain the installed tool set. A new generation update can also add an unbound Antigravity or Qoder root.",
         )
 
     if release is not None:
@@ -3303,11 +3322,30 @@ def _make_plan_resolved(
     if artifact is not None and (artifact['root'] / 'payload/tools/mcp_install.py').is_file():
         from mcp_install import make_plan as make_mcp_plan
         context['mcp_installation'] = make_mcp_plan(root, normalized_tools, artifact['root'] / 'payload', operation_id,
-                                                  reconcile_formatting=reconcile_mcp_formatting)
+                                                  reconcile_formatting=reconcile_mcp_formatting, offline=offline)
+        if active_record and operation in {'update','repair'} and 'deepseek-harness' in normalized_tools:
+            # On a pre-Desktop installation the rollback Doctor expects the old
+            # profile list, including in an aborted update's audit record. Bind
+            # the additional row to this same context and restore it for all
+            # actions, input checks, installation and recovery.
+            rows = context['mcp_installation']['configurations']
+            desktop = Path(normalized_tools['deepseek-harness']) / 'profiles/desktop/cordis.patch.yml'
+            if not desktop.parent.exists() and sum(row['host']=='deepseek-harness' for row in rows)>1:
+                for index, row in enumerate(rows):
+                    if Path(row['path']) == desktop:
+                        context['harness_desktop'] = {'index':index,'configuration':rows.pop(index)}
+                        break
+        if offline is not None:
+            # A rolled-back v2 installation reads the failed plan from its audit.
+            # Keep the closed historical MCP record intact. The sibling binding
+            # is covered by the same context and plan hashes.
+            context['offline_bundle'] = context['mcp_installation'].pop('offline')
     elif operation == 'uninstall' and active_record is not None and (Path(active_record['root']) / 'tools/mcp_install.py').is_file():
         verify_installed_generation_envelope(Path(active_record['root']))
         from mcp_install import make_plan as make_mcp_plan
         context['mcp_installation'] = make_mcp_plan(root, normalized_tools, Path(active_record['root']), operation_id, removal=True)
+    if offline is not None and "mcp_installation" not in context:
+        raise LifecycleError("OFFLINE_UNSUPPORTED", "The selected payload does not manage MCP dependencies.")
     if reconcile_mcp_formatting and 'mcp_installation' not in context:
         raise LifecycleError('TX_MCP_RECONCILIATION_SCOPE', 'The exact repair source has no managed MCP installation.')
     _validate_planned_write_path_bounds(context, artifact, modifications)
@@ -3328,7 +3366,7 @@ def _make_plan_resolved(
         "expected_cleanup": expected_cleanup,
         "acceptance_matrix": [
             {"criterion_id": "AC-RELEASE", "hard": True, "verification": "closed release, outer manifest, logical package, inner artifact, and generation-manifest identity", "expected_result": "PASS"},
-            {"criterion_id": "AC-PROJECTION", "hard": True, "verification": "selected one-to-three-tool managed projection verification", "expected_result": "PASS"},
+            {"criterion_id": "AC-PROJECTION", "hard": True, "verification": "managed projections for every selected Host", "expected_result": "PASS"},
             {"criterion_id": "AC-RECOVERY", "hard": True, "verification": "transaction recovery and detected legacy-root ownership", "expected_result": "PASS"},
             {"criterion_id": "AC-RESIDUE", "hard": True, "verification": "manifest-proven legacy-root cleanup with drift and unknown ownership preserved", "expected_result": "PASS"},
         ],
@@ -3525,7 +3563,10 @@ def make_plan(
     config_files=None,
     workspaces=None,
     reconcile_mcp_formatting: bool = False,
+    offline: dict[str, str] | None = None,
 ) -> dict[str, Any]:
+    if offline is not None and operation not in {"install", "update", "repair"}:
+        raise LifecycleError("OFFLINE_OPERATION", "Use an offline bundle only for install, update or repair.")
     if operation == "uninstall":
         if release_root is not None or repository_root is not None:
             raise LifecycleError("TX_SOURCE_INPUT", "Uninstall cannot consume ReleaseRoot or RepositoryRoot.")
@@ -3547,10 +3588,34 @@ def make_plan(
             created_at=created_at,
             modification_overrides=modification_overrides,
             config_files=config_files,workspaces=workspaces,reconcile_mcp_formatting=reconcile_mcp_formatting,
+            offline=offline,
         )
 
 
-def validate_plan_envelope(envelope: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _mcp_execution_plan(context: dict[str, Any]) -> dict[str, Any]:
+    plan = context['mcp_installation']
+    if 'harness_desktop' in context:
+        extra = context['harness_desktop']
+        record = extra.get('configuration') if isinstance(extra,dict) else None
+        roots = context['tool_roots']
+        rows = list(plan['configurations'])
+        if (context['operation'] not in {'update','repair'} or 'deepseek-harness' not in roots
+                or not isinstance(record,dict) or set(extra) != {'index','configuration'}
+                or type(extra['index']) is not int or not 0 <= extra['index'] <= len(rows)
+                or record.get('host') != 'deepseek-harness' or record.get('before_sha256') != 'MISSING'
+                or record.get('path') != str(Path(roots['deepseek-harness']) / 'profiles/desktop/cordis.patch.yml')
+                or not any(row['host']=='deepseek-harness' for row in rows)):
+            raise LifecycleError('MCP_DESKTOP_BINDING', 'Expected a single new Desktop profile bound to this Harness update.')
+        rows.insert(extra['index'],record)
+        plan = {**plan, 'configurations':rows}
+    if 'offline_bundle' not in context:
+        return plan
+    if 'offline' in plan or context['operation'] not in {'install', 'update', 'repair'}:
+        raise LifecycleError('OFFLINE_BINDING', 'Expected a single reviewed offline bundle for installation or update.')
+    return {**plan, 'offline': context['offline_bundle']}
+
+
+def validate_plan_envelope(envelope: dict[str, Any], *, archived: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
     if not isinstance(envelope, dict) or set(envelope) != {"schema_version", "plan_contract", "execution_context", "context_sha256"}:
         raise LifecycleError("TX_PLAN_ENVELOPE", "Lifecycle plan envelope has an invalid closed shape.")
     if envelope["schema_version"] != PLAN_ENVELOPE_VERSION:
@@ -3580,12 +3645,16 @@ def validate_plan_envelope(envelope: dict[str, Any]) -> tuple[dict[str, Any], di
     if sorted(plan["expected_cleanup"], key=str.casefold) != sorted(context["expected_cleanup"], key=str.casefold):
         raise LifecycleError("TX_CONTEXT_BINDING", "Plan/context cleanup mismatch.")
     _validate_preview_context(context)
+    if 'harness_desktop' in context and 'mcp_installation' not in context:
+        raise LifecycleError('MCP_DESKTOP_BINDING', 'Desktop registration requires the reviewed MCP plan.')
+    if 'offline_bundle' in context and 'mcp_installation' not in context:
+        raise LifecycleError('OFFLINE_UNSUPPORTED', 'Offline inputs require an MCP installation plan.')
     if 'mcp_installation' in context:
         from mcp_install import validate as validate_mcp_plan
         if context['mcp_installation'].get('reconcile_formatting',False) and context['operation']!='repair':
             raise LifecycleError('TX_MCP_RECONCILIATION_SCOPE', 'MCP formatting reconciliation requires an explicit repair plan.')
-        validate_mcp_plan(context['mcp_installation'], context['lifecycle_root'], context['tool_roots'],
-                          operation_id=context['operation_id'], removal=context['operation']=='uninstall')
+        validate_mcp_plan(_mcp_execution_plan(context), context['lifecycle_root'], context['tool_roots'],
+                          operation_id=context['operation_id'], removal=context['operation']=='uninstall', archived=archived)
     return plan, context
 
 
@@ -3611,7 +3680,7 @@ def _verify_plan_inputs(
         raise LifecycleError("TX_EXPECTED_PLAN_HASH", "Explicit expected plan hash does not match the plan.")
     if 'mcp_installation' in context:
         from mcp_install import verify_inputs as verify_mcp_inputs
-        verify_mcp_inputs(context['mcp_installation'])
+        verify_mcp_inputs(_mcp_execution_plan(context))
     root = _absolute(context["lifecycle_root"])
     if _registry_digest(root) != context["registry_sha256"]:
         raise LifecycleError("TX_INPUT_DRIFT", "Installation registry changed after planning.", str(_registry_path(root)))
@@ -4811,6 +4880,12 @@ def audit_state(root_value: str | Path, *, enforce_current_binding: bool = True)
     pre_retention_migration_residue: list[dict[str, Any]] = []
     current_binding: dict[str, Any] | None = None
 
+    # A previous release cannot parse a failed update plan naming a new client.
+    # Keep the exact reviewed bundle in a version-independent sibling, sharing
+    # the regular monthly record, validation and failure retention budget.
+    extension = root / HOST_EXTENSION_FAILURES
+    if _is_reparse(extension) or (extension.exists() and (not extension.is_dir() or not audit.is_dir())):
+        issues.append(_audit_issue("AUDIT_ROOT_INVALID", extension, "Host extension failures require a regular owned directory and audit root."))
     if audit.exists() and (not audit.is_dir() or _is_reparse(audit)):
         issues.append(_audit_issue("AUDIT_ROOT_INVALID", audit, "Audit root must be a regular non-reparse directory."))
     elif audit.is_dir():
@@ -4860,18 +4935,24 @@ def audit_state(root_value: str | Path, *, enforce_current_binding: bool = True)
 
         failure_root = audit / "failure"
         failure_groups: dict[tuple[str, str], dict[str, Path]] = {}
-        if failure_root.is_dir() and not _is_reparse(failure_root):
-            for path in sorted(failure_root.iterdir(), key=lambda item: item.name.casefold()):
+        for directory in (failure_root, extension):
+            if not directory.is_dir() or _is_reparse(directory):
+                continue
+            for path in sorted(directory.iterdir(), key=lambda item: item.name.casefold()):
                 match = AUDIT_EVENT_NAME_PATTERN.fullmatch(path.name) if path.is_file() and not _is_reparse(path) else None
                 if match is None:
                     code = "AUDIT_FORBIDDEN_CONTENT" if _audit_forbidden_name(path) else "AUDIT_UNKNOWN_ENTRY"
                     issues.append(_audit_issue(code, path, "Failure bundle name or type is not owned by the retention contract."))
                     continue
                 key = (match.group("token"), match.group("operation_id"))
-                failure_groups.setdefault(key, {})[match.group("kind")] = path
+                group = failure_groups.setdefault(key, {})
+                if match.group("kind") in group or any(item.parent != directory for item in group.values()):
+                    issues.append(_audit_issue("AUDIT_FAILURE_SCOPE", path, "Duplicate or split recovery bundle."))
+                    continue
+                group[match.group("kind")] = path
         for (token, operation_id), files in sorted(failure_groups.items()):
             if set(files) != {"audit", "plan", "journal"}:
-                issues.append(_audit_issue("AUDIT_FAILURE_BUNDLE_INCOMPLETE", failure_root, f"Incomplete failure bundle for {operation_id}."))
+                issues.append(_audit_issue("AUDIT_FAILURE_BUNDLE_INCOMPLETE", next(iter(files.values())).parent, f"Incomplete failure bundle for {operation_id}."))
                 continue
             record_path = files["audit"]
             try:
@@ -4879,7 +4960,9 @@ def audit_state(root_value: str | Path, *, enforce_current_binding: bool = True)
                 if record["operation_id"] != operation_id or _audit_token(record["created_at"]) != token:
                     raise LifecycleError("AUDIT_RECORD_NAME", "Failure bundle filename does not bind its record.", str(record_path))
                 envelope = load_json(files["plan"])
-                plan, _ = validate_plan_envelope(envelope)
+                plan, _ = validate_plan_envelope(envelope, archived=True)
+                if record_path.parent == extension and plan["operation"] != "update":
+                    raise LifecycleError("AUDIT_FAILURE_SCOPE", "Only update failures can extend the registered Host set.")
                 journal = load_json(files["journal"])
                 _validate_contract("transaction-journal", journal)
                 if (
@@ -4938,7 +5021,7 @@ def audit_state(root_value: str | Path, *, enforce_current_binding: bool = True)
                 continue
             try:
                 envelope = load_json(files["plan"])
-                plan, _ = validate_plan_envelope(envelope)
+                plan, _ = validate_plan_envelope(envelope, archived=True)
                 journal = load_json(files["journal"])
                 _validate_contract("transaction-journal", journal)
                 if (
@@ -5017,6 +5100,7 @@ def audit_state(root_value: str | Path, *, enforce_current_binding: bool = True)
         "mode": "READ_ONLY",
         "writes_performed": False,
         "audit_root": str(audit),
+        "host_extension_failure_root": str(extension),
         "current_binding": current_binding,
         "success_receipts": success_receipts,
         "failure_bundles": failure_bundles,
@@ -5155,6 +5239,7 @@ def _write_failure_audit_event(
     journal: dict[str, Any],
     *,
     created_at: str,
+    host_extension: bool = False,
 ) -> tuple[Path, Path, Path]:
     validated_plan, _ = validate_plan_envelope(envelope)
     _validate_contract("transaction-journal", journal)
@@ -5166,7 +5251,14 @@ def _write_failure_audit_event(
     ):
         raise LifecycleError("TX_AUDIT_FAILURE_BINDING", "Failure audit inputs are not a complete recovered transaction bundle.")
     token = _audit_token(created_at)
-    prefix = audit / "failure" / f"{token}--{plan['operation_id']}"
+    directory = audit / "failure"
+    if host_extension:
+        directory = audit.parent.parent / HOST_EXTENSION_FAILURES
+        _assert_no_reparse(audit.parent.parent, directory)
+        directory.mkdir(exist_ok=True)
+        if _is_reparse(directory) or not directory.is_dir():
+            raise LifecycleError("TX_AUDIT_REPARSE", "Invalid Host extension recovery location.", str(directory))
+    prefix = directory / f"{token}--{plan['operation_id']}"
     record_path = Path(f"{prefix}.audit.json")
     plan_path = Path(f"{prefix}.plan.json")
     journal_path = Path(f"{prefix}.journal.json")
@@ -5297,7 +5389,10 @@ def _prune_audit_state(audit: Path, state: dict[str, Any]) -> list[str]:
     for entry in failure_targets:
         for path_key, hash_key in (("path", "sha256"), ("plan_path", "plan_sha256"), ("journal_path", "journal_sha256")):
             path = Path(entry[path_key])
-            _remove_exact_audit_file(audit, path, entry[hash_key])
+            if path.parent not in (audit / "failure", audit.parent.parent / HOST_EXTENSION_FAILURES):
+                raise LifecycleError("TX_AUDIT_PRUNE_BOUNDARY", "Unexpected failure bundle location.", str(path))
+            _assert_no_reparse(audit.parent.parent, path)
+            _remove_exact_audit_file(path.parent, path, entry[hash_key])
             deleted.append(str(path))
     monthly_targets = state["monthly_summaries"][:-AUDIT_MONTHLY_LIMIT] if len(state["monthly_summaries"]) > AUDIT_MONTHLY_LIMIT else []
     for entry in monthly_targets:
@@ -5345,7 +5440,9 @@ def _record_audit_outcome(
     if outcome == "RECOVERED":
         if envelope is None or journal is None:
             raise LifecycleError("TX_AUDIT_FAILURE_BINDING", "Recovered audit outcome requires complete plan and journal inputs.")
-        _write_failure_audit_event(audit, plan, envelope, journal, created_at=timestamp)
+        extension = (plan["operation"] == "update" and registry is not None and
+                     bool(set(plan["tool_targets"]) - set(registry["selected_tools"])))
+        _write_failure_audit_event(audit, plan, envelope, journal, created_at=timestamp, host_extension=extension)
     else:
         receipt_outcome = "UNINSTALLED" if outcome == "UNINSTALLED" else "SUCCESS"
         if receipt_outcome == "SUCCESS" and active is None:
@@ -5695,7 +5792,7 @@ def scan_residue(
             try:
                 latest_plan = latest_plans[-1]
                 envelope = load_json(latest_plan)
-                _, context = validate_plan_envelope(envelope)
+                _, context = validate_plan_envelope(envelope, archived=True)
                 operation_id = envelope["plan_contract"]["operation_id"]
                 journal_path = root / AUDIT_RELATIVE / f"{operation_id}.journal.json"
                 if journal_path.is_file():
@@ -5791,7 +5888,7 @@ def _execute_plan_with_artifact(
     if plan.get("disposition", "EXECUTE") == "NO_OP":
         if apply and 'mcp_installation' in context:
             from mcp_install import verify_ready as verify_mcp_ready
-            result = verify_mcp_ready(context['mcp_installation'], Path(context['generation_root']), context['target_version'])
+            result = verify_mcp_ready(_mcp_execution_plan(context), Path(context['generation_root']), context['target_version'])
             return {'status':'NO_OP','mode':'APPLY','operation_id':plan['operation_id'],
                     'operation':plan['operation'],'plan_hash':plan['plan_hash'],
                     'generation_unchanged':True,'mcp_installation':result,'writes_performed':False}
@@ -5865,7 +5962,7 @@ def _execute_plan_with_artifact(
         _verify_plan_inputs(plan, context, expected_plan_hash, artifact)
         if 'mcp_installation' in context:
             from mcp_install import prepare as prepare_mcp
-            prepare_mcp(context['mcp_installation'], Path(context['staging_root']), transaction_root)
+            prepare_mcp(_mcp_execution_plan(context), Path(context['staging_root']), transaction_root)
         _set_state(transaction_root, journal, "PREVALIDATE", evidence="lifecycle:prevalidate", fault_at=fault_at)
         v2_activation_started = (context.get('target_version', '').split('.')[0] == '2'
                                  and plan['operation'] in {'install', 'update', 'repair', 'finalize'})
@@ -5901,7 +5998,7 @@ def _execute_plan_with_artifact(
         mcp_result = None
         if 'mcp_installation' in context:
             from mcp_install import apply as apply_mcp
-            mcp_result = apply_mcp(context['mcp_installation'], Path(context['generation_root'] or root), transaction_root, context['target_version'])
+            mcp_result = apply_mcp(_mcp_execution_plan(context), Path(context['generation_root'] or root), transaction_root, context['target_version'])
         _set_state(transaction_root, journal, "COMMIT", evidence="lifecycle:commit", fault_at=fault_at)
         _commit(root, context, journal, envelope, transaction_root, fault_at=fault_at)
         final_scan = scan_residue(root, context["tool_roots"], plan_context=context)
@@ -6210,7 +6307,7 @@ def _recover_transaction_exclusive(root_value: str | Path, *, operation_id: str 
             write_json(_registry_path(root), registry)
             if 'mcp_installation' in context:
                 from mcp_install import apply as apply_mcp
-                apply_mcp(context['mcp_installation'], Path(context['generation_root'] or root), transaction_root, context['target_version'])
+                apply_mcp(_mcp_execution_plan(context), Path(context['generation_root'] or root), transaction_root, context['target_version'])
             _set_state(transaction_root, journal, "COMMIT", evidence="recovery:resume-clean", fault_at=fault_at)
         else:
             cleanup_result = {"deleted": [], "preserved": []}
@@ -6883,7 +6980,7 @@ def _add_tool_root_argument(parser: argparse.ArgumentParser) -> None:
         metavar="TOOL=ABSOLUTE_PATH",
         help=(
             "Repeat --tool-root once per selected tool using a case-sensitive ID: "
-            "codex, claude-code, opencode, deepseek-harness, or antigravity."
+            "codex, claude-code, opencode, deepseek-harness, antigravity, or qoder."
         ),
     )
 
@@ -6898,6 +6995,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_tool_root_argument(plan)
     plan.add_argument("--release-root")
     plan.add_argument("--repository-root")
+    plan.add_argument("--offline-bundle", help="Local directory of locked binary wheels")
+    plan.add_argument("--offline-sha256", help="Separately reviewed SHA-256 of MALTS-OFFLINE.json")
     plan.add_argument("--legacy-root", action="append", default=[])
     plan.add_argument("--default-legacy-root", default=str(Path.home() / ".malts"))
     plan.add_argument("--operation-id")
@@ -7015,7 +7114,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ('lifecycle-root','tool-root','workspace','config-path'):project_plan.add_argument('--'+name,required=True)
     project_plan.add_argument('--strategy',choices=('inherit-global','stable-project'),required=True)
     project_plan.add_argument('--server-name',default='malts');project_plan.add_argument('--operation-id')
-    project_plan.add_argument('--host',choices=('codex','claude','claude-code','opencode','deepseek-harness','antigravity'),default='codex')
+    project_plan.add_argument('--host',choices=('codex','claude','claude-code','opencode','deepseek-harness','antigravity','qoder'),default='codex')
     project_plan.add_argument('--profile',default='desktop')
     project_plan.add_argument('--overlay',action='append',default=[])
     project_plan.add_argument('--out');project_plan.add_argument('--apply',action='store_true')
@@ -7084,6 +7183,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = retirement.recover(engine, args.lifecycle_root, args.operation_id, apply=args.apply)
         elif args.command == "plan":
             from mcp_config_check import parse_config_files
+            if bool(args.offline_bundle) != bool(args.offline_sha256):
+                raise LifecycleError("OFFLINE_BINDING", "Both --offline-bundle and --offline-sha256 are required.")
             overrides = load_json(_absolute(args.modification_overrides)) if args.modification_overrides else None
             envelope = make_plan(
                 operation=args.operation,
@@ -7097,6 +7198,7 @@ def main(argv: list[str] | None = None) -> int:
                 created_at=args.timestamp,
                 modification_overrides=overrides,
                 config_files=parse_config_files(args.host_config),workspaces=args.workspace,
+                offline=dict(folder=args.offline_bundle, sha256=args.offline_sha256.lower()) if args.offline_bundle else None,
             )
             if args.apply:
                 if not args.out:
@@ -7229,6 +7331,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except Exception as exc:
         from mcp_install import MCPInstallConflict
+        from mcp_config_check import ConfigError
+        if isinstance(exc,ConfigError) and re.fullmatch(r"OFFLINE_[A-Z_]+",str(exc)):
+            failure = LifecycleError(str(exc), "Check the reviewed offline bundle, Python platform and pinned requirements.")
+            print(json.dumps(failure.as_dict(),ensure_ascii=False,indent=2),file=sys.stderr)
+            return 2
         if isinstance(exc,MCPInstallConflict):
             print(json.dumps(exc.as_dict(),ensure_ascii=False,indent=2),file=sys.stderr)
             return 2

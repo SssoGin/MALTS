@@ -65,6 +65,7 @@
           "claude-code",
           "opencode",
           "antigravity",
+          "qoder",
           "deepseek-harness",
           "deepseek-desktop"
         ]
@@ -189,6 +190,7 @@
             "claude-code",
             "opencode",
             "antigravity",
+            "qoder",
             "deepseek-harness",
             "deepseek-desktop"
           ]

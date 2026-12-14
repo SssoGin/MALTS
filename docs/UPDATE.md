@@ -1,10 +1,10 @@
 # Update MALTS
 
-An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.2.2**.
+An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.3.0**.
 
 ## Before Updating
 
-Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.2.2**.
+Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.3.0**.
 
 Compare the active source kind/hash, intended repository/package identity and actual selected tool roots. Identify whether a normal version update or same-version content consolidation is needed. Preserve required transaction snapshots and project backups for their different recovery purposes.
 
@@ -20,8 +20,8 @@ python -I -B tools/malts_team.py project --workspace "<local-workspace>" --tool-
 ```
 
 - Run once at the start of a new task. Include `--idle` only when related writers are idle. Use local Boot and the verified state directory for early standalone stores. Do not scan peers or rewrite bindings.
-- Enabled by default. The first eligible task after seven days refreshes release metadata shared per user and installation. Failures back off one hour. Only a stable v2 release from SssoGin/MALTS with one matching ZIP and a GitHub SHA-256 is accepted. This trusts the publishing account and HTTPS, without a separate signature. Workspace data stays local.
-- A separate version under `%LOCALAPPDATA%/MALTS/projects` reuses matching managed dependencies when possible. Otherwise package setup may need the network. Keep prior versions until recovery references are reviewed. No downgrade, migration or workspace initialization.
+- Enabled by default. The first eligible task after seven days refreshes release metadata shared per user and installation. Failures back off one hour. Only a stable v2 release from SssoGin/MALTS with one matching ZIP and a GitHub SHA-256 is accepted. The weekly feed trusts the publishing account and HTTPS. Detached signature checks are available separately for offline delivery. Workspace data stays local.
+- A separate version under `%LOCALAPPDATA%/MALTS/projects` reuses matching managed dependencies when possible. Otherwise package setup may need the network. Keep prior versions until recovery references are reviewed. The feed cannot downgrade a healthy installation, migrate data or initialize a workspace.
 - If tool_root is returned, read its MALTS_BOOT.md, run corresponding lifecycle discovery and verify the version, existing workspace and task. Use the selected CLI and canonical skills. Live MCP sessions and native pickers do not switch automatically. Use the selected CLI or reconnect as needed. Start the next check from the original Host. Use the verified fallback when busy or offline. Investigate BLOCKED before proceeding. Never replay unknown effects.
 - On user request replace project with `pause`, `resume` or `hold`. Pause and hold stop project checks until resumed. Neither freezes external installations. Use `board --task-id <ID>` for a read-only queue page, phase, verification and recovery view on the selected installation. A page is not complete history.
 - Separate shared installation mode requires approval. Enroll each workspace with `enable --stable` or choose a target with `enable --pin 2.2.2`. Use `enter --idle` to update registered Hosts, `now --idle` for an early check or `disable` to withdraw enrollment. Only enrolled workspaces are checked as a group. For unsettled changes inspect pending.json under `%LOCALAPPDATA%/MALTS/team-v1` and the [lifecycle journals](LIFECYCLE.md). Resolve the original transaction first. Use one update strategy at a time.
@@ -63,6 +63,35 @@ python -I -B tools/malts_team_init.py --root "<checkout>" --name Studio --member
 
 For an existing member, run `python -I -B tools/malts_team.py locate --workspace "<checkout>/Workspaces/Alex"`. Check the returned workspace and optional project reference. A successful setup alone cannot establish that a member has a valid binding. If a member is new, use the long-project workflow in that member directory. A project upgrade does not refresh an already loaded native Skill menu.
 
+<a id="project-cache"></a>
+## Project recovery and cache inspection
+
+The project entry checks the local Boot, pointer, registry and installed payload against the saved package inventory. Each attempt uses a separate directory. A verified candidate becomes active only after a second workspace and task check and an atomic channel write. An interrupted attempt or a failed write cannot replace the selection. A reply lost after the switch is reconciled by reading the channel on re-entry.
+
+- `RECOVERED_PREVIOUS` or `RECOVERED_BASE` selects an intact fallback. Rediscover its root and recheck the original task. The damaged selection stays available for inspection. There is no database rollback.
+- `DEFERRED_…` keeps the usable selection. A pending intent, unknown operation, active writer or unconfirmed host exit needs review before another attempt. Never reconstruct a task or repeat an uncertain write.
+- `BLOCKED` requires checking the original identity and transaction. Preserve the directory and journal.
+
+Use the installed tools in a verified generation. The first command lists logical sizes, references and protection reasons. The second previews one historical version with `action=retire`.
+
+
+~~~powershell
+$workspace = '<verified-local-workspace>'
+$tool = '<original-tool-root>'
+python -I -B .\tools\malts_cache.py list --workspace $workspace
+$slot = '<eligible-slot>'
+python -I -B .\tools\malts_cache.py retire --workspace $workspace --slot $slot
+~~~
+
+Review the original path, target, bytes and hash. Close related processes and confirm there are no writers. Apply only that preview.
+
+
+~~~powershell
+python -I -B .\tools\malts_cache.py retire --workspace $workspace --tool-root $tool --slot $slot --apply --idle --expected-hash '<reviewed-preview-hash>'
+~~~
+
+To restore, replace `retire` with `restore` in both steps and use the new preview hash. This returns the directory to its original path without activating it. Current, rollback, untracked, incomplete, linked or user-populated slots remain protected. If a live or rollback version fails verification, recover the channel before retiring more history. Versions from older clients without ownership evidence require manual review. The reversible move stays on the same volume and frees **zero bytes**. It never clears the global installation, package history or workspace.
+
 ## Repository Update Review
 
 Choose the reviewed repository revision, then create a plan:
@@ -71,7 +100,7 @@ Choose the reviewed repository revision, then create a plan:
 .\scripts\Update-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
 ```
 
-The example updates the shared formal installation registered to all five Hosts. Review source, destinations, ownership, merges, snapshots and postchecks, then execute actual output values:
+The example uses the original five clients. Always supply every registered root. To add Qoder International during an update to a new generation, keep the existing set and add `-ToolRootQoder (Join-Path $HOME '.qoder')` using a root with no existing MALTS Boot. Include it on subsequent updates. Review destinations, ownership and recovery before applying the plan.
 
 ```powershell
 .\scripts\Update-MALTS.ps1 -Apply -PlanPath '<reviewed-plan-path>' -ExpectedPlanHash '<reviewed-plan-sha256>'
@@ -79,9 +108,11 @@ The example updates the shared formal installation registered to all five Hosts.
 
 ### DeepSeek Harness Update
 
-Harness updates the same formal installation together with the other five Hosts. Use the `AllIncluded` plan above with all five actual configuration roots; supply `-ToolRootDeepSeekHarness` for a custom Harness path. Before planning, resolve each exact Boot and verify the common runtime/content identity.
+Keep an existing `profiles/default`. Check `profiles/desktop/cordis.patch.yml` in the installation or update plan. If profile directories change, preview a new plan. Closed audits use the recorded layer list. Execution and recovery check live directories. Selecting a project version leaves native MCP configuration untouched. [DeepSeek Harness](../adapters/deepseek-harness/README.md) · [Antigravity](../adapters/antigravity/README.md) · [Qoder International](../adapters/qoder/README.md)
 
-Saving and activation remain separate. Review the source, five-Host mappings, personal-content merges and recovery preimages, then execute the actual path/hash. For changed bytes under the same version, use the reviewed `finalize` transaction described below; do not edit the active generation or change the version to bypass verification. Installation updates do not change project state, accounts, model configuration or sessions.
+For Harness, use `-ToolRootDeepSeekHarness` if customized. For Qoder use the directory holding `settings.json`. Verify the same runtime identity from each selected Boot before planning.
+
+Saving and activation remain separate. Review the source, registered client mappings, personal-content merges and recovery preimages, then execute the actual path/hash. For changed bytes under the same version, use the reviewed `finalize` transaction described below; do not edit the active generation or change the version to bypass verification. Installation updates do not change project state, accounts, model configuration or sessions.
 
 ## Version Migration And Collision Handling
 
@@ -111,7 +142,7 @@ Retained generations, snapshots and evidence can remain after update because the
 
 ## Diagnose Before Repair
 
-Use read-only Doctor with all five Host roots registered to the shared lifecycle. Inspect core trust before choosing a repair source. DoctorRepairPlan prepares a review; Execute uses the reviewed hash. Do not edit journals/locks or change permissions to bypass a failed precondition.
+Use read-only Doctor with all Host roots registered to the shared lifecycle. Inspect core trust before choosing a repair source. DoctorRepairPlan prepares a review; Execute uses the reviewed hash. Do not edit journals/locks or change permissions to bypass a failed precondition.
 
 If a Host has reformatted its registered MCP entry without changing any values, use the explicitly reviewed [formatting repair](MCP_CONFIGURATION.md#repair-formatting-or-management-markers). A normal update does not silently accept that drift. Repair against the exact installed release first, then prepare the new update plan.
 
@@ -126,6 +157,8 @@ Verify the adopted binding, selected state root and epoch before current service
 Installation restoration and project restoration need not have the same destination or journal. Recover each using its own identity and then check their correspondence. An installation transaction never silently grants fresh project budgets or acceptance.
 
 ## Recovery
+
+When adding Qoder International during an upgrade, check which registered set survived the original transaction. A rollback keeps the previous client set. After a committed update include the new root in Doctor. The [lifecycle guide](LIFECYCLE.md) describes the additional recovery audit records.
 
 Follow the original transaction and observed recovery decision. Project restoration uses a new epoch and reconciles post-backup work, unknown effects and budget consumption. It revives no old Grant/Host/acceptance or legacy runtime. Cross-user DPAPI restoration, arbitrary-writer exclusion and GUI model cancellation remain uncertified.
 
@@ -163,7 +196,7 @@ Older manually configured project endpoints remain separate and retain their own
 
 ### Project MCP Entries And Upgrade Checks
 
-Ordinary read-only projects inherit the global standard entry. Dedicated bindings, interpreters, environments or permissions can retain a project endpoint. Select `--workspace` / `--host-config` for update, Doctor and retirement checks; configuration precedence and actual Host loading are verified separately. `mcp-config --stable` follows the active generation while retaining fixed state and policy. MALTS provides five-Host reviewed entry changes, layer fingerprints, protected preimages and original-operation recovery without recreating project state; native scope and actual Host loading remain separate. See [MCP configuration](MCP_CONFIGURATION.md#selected-project-configuration) for commands and limits.
+Ordinary read-only projects inherit the global standard entry. Dedicated bindings, interpreters, environments or permissions can retain a project endpoint. Select `--workspace` / `--host-config` for update, Doctor and retirement checks; configuration precedence and actual Host loading are verified separately. `mcp-config --stable` follows the active generation while retaining fixed state and policy. MALTS provides six-Host reviewed entry changes, layer fingerprints, protected preimages and original-operation recovery without recreating project state; native scope and actual Host loading remain separate. See [MCP configuration](MCP_CONFIGURATION.md#selected-project-configuration) for commands and limits.
 
 ### Real Agent route evidence after update
 
@@ -171,8 +204,8 @@ After updating the controller or Host, inspect the selected execution route and 
 
 The installer also distinguishes an unowned MCP entry, a modified managed entry and formatting-only drift. Formatting reconciliation remains an explicit plan against the exact installed source; semantic user changes are still protected.
 
-The offline bootstrap verifier now checks v2.2.2 archives with matching internal version and tag. The release lint validates both values to catch future drift.
+The offline bootstrap verifier now checks v2.3.0 archives with matching internal version and tag. The release lint validates both values to catch future drift.
 
 ### Antigravity
 
-Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for all five Hosts. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.
+Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for the original five Hosts. To include Qoder International, also pass `-ToolRootQoder` with its actual configuration directory. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.

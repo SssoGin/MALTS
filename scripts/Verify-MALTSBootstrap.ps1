@@ -2,6 +2,8 @@
 param(
     [Parameter(Mandatory)]
     [string] $ArchivePath,
+    [ValidatePattern('^[0-9a-fA-F]{64}$')]
+    [string] $ExpectedArchiveSha256,
 
     [string] $ExtractOutput,
     [switch] $Apply
@@ -10,8 +12,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 
-$script:BootstrapVersion = '2.2.2'
-$script:BootstrapTag = 'v2.2.2'
+$script:BootstrapVersion = '2.3.0'
+$script:BootstrapTag = 'v2.3.0'
 $script:ReservedNames = @('CON', 'PRN', 'AUX', 'NUL') + (1..9 | ForEach-Object { "COM$_" }) + (1..9 | ForEach-Object { "LPT$_" })
 
 function Fail-Bootstrap {
@@ -39,18 +41,6 @@ function Get-Sha256Bytes {
     }
 }
 
-function Get-Sha256File {
-    param([string] $Path)
-    $stream = [System.IO.File]::OpenRead($Path)
-    $algorithm = [System.Security.Cryptography.SHA256]::Create()
-    try {
-        return ([System.BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-', '').ToUpperInvariant()
-    }
-    finally {
-        $algorithm.Dispose()
-        $stream.Dispose()
-    }
-}
 
 function Read-U16 {
     param([byte[]] $Bytes, [long] $Offset, [string] $Context)
@@ -103,11 +93,7 @@ function Assert-SafeArchivePath {
 }
 
 function Get-ZipRecords {
-    param([string] $Archive, [string] $ExpectedRoot)
-    if ((Get-Item -LiteralPath $Archive).Length -gt [int]::MaxValue) {
-        Fail-Bootstrap 'MBV_ZIP64' 'Bootstrap verification accepts only non-ZIP64 archives smaller than 2 GiB.' $Archive
-    }
-    $bytes = [System.IO.File]::ReadAllBytes($Archive)
+    param([string] $Archive, [string] $ExpectedRoot, [byte[]] $Bytes)
     if ($bytes.LongLength -lt 22) {
         Fail-Bootstrap 'MBV_ZIP_INVALID' 'Archive is too short to contain an EOCD record.' $Archive
     }
@@ -293,9 +279,16 @@ if ($archiveName -cne $expectedArchiveName) {
     Fail-Bootstrap 'MBV_ARCHIVE_IDENTITY' "Optional release archive must be named $expectedArchiveName for bootstrap tag $($script:BootstrapTag)." $archive
 }
 
-$archiveHash = Get-Sha256File $archive
-$archiveLength = (Get-Item -LiteralPath $archive).Length
-$records = @(Get-ZipRecords $archive $releaseRootName)
+if ((Get-Item -LiteralPath $archive).Length -gt [int]::MaxValue) {
+    Fail-Bootstrap 'MBV_ZIP64' 'Bootstrap verification accepts only non-ZIP64 archives smaller than 2 GiB.' $archive
+}
+$archiveBytes = [System.IO.File]::ReadAllBytes($archive)
+$archiveHash = Get-Sha256Bytes $archiveBytes
+if ($ExpectedArchiveSha256 -and $ExpectedArchiveSha256 -ne $archiveHash) {
+    Fail-Bootstrap 'MBV_ARCHIVE_HASH' 'Archive differs from the independently verified digest.' $archive
+}
+$archiveLength = $archiveBytes.LongLength
+$records = @(Get-ZipRecords $archive $releaseRootName $archiveBytes)
 $recordMap = Get-RecordMap $records
 $notesKey = ($releaseRootName + '/RELEASE_NOTES.md').ToLowerInvariant()
 $manifestKey = ($releaseRootName + '/release_manifest.json').ToLowerInvariant()

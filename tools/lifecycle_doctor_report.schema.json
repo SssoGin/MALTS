@@ -137,24 +137,56 @@
                 "type": "boolean"
               },
               "baseline_source": {
-                "type": ["object", "null"],
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false,
-                "required": ["scope", "path"],
+                "required": [
+                  "scope",
+                  "path"
+                ],
                 "properties": {
-                  "scope": {"type": "string"},
-                  "path": {"type": "string"}
+                  "scope": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  }
                 }
               },
-              "installation_managed": {"type": ["boolean", "null"]},
-              "management_status": {"enum": ["VERIFIED", "NOT_MANAGED", "DRIFT", "UNVERIFIED"]},
+              "installation_managed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "management_status": {
+                "enum": [
+                  "VERIFIED",
+                  "NOT_MANAGED",
+                  "DRIFT",
+                  "UNVERIFIED"
+                ]
+              },
               "inherit_global": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["available", "reason", "requires_explicit_plan"],
+                "required": [
+                  "available",
+                  "reason",
+                  "requires_explicit_plan"
+                ],
                 "properties": {
-                  "available": {"type": "boolean"},
-                  "reason": {"type": "string"},
-                  "requires_explicit_plan": {"const": true}
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "requires_explicit_plan": {
+                    "const": true
+                  }
                 }
               },
               "issues": {
@@ -219,7 +251,10 @@
               "const": "NOT_VERIFIED"
             },
             "scope": {
-              "enum": ["USER_AND_SELECTED_CODEX_PROJECT_LAYERS", "SELECTED_NATIVE_HOST_DISK_LAYERS"]
+              "enum": [
+                "USER_AND_SELECTED_CODEX_PROJECT_LAYERS",
+                "SELECTED_NATIVE_HOST_DISK_LAYERS"
+              ]
             },
             "complete_global_inventory": {
               "const": false
@@ -258,6 +293,7 @@
           "claude-code",
           "opencode",
           "antigravity",
+          "qoder",
           "deepseek-harness",
           "deepseek-desktop"
         ]

@@ -1,11 +1,11 @@
 # Install MALTS
 
-Install MALTS into the Agent tools you choose. One shared core supplies project work, continuity, verification and experience workflows; each tool receives its own native entry. Current version: **2.2.2**. Installation is review-first and does not call a model, install the Host application or adopt existing projects.
+Install MALTS into the Agent tools you choose. One shared core supplies project work, continuity, verification and experience workflows; each tool receives its own native entry. Current version: **2.3.0**. Installation is review-first and does not call a model, install the Host application or adopt existing projects.
 
 ## Prerequisites
 
 - Windows with Python 3.11+ and PowerShell; PowerShell 7 is recommended. Current protected v2 content uses Windows current-user DPAPI.
-- At least one installed Host: **Codex, Claude Code, OpenCode, DeepSeek Harness or Antigravity**.
+- At least one installed Host: **Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity or Qoder International**.
 - A reviewed public repository checkout, or an explicitly verified offline package.
 - A lifecycle root outside every selected tool configuration root; a new plan path outside the distribution tree.
 
@@ -17,7 +17,7 @@ Use short, explicit roots with no ambiguous links/protected overlaps. Lifecycle 
 
 ## Repository Installation (Primary)
 
-Use a reviewed checkout of the [public repository](https://github.com/SssoGin/MALTS). Check the actual remote/ref and confirm `MALTS_RELEASE.json` and `VERSION` both identify 2.2.2. A documentation revision on `main` can retain the same version while having its own exact source-tree identity. The installer checks the actual selected tree; do not add business files or caches inside it.
+Check the [public repository](https://github.com/SssoGin/MALTS) and your selected revision. Confirm `MALTS_RELEASE.json` and `VERSION` both identify 2.3.0. Documentation revisions on `main` can retain a version while changing the tree identity. Keep business files and caches outside the verified tree.
 
 | Host | Entry | Scope |
 |---|---|---|
@@ -26,18 +26,21 @@ Use a reviewed checkout of the [public repository](https://github.com/SssoGin/MA
 | OpenCode | `Install-MALTS.ps1 -Tool OpenCode` | Selected OpenCode root |
 | DeepSeek Harness | `Install-MALTS.ps1 -Tool DeepSeekHarness` | Selected Harness root, shared default lifecycle |
 | Antigravity | `Install-MALTS.ps1 -Tool Antigravity` | `~/.gemini/config` |
+| Qoder International | `Install-MALTS.ps1 -Tool Qoder` | `~/.qoder` |
 
-Shared five-Host installation plan:
+Shared plan with the original five Hosts:
 
 ```powershell
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
 ```
 
-The shared formal installation uses one plan. **`AllIncluded` selects Codex, Claude Code, OpenCode, DeepSeek Harness and Antigravity.** Explicit paths use `-LifecycleRoot`, matching `-ToolRootCodex`, `-ToolRootClaudeCode` or `-ToolRootOpenCode`/`-ToolRootDeepSeekHarness`, and `-PlanPath`.
+`AllIncluded` keeps the original five Hosts. For all six, also pass `-ToolRootQoder (Join-Path $HOME '.qoder')`. Use the actual root if customized.
+
+[Qoder International](../adapters/qoder/README.md) uses `AGENTS.md`, `skills/malts-*/SKILL.md` and `settings.json`. To plan one Host with the default roots, replace `AllIncluded` with `Qoder` in the command above. Only use the review profile with matching qualification. Live model behavior is unverified.
 
 ### DeepSeek Harness Installation
 
-Harness shares the formal installation with Codex, Claude Code, OpenCode and Antigravity and uses the same entry. Create a complete five-Host plan with:
+Harness shares the formal installation with Codex, Claude Code, OpenCode and Antigravity and uses the same entry. Plan for the original five Hosts with:
 
 ```powershell
 .\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -UseDefaultRoots -Tool AllIncluded
@@ -45,7 +48,7 @@ Harness shares the formal installation with Codex, Claude Code, OpenCode and Ant
 
 The default shared lifecycle root is `~/.agent-system/lifecycle`; the Harness configuration root is `~/.dsh`. Use `-ToolRootDeepSeekHarness` for an explicit Host path. Accounts, sessions and model settings stay with each Host rather than being copied or merged into the MALTS installation.
 
-The installer saves the plan and reports its path/hash. Review the source, actual five-Host roots, personal-content merges and recovery preimages before the execution step below. Use the update workflow for an existing formal installation; manually editing Boot, registration or an active generation is not installation. This workflow installs MALTS integration; the Harness application and models remain managed by their own installer.
+The installer saves the plan and reports its path/hash. Review the source, actual selected roots, personal-content merges and recovery preimages before the execution step below. Use the update workflow for an existing formal installation; manually editing Boot, registration or an active generation is not installation. This workflow installs MALTS integration; the Harness application and models remain managed by their own installer.
 
 ## Review And Execute
 
@@ -69,14 +72,43 @@ Do not replace a meaningful failure with a manual file copy or a success label. 
 
 ## Optional Offline Archive
 
-The current Release attachment is `MALTS-2.2.2.zip`. A same-version reissue has its own qualified package, source commit and SHA-256 in the Release notes. Verify the exact downloaded revision before offline installation. GitHub-generated source archives follow the current version tag. The current tag, qualified repository and MALTS-uploaded package should identify the same source revision, although archive layouts differ.
+Use the exact source commit and SHA-256 from the [2.3.0 release](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0). Compare the checksum with `MALTS-2.3.0.zip` before extraction. GitHub source snapshots have a different layout and digest. Use the verifier for the selected archive.
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.2.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.2.2.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 Obtain the verifier from the matching reviewed source. Run the extracted payload's lifecycle entry with `-ReleaseRoot '<extracted-package-root>'`, then the same plan/hash sequence. Harness uses the same lifecycle entry with ReleaseRoot and every Host registered to that installation. Never copy a payload into an active generation. See [Release Archive](RELEASE_ARTIFACT.md).
+
+<a id="offline-wheels"></a>
+## Install with a local wheel bundle
+
+A release ZIP contains MALTS code. A first-time offline install also needs compatible binary dependencies, a local Python with bundled pip and an installed client. Use the same interpreter family, minor version and platform for preparation and installation. The verified profile here is 64-bit Windows CPython 3.11.
+
+**While connected**, start with an empty directory outside the source, tools and lifecycle roots. Use a reviewed wheel source and inspect its provenance. Preparation compares the entire directory with a local pip resolution. Missing or surplus distributions block the manifest. Every selected wheel has its own SHA-256. Keep only the wheels for this interpreter and platform.
+
+
+~~~powershell
+$wheels = '<absolute-path-to-dedicated-wheelhouse>'
+python -I -B -m pip download --only-binary=:all: --dest $wheels -r .\tools\v2_mcp_requirements.txt
+python -I -B .\tools\malts_offline.py prepare --wheelhouse $wheels
+python -I -B .\tools\malts_offline.py prepare --wheelhouse $wheels --apply
+~~~
+
+Keep the returned digest separately. Copy the complete folder including `MALTS-OFFLINE.json`. A manifest received from the same untrusted source as a replacement wheel is insufficient. For [detached verification](RELEASE_ARTIFACT.md#detached) use the verified `offline_sha256`.
+
+**While offline**, first verify the bundle. Stop on any error. This example creates a plan from a reviewed repository. For an extracted package run the scripts under `lifecycle_artifact/payload` and replace `-RepositoryRoot (Get-Location).Path` with `-ReleaseRoot '<absolute-release-root>'`.
+
+
+~~~powershell
+$wheels = '<absolute-path-to-dedicated-wheelhouse>'
+$pin = '<independently-reviewed-sha256>'
+python -I -B .\tools\malts_offline.py verify --wheelhouse $wheels --expected-sha256 $pin
+.\scripts\Install-MALTS.ps1 -RepositoryRoot (Get-Location).Path -Tool Codex -UseDefaultRoots -OfflineBundle $wheels -OfflineSha256 $pin
+~~~
+
+Plan, apply and recover with the same verified installer that supports this bundle. A prior v2 installer may not enforce the offline binding. Use the reviewed plan hash for apply without repeating offline options. Update planning accepts the same pair. A fresh environment uses only hash-locked wheels, checks package versions and imports, then tests the client connections. A compatible existing managed environment is verified and reused. A missing or altered file blocks the offline plan or its execution without falling back to the network. Restore the reviewed folder before recovery. Changing the folder or digest needs a new plan. This option does not bundle Python, client applications or model access.
 
 ## Verify The Installed Runtime
 
@@ -89,7 +121,7 @@ python -B "$runtime/tools/malts_lifecycle.py" discover --tool-root $toolRoot
 python -B "$runtime/tools/malts_v2.py" capabilities
 ```
 
-Require discovery PASS with matching registration, active pointer, generation identity and VERSION. Doctor checks installation trust and drift without applying repairs. Supply all five actual Host roots for the shared installation:
+Require discovery PASS with matching registration, active pointer, generation identity and VERSION. Doctor checks installation trust and drift without applying repairs. Supply all registered roots for the shared installation:
 
 ```powershell
 $shared = Join-Path $env:USERPROFILE '.agent-system/lifecycle'
@@ -102,7 +134,7 @@ $shared = Join-Path $env:USERPROFILE '.agent-system/lifecycle'
   -ToolRootAntigravity (Join-Path $env:USERPROFILE '.gemini/config')
 ```
 
-For the shared lifecycle, provide all its actual selected tool roots to Doctor. Reload the Host and verify native Skill/MCP discovery; file presence alone is insufficient. Current Harness native evidence is scoped to Windows Desktop 0.2.0-rc.2; CLI/Web and GUI model cancellation have separate limits.
+Supply every registered root to Doctor for the shared lifecycle. After reloading, check native Skills, the MCP connection and the selected Task per Host. Keep Harness Desktop, headless and Web results separate.
 
 ## Verify The Workspace Lifecycle
 
@@ -138,15 +170,15 @@ When the planning interpreter lacks a YAML parser, the plan seals the exact conf
 
 MCP is a required part of the installation for every selected Host. The same reviewed plan includes its dependency environment, fixed launcher, managed `malts` entry, exact configuration preimages and a real stdio connection check. Success requires `mcp_installation.status=READY`; file deployment alone is insufficient. There is no separate enable-MCP switch.
 
-The lifecycle-owned environment is under `runtime/mcp/env-<requirements-digest>`, outside immutable generations. The launcher loads the generation verified through that Host’s Boot, registry and pointer. Codex uses `config.toml`; Claude Code uses the sibling `.claude.json`; OpenCode uses its existing `opencode.json` and/or `opencode.jsonc`; when both are present, both receive the same owned entry for their merged configuration; Harness uses each existing profile’s `cordis.patch.yml`, or a new `default` profile if none exists. Other settings and MCP servers remain intact. A conflicting unowned `malts` entry or edits to a managed entry stop the affected operation instead of being overwritten.
+The managed Python environment lives outside immutable generations at `runtime/mcp/env-<requirements-digest>`. The launcher checks this Host’s Boot, registry and active pointer. Codex uses `config.toml`, Claude Code the sibling `.claude.json`, and OpenCode the existing `opencode.json` and `opencode.jsonc` with identical managed entries when both exist. Install and update plans for [DeepSeek Harness](../adapters/deepseek-harness/README.md) include `profiles/desktop/cordis.patch.yml` and existing profiles. [Antigravity](../adapters/antigravity/README.md) uses `mcpServers.malts` in `mcp_config.json`. Other settings and servers are preserved. Unowned name conflicts and local edits to managed entries block overwrites. Qoder uses `mcpServers.malts` in the user `settings.json`.
 
-First installation needs access to the pinned Python packages. The MALTS ZIP does not bundle their wheels. An offline installation therefore needs an already verified managed environment; ambient pip configuration is not used as a package source; offline dependency failure leaves installation incomplete. The installer records installed dependency versions. It does not change PATH or install packages into another application’s environment.
+For a first offline installation, supply a [verified local dependency bundle](#offline-wheels) matching the target Python and platform. The MALTS ZIP excludes dependency wheels. An existing compatible managed environment can be reused after verification. A failed offline dependency check stops the operation without switching to a network source. The installer records dependency versions, ignores external pip configuration and leaves PATH and other applications’ Python environments unchanged.
 
-Reload the Host if it does not reload configuration automatically, then call `malts_installation`. It should report `MCP_READY` and version `2.2.2`. A cold connection check establishes a newly started server; it cannot switch an already running Host process. For existing project-specific endpoints and detailed diagnostics, see [MCP configuration](MCP_CONFIGURATION.md).
+Reload the Host if it does not reload configuration automatically, then call `malts_installation`. It should report `MCP_READY` and version `2.3.0`. A cold connection check establishes a newly started server; it cannot switch an already running Host process. For existing project-specific endpoints and detailed diagnostics, see [MCP configuration](MCP_CONFIGURATION.md).
 
 ### Project MCP Entries And Upgrade Checks
 
-Ordinary read-only projects inherit the global standard entry. Dedicated bindings, interpreters, environments or permissions can retain a project endpoint. Select `--workspace` / `--host-config` for update, Doctor and retirement checks; configuration precedence and actual Host loading are verified separately. `mcp-config --stable` follows the active generation while retaining fixed state and policy. MALTS provides five-Host reviewed entry changes, layer fingerprints, protected preimages and original-operation recovery without recreating project state; native scope and actual Host loading remain separate. See [MCP configuration](MCP_CONFIGURATION.md#selected-project-configuration) for commands and limits.
+Ordinary read-only projects inherit the global standard entry. Dedicated bindings, interpreters, environments or permissions can retain a project endpoint. Select `--workspace` / `--host-config` for update, Doctor and retirement checks; configuration precedence and actual Host loading are verified separately. `mcp-config --stable` follows the active generation while retaining fixed state and policy. MALTS provides six-Host reviewed entry changes, layer fingerprints, protected preimages and original-operation recovery without recreating project state; native scope and actual Host loading remain separate. See [MCP configuration](MCP_CONFIGURATION.md#selected-project-configuration) for commands and limits.
 
 ### Agent execution prerequisites
 
@@ -163,7 +195,7 @@ Internal transaction snapshots, restoration and owned-tree cleanup use extended 
 
 ### Antigravity
 
-Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for all five Hosts. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.
+Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for the original five Hosts. To include Qoder International, also pass `-ToolRootQoder` with its actual configuration directory. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.
 
 ## Project versions and task entry
 

@@ -46,6 +46,7 @@ Run this command from a verified checkout containing the repair implementation. 
   -ToolRootClaudeCode '<Claude-Code-tool-root>' `
   -ToolRootOpenCode '<OpenCode-tool-root>' `
   -ToolRootDeepSeekHarness '<DeepSeek-Harness-tool-root>' `
+  -ToolRootAntigravity '<Antigravity-tool-root>' `
   -ReleaseRoot '<verified-extracted-installed-release-root>' `
   -ReconcileMcpFormatting
 ```
@@ -80,7 +81,9 @@ Exit code 0 means the selected entry agrees and its checked references are curre
 | Codex | `config.toml` | TOML `mcp_servers` |
 | Claude Code | Sibling `.claude.json`; `mcp.json` under the tool root | JSON `mcpServers`, including recognized project sections |
 | OpenCode | `opencode.json`; `opencode.jsonc` | JSON/JSONC `mcp`, including comments and trailing commas |
-| DeepSeek Harness | `profiles/<profile>/cordis.patch.yml` | Cordis insert patches with `@deepseek-ai/dsh-mcp-client` |
+| DeepSeek Harness | `profiles/desktop/cordis.patch.yml` and existing profiles | Cordis insert patch for `@deepseek-ai/dsh-mcp-client` |
+| Antigravity | `mcp_config.json` | Standard I/O configuration under `mcpServers.malts` |
+| Qoder International | `settings.json` | `mcpServers.malts` |
 
 Generated Cordis JSON with standalone YAML comments works without an additional parser. The installed MCP environment includes PyYAML for block YAML; a separately selected diagnostic interpreter also needs that parser. MALTS preserves native `!!js` as inert data outside MALTS, rejects dynamic MALTS fields, other tags, anchors, aliases, duplicate keys and excessive nesting. Missing parser support is `UNSUPPORTED`, not a successful check; inspection never installs a dependency. JSON/TOML core operations remain available without PyYAML.
 
@@ -95,6 +98,7 @@ python -B "$runtime/tools/malts_lifecycle.py" doctor `
   --tool-root 'claude-code=<Claude-Code-tool-root>' `
   --tool-root 'opencode=<OpenCode-tool-root>' `
   --tool-root 'deepseek-harness=<DeepSeek-Harness-tool-root>' `
+  --tool-root 'antigravity=<Antigravity-tool-root>' `
   --host-config 'claude=<workspace-root>/.mcp.json'
 ```
 
@@ -146,20 +150,22 @@ MALTS resolves each Host's own selected disk layers:
 | Claude Code | User `~/.claude.json`, project `.mcp.json`, then that workspace's local `projects` section; a higher entry replaces the whole lower entry | Selected project entry or exact embedded local section; other projects stay intact |
 | OpenCode | Global `config.json`, `opencode.json`, `opencode.jsonc`; bounded project files; native upward `.opencode` directory order; nested fields merge | Selected JSON/JSONC entry; inheritance reviews every checked overriding entry |
 | DeepSeek Harness | Selected profile patch, home patch, then explicitly selected CLI overlays; an ID patch replaces the entire plugin config | Known MCP insertion or ID config in profile/home/selected overlay |
+| Antigravity | Tool `mcp_config.json` followed by project `.agents/mcp_config.json` | A same-name project entry replaces the entire user entry. Check actual Host loading separately |
+| Qoder International | User `settings.json` → project `.qoder/settings.json` → `.mcp.json` → `.qoder/settings.local.json` | A later server of the same name replaces the earlier one. Check project trust, approvals, plugins and CLI overrides separately |
 
 Claude disabled/approval settings are inspected without granting trust or accepting a project server. OpenCode environment/CLI/remote/managed overrides remain unobserved unless separately selected and verified. Harness bundle patches, native groups/includes and dynamic MALTS expressions are not resolved by this disk profile. Native `!!js` values outside MALTS remain inert and unchanged; MALTS never evaluates them. An overlay is effective only when the Host actually loads it with `--patch`; MALTS does not invent an automatically loaded project file.
 
-Disk analysis is conditional on the Host loading the selected layers. Reports retain `NOT_VERIFIED` for actual connections, trust and unobserved layers. Unsupported or unreadable input cannot prove a healthy connection. Contracts follow the [Codex configuration guide](https://developers.openai.com/codex/config-basic/), [Claude MCP scopes](https://code.claude.com/docs/en/mcp), [OpenCode configuration](https://docs.opencode.ai/docs/config/) and [Harness Loader](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md).
+Disk analysis is conditional on the Host loading the selected layers. Reports retain `NOT_VERIFIED` for actual connections, trust and unobserved layers. Unsupported or unreadable input cannot prove a healthy connection. Contracts follow the [Codex configuration guide](https://developers.openai.com/codex/config-basic/), [Claude MCP scopes](https://code.claude.com/docs/en/mcp), [OpenCode configuration](https://docs.opencode.ai/docs/config/) and [Harness Loader](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/app-boot/README.md). See the [Qoder settings order](https://docs.qoder.com/cli/mcp-reference).
 
 ## Retaining A Dedicated Endpoint
 
-Generate a stable, fixed-project fragment by adding `--stable` to `mcp-config` and supplying the verified `--tool-root`. The generated fragment uses `runtime/mcp/mcp_launcher.py --project-bound` and preserves the existing Project/state/resource, actor, authority, Task/dispatch and write-policy arguments. All four Host fragment formats support this launch mode. The launcher verifies the active generation on each new process start; the selected interpreter still needs the MCP dependencies. An interpreter deliberately chosen for a project is not replaced by the global environment.
+Generate a stable, fixed-project fragment by adding `--stable` to `mcp-config` and supplying the verified `--tool-root`. The generated fragment uses `runtime/mcp/mcp_launcher.py --project-bound` and preserves the existing Project/state/resource, actor, authority, Task/dispatch and write-policy arguments. All six Hosts support this launch mode. The launcher verifies the active generation on each new process start; the selected interpreter still needs the MCP dependencies. An interpreter deliberately chosen for a project is not replaced by the global environment.
 
 The dedicated endpoint continues to expose its existing fixed-project interface. It does not become a general-purpose write service or issue Grants. A changed state location still requires explicit review of the fixed binding; the stable launcher solves generation-path maintenance, not database relocation. A running old process must be stopped or reconnected through the Host's authorized workflow before its loaded version changes.
 
 ## Reviewed Project Entry Changes And Recovery
 
-All five Hosts use the same plan, execute and original-operation recovery commands. Select `--host codex|claude-code|opencode|deepseek-harness` (default Codex). Claude selects `.mcp.json` or the exact embedded local project section by `--config-path`. Harness selects its profile with `--profile`; a workspace overlay also needs `--overlay`, matching the Host's actual `--patch` list. Selected files must already exist; this does not initialize configuration or business projects.
+All six Hosts use the same plan, execute and original-operation recovery commands. Select `--host codex|claude-code|opencode|deepseek-harness|antigravity|qoder` (default Codex). Claude selects `.mcp.json` or the exact embedded local project section by `--config-path`. Harness selects its profile with `--profile`; a workspace overlay also needs `--overlay`, matching the Host's actual `--patch` list. Selected files must already exist; this does not initialize configuration or business projects.
 
 ```powershell
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan `
@@ -175,6 +181,7 @@ Use the same command with the native selection below. `$workspace`, `$tool` and 
 ```powershell
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host claude-code --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/.mcp.json" --server-name malts --strategy stable-project
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host opencode --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/opencode.jsonc" --server-name malts --strategy stable-project
+python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host antigravity --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/.agents/mcp_config.json" --server-name malts --strategy stable-project
 python -B "$runtime/tools/malts_lifecycle.py" mcp-project-plan --host deepseek-harness --profile desktop --overlay "$workspace/selected.patch.yml" --lifecycle-root $lifecycle --tool-root $tool --workspace $workspace --config-path "$workspace/selected.patch.yml" --server-name malts --strategy stable-project
 ```
 
@@ -212,4 +219,8 @@ For an interrupted Task, `recovery_guidance` lists bounded pending operations se
 
 ### Antigravity
 
-Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for all five Hosts. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.
+Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for the original five Hosts. To include Qoder International, also pass `-ToolRootQoder` with its actual configuration directory. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.
+
+## 2.3.0 maintenance
+
+A clean offline MCP environment uses a pinned local pip wheel and a closed binary dependency set. Verify imports and a new stdio connection per selected client. See [installation](INSTALL.md#offline-wheels).

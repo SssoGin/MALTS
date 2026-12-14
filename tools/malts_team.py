@@ -22,7 +22,7 @@ REPO = "SssoGin/MALTS"
 MAX_ZIP = 64 * 1024 * 1024
 WEEK = 7 * 86400
 HOSTS = {"codex": ".codex", "claude-code": ".claude", "opencode": ".config/opencode",
-         "deepseek-harness": ".dsh", "antigravity": ".gemini/config"}
+         "deepseek-harness": ".dsh", "antigravity": ".gemini/config", "qoder": ".qoder"}
 
 
 class Stop(Exception):
@@ -247,8 +247,11 @@ def stage(meta, folder):
     release = folder / f"MALTS-{v}"
     pwsh = shutil.which("pwsh.exe", path=os.environ["PATH"])
     require(pwsh, "POWERSHELL_CORE_REQUIRED")
+    # Older v2 bootstraps only return the digest. Newer ones check the bytes
+    # again before extraction so a replacement on disk cannot be staged.
+    pinned = ["-ExpectedArchiveSha256", meta["sha256"]] if version(v) >= (2, 3, 0) else []
     checked = run([pwsh, "-NoProfile", "-NonInteractive", "-File", bootstrap,
-                   "-ArchivePath", archive, "-ExtractOutput", release, "-Apply"])
+                   "-ArchivePath", archive, "-ExtractOutput", release, *pinned, "-Apply"])
     manifest = load(release / "release_manifest.json")
     require(checked["status"] == "PASS" and checked["archive_sha256"].lower() == meta["sha256"] and
             checked["bootstrap_version"] == manifest["version"] == v and manifest["release_state"] == "release-ready",
@@ -324,7 +327,96 @@ def lock(folder):
 
 
 def clock_valid(cache, now):
-    return cache.get("checked", 0) <= now < cache.get("next", 0) <= cache.get("checked", 0) + WEEK
+    start, end = cache.get("checked"), cache.get("next")
+    return type(start) is int and type(end) is int and 0 < start <= now < end <= start + WEEK
+
+
+def project_home(path):
+    key = hashlib.sha256(os.path.normcase(str(path)).encode()).hexdigest()[:16]
+    home = local(Path(os.environ["LOCALAPPDATA"]) / "MALTS/projects" / key)
+    require(not home.is_relative_to(path) and not path.is_relative_to(home), "CACHE_INSIDE_WORKSPACE")
+    return home
+
+
+def slot_record(record):
+    require(isinstance(record, dict) and set(record) == {"slot", "version", "artifact"}
+            and isinstance(record["slot"], str) and re.fullmatch("[a-f0-9]{12}", record["slot"])
+            and isinstance(record["artifact"], str) and re.fullmatch("[A-Fa-f0-9]{64}", record["artifact"])
+            and version(record["version"])[0] == 2, "INVALID_SLOT")
+    return record
+
+
+def slot_records(state):
+    require(isinstance(state, dict) and state.get("mode") in {None, "pause", "hold", "resume"}
+            and isinstance(state.get("history", []), list), "CHANNEL_REVIEW")
+    entries = {}
+    for label, records in (("active", [state.get("active")]), ("previous", [state.get("previous")]),
+                           ("history", state.get("history", []))):
+        for row in records:
+            if row is None and label != "history":
+                continue
+            key = slot_record(row)["slot"]
+            require(key not in entries, "DUPLICATE_SLOT")
+            entries[key] = (label, row)
+    return entries
+
+
+def _digest(raw):
+    return hashlib.sha256(raw).hexdigest().upper()
+
+
+def verify_slot(folder, record, *, archived=False):
+    """Check an isolated CLI against the recorded package before executing any of it."""
+    v, artifact = record["version"], record["artifact"]
+    require(folder.name == record["slot"], "INVALID_SLOT")
+    original = folder.parent.parent / folder.name if archived else folder
+    gen = Path("life/generations") / ("malts-v" + v)
+    root = local(folder / gen)
+    boot = local(folder / "host/MALTS_BOOT.md").read_text("utf-8-sig")
+    roots = re.findall(r"^MALTS_ROOT: (.+)$", boot, re.M)
+    require(len(roots) == 1 and Path(roots[0]) == original / gen, "PROFILE_REVIEW")
+    active = load(folder / "life/registry/active_generation.json")
+    reg = load(folder / "life/registry/installation_registry.json")
+    selected = [r for r in reg["generations"] if r["state"] == "active"]
+    require(reg["lifecycle_state"] == "stable" and len(selected) == 1
+            and reg["active_generation_id"] == active["generation_id"] == gen.name
+            and Path(active["root"]) == original / gen and active["version"] == v
+            and active["artifact_sha256"] == artifact and all(selected[0][k] == active[k]
+                for k in ("generation_id", "version", "root", "artifact_sha256", "generation_manifest_sha256")),
+            "PROFILE_REVIEW")
+    manifest = local(root / "generation_manifest.json")
+    inventory = local(folder / ("MALTS-" + v) / "lifecycle_artifact/package_inventory.json")
+    require(_digest(manifest.read_bytes()) == active["generation_manifest_sha256"]
+            and inventory.stat().st_size < 8388608, "PROFILE_MANIFEST_CHANGED")
+    raw = inventory.read_bytes()
+    info = load(manifest)
+    binding = dict(algorithm="MALTS-IMMUTABLE-ARTIFACT-v1", version=v, package_inventory_sha256=_digest(raw),
+                   package_tree_sha256=info["package_tree_sha256"])
+    require(info["artifact_sha256"] == artifact and info["version"] == v
+            and _digest(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()) == artifact,
+            "PROFILE_MANIFEST_CHANGED")
+    files = json.loads(raw, object_pairs_hook=unique)["files"]
+    expected = {item["path"][8:]: item for item in files if item["path"].startswith("payload/")}
+    require({"VERSION", "tools/malts_lifecycle.py", "tools/malts_v2.py"} <= expected.keys(), "PROFILE_INCOMPLETE")
+    # Walk actual local names. Never resolve a file path supplied by the inventory.
+    def visit(directory):
+        with os.scandir(directory) as scan:
+            for item in scan:
+                stat = item.stat(follow_symlinks=False)
+                require(not item.is_symlink() and not getattr(stat, "st_file_attributes", 0) & 1024, "PROFILE_LINK")
+                p = Path(item.path)
+                if item.is_dir(follow_symlinks=False):
+                    visit(p)
+                    continue
+                key = p.relative_to(root).as_posix()
+                row = expected.pop(key, None)
+                if row:
+                    require(stat.st_size == row["bytes"] and _digest(p.read_bytes()) == row["sha256"], "PROFILE_CORRUPT")
+                elif key not in {"generation_manifest.json", "artifact_identity.json", "release_identity.json"}:
+                    require(p.suffix == ".pyc" and p.parent.name == "__pycache__", "PROFILE_EXTRA_FILE")
+    visit(root)
+    require(not expected, "PROFILE_INCOMPLETE")
+    return folder / "host"
 
 
 def seed_environment(source, candidate, lifecycle):
@@ -483,22 +575,34 @@ def project_entry(path, tool, idle_ok, command="project"):
     root = local(roots[0])
     installed = root.name.removeprefix("malts-v")
     require(version(installed)[0] == 2, "V2_REQUIRED")
-    key = hashlib.sha256(os.path.normcase(str(path)).encode()).hexdigest()[:16]
-    home = local(Path(os.environ["LOCALAPPDATA"]) / "MALTS/projects" / key)
-    require(not home.is_relative_to(path), "CACHE_INSIDE_WORKSPACE")
+    home = project_home(path)
     home.mkdir(exist_ok=True, parents=True)
     with lock(home):
         f = home / "channel.json"
         state = load(f) if f.exists() else {}
+        slot_records(state)
         now = int(time.time())
         active = state.get("active")
         selected, v = tool, installed
-        def profile(record):
-            require(re.fullmatch(r"[a-f0-9]{12}", record["slot"]), "INVALID_SLOT")
-            return local(home / record["slot"] / "host")
+        choice = None
+        recovery = None
         if active and version(active["version"]) > version(installed):
-            selected, v = profile(active), active["version"]
-            require(version(v)[0] == 2 and (selected / "MALTS_BOOT.md").is_file(), "PROFILE_REVIEW")
+            for record in (active, state.get("previous")):
+                if not record or version(record["version"]) <= version(installed):
+                    continue
+                try:
+                    selected = verify_slot(home / record["slot"], record)
+                except (Stop, OSError, KeyError, ValueError, TypeError, AttributeError, RecursionError):
+                    recovery = "RECOVERED_BASE"
+                    continue
+                v, choice = record["version"], record
+                if recovery:
+                    recovery = "RECOVERED_PREVIOUS"
+                break
+        if recovery:
+            usable, actual, digest = identity(selected)
+            require(actual == v and (choice is None or digest == choice["artifact"]), "DISCOVERY_CONFLICT")
+            workspace(usable, path)
         def reply(status):
             result = dict(status=status, version=v)
             if selected != tool:
@@ -509,29 +613,46 @@ def project_entry(path, tool, idle_ok, command="project"):
             save(f, state)
             return reply(command.upper())
         if state.get("mode") in {"pause", "hold"}:
-            return reply(state["mode"].upper())
-        if clock_valid(state, now) and state.get("boot") == str(root):
+            return reply(recovery or state["mode"].upper())
+        if recovery and (not idle_ok or (clock_valid(state, now) and state.get("status", "").startswith("DEFERRED_"))):
+            return reply(recovery)
+        if not recovery and clock_valid(state, now) and state.get("boot") == str(root):
             return reply(state["status"])
         if not idle_ok:
             return reply("DEFER_UNTIL_IDLE")
         source, actual, artifact = identity(selected)
-        require(actual == v and (selected == tool or artifact == active["artifact"]), "DISCOVERY_CONFLICT")
+        require(actual == v and (selected == tool or artifact == choice["artifact"]), "DISCOVERY_CONFLICT")
         workspace(source, path)
         delay = WEEK
+        updated = None
         try:
             meta, expires = weekly_release(home, root)
             delay = expires - now
             target = meta["version"]
             require(version(target)[0] == 2, "MAJOR_REVIEW_REQUIRED")
             status = "CURRENT" if v == target else "AHEAD_NO_DOWNGRADE"
+            if recovery:
+                require(version(target) >= version(active["version"]), "DAMAGED_SLOT_REVIEW")
             if version(target) > version(v):
                 before = snapshots(source, [path])
                 folder = home / uuid.uuid4().hex[:12]
                 folder.mkdir()
+                attempt = folder / "attempt.json"
+                def mark(phase):
+                    save(attempt, dict(phase=phase, slot=folder.name, target=target, workspace_key=home.name))
+                mark("STAGING")
                 release = stage(meta, folder)
+                mark("INSTALLING")
                 fresh = project_install(source, path, release, folder, target, before)
-                selected, v = profile(fresh), fresh["version"]
-                state.update(previous=active, active=fresh)
+                require(slot_record(fresh)["version"] == target, "DISCOVERY_CONFLICT")
+                new_tool = verify_slot(folder, fresh)
+                require(identity(new_tool)[1:] == (target, fresh["artifact"])
+                        and snapshots(source, [path]) == before, "PRECONDITION_CHANGED")
+                mark("VERIFIED")
+                keep = choice or (None if recovery else active)
+                history = state.get("history", []) + [
+                    row for row in (active, state.get("previous")) if row and row != keep]
+                updated = dict(previous=keep, active=fresh, history=history)
                 status = "UPDATED"
         except Exception as err:
             # Each attempt has its own slot. Never replay a partially written install.
@@ -541,7 +662,12 @@ def project_entry(path, tool, idle_ok, command="project"):
         # interval even when the two operations cross a wall-clock second.
         start = now if status.startswith("DEFERRED_") else expires - WEEK
         state.update(checked=start, next=now+delay, boot=str(root), status="CURRENT" if status == "UPDATED" else status)
-        save(f, state)
+        try:
+            save(f, {**state, **(updated or {})})
+        except OSError:
+            return reply("DEFERRED_CHANNEL_WRITE")
+        if updated:
+            selected, v = new_tool, target
         return reply(status)
 
 

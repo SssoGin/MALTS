@@ -11,8 +11,9 @@ from v2_codex_profile import CodexReadOnlyProfile,CodexWorkerProfile,file_digest
 from v2_agent_qualification import file_inputs
 from v2_evidence import _regular_path
 
-HOSTS=('codex','claude-code','opencode','deepseek-harness','antigravity')
-PROTOCOLS=dict(zip(HOSTS,('codex-jsonl-v1','claude-jsonl-v1','opencode-jsonl-v1','harness-jsonl-v1','antigravity-jsonl-v1')))
+PROTOCOLS={'codex':'codex-jsonl-v1','claude-code':'claude-jsonl-v1','opencode':'opencode-jsonl-v1',
+           'deepseek-harness':'harness-jsonl-v1','antigravity':'antigravity-jsonl-v1','qoder':'qoder-jsonl-v1'}
+HOSTS=tuple(PROTOCOLS)
 WORKER_TOOLS=('malts_installation','malts_entry_status','malts_actions','malts_context','malts_workflow','malts_request')
 
 def antigravity_proxy_environment(policy_path):
@@ -76,6 +77,18 @@ class AgentProfile:
         _regular_path(self.execution_root)
         if not self.execution_root.is_dir():raise ValueError('Reviewed native execution directory must already exist')
         if not isinstance(config_files,list):raise ValueError('Explicit configuration inventory required')
+        if host == 'qoder':
+            if mode != 'review' or effort is not None or harness_restore_auth or harness_credentials_path is not None:
+                raise ValueError('Qoder supports only a review profile without effort or credential overrides')
+            if tool_root is None or not Path(tool_root).is_absolute() or not Path(tool_root).is_dir():
+                raise ValueError('Explicit Qoder user configuration directory required')
+            execution = self.execution_root.resolve()
+            if any(execution.is_relative_to(p) or p.is_relative_to(execution)
+                   for p in (self.root.resolve(), Path(tool_root).resolve())):
+                raise ValueError('Qoder review requires a separate execution directory')
+            config_files = [*config_files, Path(tool_root)/'settings.json', Path(tool_root)/'AGENTS.md',
+                            execution/'.mcp.json', execution/'.qoder/settings.json',
+                            execution/'.qoder/settings.local.json', execution/'AGENTS.md']
         if host == 'antigravity':
             if mode != 'review':
                 raise ValueError('Antigravity CLI supports delegated review and result collection')
@@ -229,6 +242,12 @@ class AgentProfile:
                      '--print-timeout', str(max(1, int(request['wall_seconds']))) + 's']
             if self.model is not None: argv += ['--model', self.model]
             if self.effort is not None: argv += ['--effort', self.effort]
+        elif self.host=='qoder':
+            environment={'QODER_CONFIG_DIR':str(self.tool_root)}
+            argv+=['--print','--output-format','stream-json','--max-turns','1',
+                   '--no-session-persistence','--strict-mcp-config','--permission-mode','dont_ask',
+                   '--tools','','--settings','{"disableAllHooks":true,"general":{"enableAutoUpdate":false}}']
+            if self.model is not None:argv+=['--model',self.model]
         elif self.host=='claude-code':
             argv+=['--print','--verbose','--output-format','stream-json','--no-session-persistence','--strict-mcp-config','--tools','',
                 '--settings','{"disableAllHooks":true}']
@@ -277,7 +296,7 @@ class AgentProfile:
         stdin_text = request['prompt']
         if self.host == 'antigravity':
             stdin_text = json.dumps({'event':'user','message':{'content':stdin_text}}, ensure_ascii=False) + '\n'
-        return {'argv':argv,'cwd':str(self.execution_root if self.host=='antigravity' else self.root),'wall_seconds':request['wall_seconds'],'stdin_text':stdin_text,
+        return {'argv':argv,'cwd':str(self.execution_root if self.host in {'antigravity','qoder'} else self.root),'wall_seconds':request['wall_seconds'],'stdin_text':stdin_text,
             'event_protocol':PROTOCOLS[self.host],'capture_candidate_message':True,'max_output_bytes':16777216,
             'max_line_bytes':262144,'max_events':1000,'file_guards':guards,**({'environment':environment} if environment else {}),
             **({'runtime_tool_root':str(self.tool_root)} if self.tool_root is not None else {})}

@@ -9,9 +9,10 @@ param(
     [string] $ToolRootClaudeCode,
     [string] $ToolRootOpenCode,
     [string] $ToolRootAntigravity,
+    [string] $ToolRootQoder,
     [Alias('ToolRootDeepSeekHarness')]
     [string] $ToolRootDeepSeekDesktop,
-    [ValidateSet('codex', 'claude-code', 'opencode', 'deepseek-harness', 'antigravity')]
+    [ValidateSet('codex', 'claude-code', 'opencode', 'deepseek-harness', 'antigravity', 'qoder')]
     [string[]] $Tool = @(),
 
     [ValidateSet('install', 'update', 'repair', 'finalize', 'uninstall')]
@@ -24,6 +25,8 @@ param(
     [string[]] $LegacyRoot = @(),
     [string[]] $HostConfig = @(),
     [string[]] $Workspace = @(),
+    [string] $OfflineBundle,
+    [string] $OfflineSha256,
     [string] $DefaultLegacyRoot = (Join-Path $env:USERPROFILE '.malts'),
     [string] $OperationId,
     [string] $Timestamp,
@@ -79,6 +82,7 @@ function Add-ToolRoots {
         @{ Tool = 'claude-code'; Name = 'ToolRootClaudeCode'; Value = $ToolRootClaudeCode },
         @{ Tool = 'opencode'; Name = 'ToolRootOpenCode'; Value = $ToolRootOpenCode },
         @{ Tool = 'antigravity'; Name = 'ToolRootAntigravity'; Value = $ToolRootAntigravity },
+        @{ Tool = 'qoder'; Name = 'ToolRootQoder'; Value = $ToolRootQoder },
         @{ Tool = 'deepseek-harness'; Name = 'ToolRootDeepSeekDesktop'; Value = $ToolRootDeepSeekDesktop }
     )) {
         if (-not [string]::IsNullOrWhiteSpace($entry.Value)) {
@@ -87,7 +91,7 @@ function Add-ToolRoots {
         }
     }
     if ($selected -eq 0) {
-        throw "$Command requires at least one tool root (-ToolRootCodex, -ToolRootClaudeCode, -ToolRootOpenCode, or -ToolRootDeepSeekDesktop)."
+        throw "$Command requires at least one tool root (-ToolRootCodex, -ToolRootClaudeCode, -ToolRootOpenCode, -ToolRootDeepSeekHarness, -ToolRootAntigravity, or -ToolRootQoder)."
     }
 }
 
@@ -107,6 +111,8 @@ if ($Command -in @('Plan','Doctor')) {
 switch ($Command) {
     'Plan' {
         Add-RequiredValue $arguments '--operation' $Operation
+        Add-OptionalValue $arguments '--offline-bundle' $OfflineBundle
+        Add-OptionalValue $arguments '--offline-sha256' $OfflineSha256
         Add-RequiredValue $arguments '--lifecycle-root' $LifecycleRoot
         Add-ToolRoots $arguments
         Add-OptionalValue $arguments '--release-root' $ReleaseRoot

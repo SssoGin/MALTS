@@ -8,7 +8,8 @@
     "claude-code": "malts-project-init",
     "opencode": "malts-project-init",
     "deepseek-harness": "malts-project-init",
-    "antigravity": "malts-project-init"
+    "antigravity": "malts-project-init",
+    "qoder": "malts-project-init"
   },
   "display_name": "MALTS Project Init",
   "short_description": "Initialize lightweight MALTS project control once",
@@ -99,7 +100,8 @@
     "claude-code",
     "opencode",
     "deepseek-harness",
-    "antigravity"
+    "antigravity",
+    "qoder"
   ],
   "package_variants": [
     "local",
@@ -123,6 +125,10 @@
       "include_openai_metadata": false
     },
     "antigravity": {
+      "projection_type": "native",
+      "include_openai_metadata": false
+    },
+    "qoder": {
       "projection_type": "native",
       "include_openai_metadata": false
     }

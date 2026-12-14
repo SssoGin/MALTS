@@ -15,9 +15,14 @@ MALTS 保存用户目标、Task 修订、依赖、权限、累计派发预算和
 | OpenCode CLI | `opencode run --format json` | 所属 Windows Job 进程树 |
 | DeepSeek Harness CLI | `dsh --profile headless --json` | 所属 Windows Job 进程树 |
 | Antigravity CLI | 桌面聊天通过 MALTS 控制端启动 `agy`，通过标准输入派发只读任务并接收最终答复 | 所属 Windows Job 进程树 |
+| Qoder 国际版 CLI | `host=qoder`、`mode=review`，真实执行资格待验证 | 独立执行目录，未提供可写执行者 |
 | Codex 原生子 Agent | 控制端转接真实创建、等待及关闭工具 | 关闭后观察到会话停止或不存在 |
 
 CLI 的证据不能认证原生路线。原生会话关闭也不证明任意 Editor、shell 或远端服务工作已经停止。这些执行配置不覆盖嵌套委派、整机排他或跨机器执行。
+
+### Qoder 国际版 CLI
+
+[Qoder 国际版](../../adapters/qoder/README.zh-CN.md) 要求明确给出绝对路径 `tool_root`，并将 `execution_root` 设在工程与配置根之外。审阅配置通过标准输入传入单轮材料，禁用工具和会话持久化。结果必须来自同一会话且明确成功。额度不足、出现工具调用、会话冲突或缺少最终结果均不能判定成功。配置和协议样例不能授予 `qoder-cli-review` 资格。该通道不接管桌面窗口，也不执行写入。
 
 ### Antigravity CLI
 
@@ -76,7 +81,7 @@ python -B tools/malts_agents.py host-init --host-root '<新的任务自有Host�
 
 ## 4. 准备、启动与观察原派发
 
-首次输出原生创建调用前，MALTS 比较排队时的配置绑定并重新核对输入文件。五端 CLI 执行配置均向监督器传递所选安装绑定，在实际进程启动时检查生命周期准入。配置漂移阻止新执行，原派发的查询、取消和已准入回执保存仍可用于对账。
+首次输出原生创建调用前，MALTS 比较排队时的配置绑定并重新核对输入文件。六端 CLI 执行配置均向监督器传递所选安装绑定，在实际进程启动时检查生命周期准入。配置漂移阻止新执行，原派发的查询、取消和已准入回执保存仍可用于对账。
 
 请求文件包含 `prompt` 和有限的 `wall_seconds`；提示词通过 stdin 传入进程。控制端提供配置、Host 日志、准确 Task/attempt/dispatch 身份、策略及授权，先预览 `prepare`，再按准确配置与请求哈希应用。随后通过现有授权服务，为返回的 Worker actor 登记所需 Grant。
 

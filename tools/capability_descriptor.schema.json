@@ -69,6 +69,10 @@
         "antigravity": {
           "type": "string",
           "pattern": "^malts-[a-z0-9][a-z0-9-]+$"
+        },
+        "qoder": {
+          "type": "string",
+          "pattern": "^malts-[a-z0-9][a-z0-9-]+$"
         }
       }
     },
@@ -293,7 +297,8 @@
           "opencode",
           "deepseek-harness",
           "deepseek-desktop",
-          "antigravity"
+          "antigravity",
+          "qoder"
         ]
       }
     },
@@ -330,6 +335,9 @@
           "$ref": "#/$defs/toolMetadata"
         },
         "antigravity": {
+          "$ref": "#/$defs/toolMetadata"
+        },
+        "qoder": {
           "$ref": "#/$defs/toolMetadata"
         }
       }

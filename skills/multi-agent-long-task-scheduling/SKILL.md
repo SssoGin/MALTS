@@ -121,7 +121,7 @@ When goals and acceptance criteria are clear, proceed without a preflight offer 
 13. Sub-agent routing is provider-neutral and respects the user-selected model/effort and established host configuration. Use the verified configured route when it meets the task contract. Recommend a different route only for a concrete capability, cost or hard-constraint reason; record requested/configured/effective evidence without inventing runtime identity.
 14. Role describes responsibility, not difficulty. Select model and effort from task complexity, risk, budget, runtime support, and evidence; do not hard-code an effort merely because a lane is called Planner, Worker, or Verifier.
 15. Reuse already specified model/effort choices and same-scope delegation authorization. Explain optional route choices only when unresolved choices materially affect the result or budget; do not routinely ask the user to choose a model or repeat a launch confirmation.
-16. For shared protocol, template, checklist, adapter or documentation changes, inspect the affected Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity and EN/CH surfaces. Update only affected counterparts and record a tool-specific non-applicability without requiring a new exception approval.
+16. For shared protocol, template, checklist, adapter or documentation changes, inspect the affected Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity, Qoder International and EN/CH surfaces. Update only affected counterparts and record a tool-specific non-applicability without requiring a new exception approval.
 17. Long-task continuity is implemented through the smallest authoritative current set. If context saturation, compaction, interruption, or handoff risk appears, persist the material delta in its owning Project/Phase/Session record before expanding work; refresh a report/handoff only when requested or materially useful.
 18. Report task/Phase outcomes to the user, but do not rewrite a durable work report for a round with no material reporting delta. CURRENT reports are on-demand derived views; legacy workspace compatibility bindings remain strict until explicit reorganization. Render user-facing status in the user's explicit language, then the workspace `NarrativeLanguage`, then English fallback. Chinese output includes Chinese meaning plus the stable English code in full-width parentheses.
 19. Do not promise a fixed one-shot runtime such as "guaranteed 8 hours." Design long work as recoverable rounds.
@@ -168,7 +168,7 @@ When goals and acceptance criteria are clear, proceed without a preflight offer 
 22. If a Growth review ran, report its useful result and whether it stayed local, became a candidate, or passed the applicable memory-write checks.
 23. Route actual, filtered Growth results through the MALTS Memory Pipeline only within its authorization.
 24. If a long-term memory target or optional external memory tool is unavailable, preserve the candidate locally in project state or the work task report and do not claim a completed long-term write.
-25. For protocol, template, checklist, adapter, or documentation gap-filling tasks, verify whether the same fix must be applied to Codex, Claude Code, OpenCode, DeepSeek Harness, and Antigravity.
+25. For protocol, template, checklist, adapter, or documentation gap-filling tasks, verify whether the same fix must be applied to Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity, and Qoder International.
 26. Provide or refresh `WORK_TASK_REPORT.md` only when the user requests a durable report or a material delivery/recovery need justifies it. In CURRENT contract it is a derived non-authoritative view; use the user's or project's primary language for narrative content, keep English status/evidence fields stable, and create a full translated mirror only when explicitly requested.
 27. If unattended auto-continue is authorized, check round caps and stop conditions before starting another round.
 28. Continue the next round or deliver with verified risks.
@@ -456,3 +456,5 @@ At delivery, report:
 - [ ] Failed or unavailable memory writes are preserved as local candidates and reported honestly.
 - [ ] Long-task runtime was treated as bounded rounds, not as a fixed one-shot runtime promise.
 - [ ] If unattended auto-continue was used, explicit authorization, round caps, stop conditions, recovery updates, and per-round reports are recorded.
+
+For Qoder International, use `host=qoder` and `mode=review` only with verified route evidence. A user installation, an MCP handshake or a protocol sample never qualifies the CLI. Do not dispatch a writing Worker. See [the adapter](../../adapters/qoder/README.md).

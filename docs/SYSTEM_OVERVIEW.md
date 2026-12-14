@@ -1,6 +1,6 @@
 # MALTS System Overview
 
-MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.2.2**.
+MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.3.0**.
 
 ## 1. System Purpose
 
@@ -89,12 +89,15 @@ Git, external memory, translated reports and unattended execution are selected b
 | Codex | Native Skills/instructions, CLI/MCP and managed execution | Representative tasks, cold recovery and selected topics/profiles |
 | Claude Code | Skills/configuration and shared workflows | Fixed-profile task/independent cold successor at 2.1.207 |
 | OpenCode | Skills/configuration and shared workflows | Representative task/cold recovery at 1.17.18 |
-| DeepSeek Harness | Discovery, configuration, projections and Desktop adapter | Windows0.2.0-rc.2 task/reopen/terminal/associated backend |
+| DeepSeek Harness | Workspace entry, nine Skills and native MCP | Verify `profiles/desktop/cordis.patch.yml` separately from the headless profile |
 | Antigravity | Global rules, skills and MCP | Shared runtime and workspace-scoped task reads |
+| Qoder International | Managed user instructions, nine Skills and read-only MCP | Select explicitly. Review profile awaits real model qualification |
 
 Evidence covers observed conditions, not arbitrary models/tools. Requested model names and authenticated effective identity remain distinct. English/Chinese guides describe one system; preserve authored project content without duplicating state.
 
-Choose any of the five installation entries in [Install](INSTALL.md). AllIncluded selects all five Hosts in one shared installation. Each Host retains its own native configuration.
+See [Install](INSTALL.md). `AllIncluded` keeps the original five Hosts. For all six, also pass `-ToolRootQoder (Join-Path $HOME '.qoder')`. Use the actual root if customized.
+
+[DeepSeek Harness](../adapters/deepseek-harness/README.md) · [Antigravity](../adapters/antigravity/README.md) · [Qoder International](../adapters/qoder/README.md)
 
 ## 7. Typical Use Cases
 
@@ -166,3 +169,15 @@ The nearest MALTS/project.json describes relative layout only. Resolve one membe
 | Member workspace | Holds its own binding, plans, tasks, evidence and Growth history. A shared profile does not synchronize this state. |
 
 [Set up a team](UPDATE.md#team-setup) · [Task entry and recovery](UPDATE.md#team-update) · [Design and future scope](CORE_DESIGN.md#team-runtime).
+
+## Local components and their responsibilities
+
+| Component | Authority | Failure behavior |
+|---|---|---|
+| Client installation | Boot, registry, active generation and native bridges | Reconnect a stale host and verify the actual loaded version |
+| Project selector | One local channel per workspace and a shared weekly feed | Retain prior selection during staging. Verify a fallback before use |
+| Workspace service | Project, phase, task, evidence and outstanding effects | Preserve original IDs and reconcile unknown effects |
+| Cache manager | One verified historical slot per reviewed preview | Recheck ownership, processes and bytes. Restore to the exact original path |
+| Offline installer and verifier | Pinned wheel manifest, optional separately authenticated archive | Stop before activation on mismatch |
+
+See [project recovery](UPDATE.md#project-cache), [offline setup](INSTALL.md#offline-wheels) and [evidence rules](CORE_DESIGN.md).

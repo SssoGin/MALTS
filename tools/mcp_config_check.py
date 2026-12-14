@@ -14,7 +14,7 @@ from pathlib import Path
 from contextlib import closing
 from v2_evidence import _regular_path
 
-HOSTS={'codex':'codex','claude':'claude','claude-code':'claude','opencode':'opencode','deepseek-harness':'deepseek-harness','antigravity':'antigravity'}
+HOSTS={'codex':'codex','claude':'claude','claude-code':'claude','opencode':'opencode','deepseek-harness':'deepseek-harness','antigravity':'antigravity','qoder':'qoder'}
 MAX_BYTES=1048576
 MAX_FILES=64
 
@@ -111,7 +111,7 @@ def _entries(host,data):
                     yield config.get('serverName',row.get('id','')),config
     else:
         if not isinstance(data,dict):raise ConfigError('UNSUPPORTED_CONFIGURATION_FORMAT')
-        key={'codex':'mcp_servers','claude':'mcpServers','antigravity':'mcpServers','opencode':'mcp'}[host]
+        key={'codex':'mcp_servers','claude':'mcpServers','antigravity':'mcpServers','qoder':'mcpServers','opencode':'mcp'}[host]
         surfaces=[data]
         # Embedded Claude local entries require a selected workspace and native
         # precedence. They are resolved by mcp_layers, never flattened across
@@ -120,6 +120,13 @@ def _entries(host,data):
             entries=surface.get(key,{})
             if not isinstance(entries,dict):raise ConfigError('INVALID_MCP_SECTION')
             yield from entries.items()
+
+
+def _enabled(entry):
+    enabled,disabled=entry.get('enabled',True),entry.get('disabled',False)
+    if type(enabled) is not bool:raise ConfigError('DYNAMIC_MCP_ENABLED_VALUE')
+    if type(disabled) is not bool:raise ConfigError('DYNAMIC_MCP_DISABLED_VALUE')
+    return enabled and not disabled
 
 
 def _launch(host,entry):
@@ -276,7 +283,7 @@ def inspect_configuration(*,host,config_path,lifecycle_root=None,expected=None,s
                 item['issues']=list(dict.fromkeys(issues))
                 item['generation_id']=identity
                 item['endpoint_kind']=endpoint_kind(values)
-                item['enabled']=entry.get('enabled',entry.get('disabled') is not True)
+                item['enabled']=_enabled(entry)
                 item['policy']={'write_enabled':values.get('enable-write',False),'protected_capture':values.get('allow-protected-input-capture',False),'environment_keys':sorted(entry.get('env',entry.get('environment',{}))) if isinstance(entry.get('env',entry.get('environment',{})),dict) else []}
                 item['binding']={key:values[key] for key in ('script','state-dir','resource-root','project-id','tool-root') if key in values}
                 item['suggested_values']=corrections
@@ -309,6 +316,7 @@ def configuration_locations(tool_roots):
         root=_path(value)
         if host=='codex':paths=[root/'config.toml']
         elif host=='antigravity':paths=[root/'mcp_config.json']
+        elif host=='qoder':paths=[root/'settings.json']
         elif host=='claude':paths=[root.parent/'.claude.json',root/'mcp.json']
         elif host=='opencode':paths=[root/'opencode.json',root/'opencode.jsonc']
         else:
@@ -459,7 +467,7 @@ def relocation_reprojection(result,plan,tool_root,config_files=None):
         discovery=resolve_discovery(tool_root)
         text=_read(Path(tool_root)/'MALTS_BOOT.md').decode('utf-8-sig')
         labels=re.findall(r'(?m)^Tool:\s*(.*?)\s*$',text)
-        tool={'Codex':'codex','Claude Code':'claude-code','OpenCode':'opencode','DeepSeek Harness':'deepseek-harness','Antigravity':'antigravity'}.get(labels[0]) if len(labels)==1 else None
+        tool={'Codex':'codex','Claude Code':'claude-code','OpenCode':'opencode','DeepSeek Harness':'deepseek-harness','Antigravity':'antigravity','Qoder':'qoder'}.get(labels[0]) if len(labels)==1 else None
         roots={tool:str(tool_root)} if tool is not None else {}
         output['external_configuration']=scan_configurations(roots,lifecycle_root=discovery['lifecycle_root'],config_files=config_files,replacements={plan['old_state_dir']:plan['state_dir']})
     except Exception:

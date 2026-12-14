@@ -1,6 +1,6 @@
 # MALTS Controller Operations
 
-Controllers use the verified runtime and selected state to query tasks and perform reviewed requests. The current Core format is Schema69 and version **2.2.2**. Ordinary project work can use installed Skills; the commands below describe the controller interface. Demonstrations require a separately selected new directory and do not call a model or install a Host.
+Controllers use the verified runtime and selected state to query tasks and perform reviewed requests. The current Core format is Schema69 and version **2.3.0**. Ordinary project work can use installed Skills; the commands below describe the controller interface. Demonstrations require a separately selected new directory and do not call a model or install a Host.
 
 <a id="v2-start"></a>
 ## 1. First complete local task
@@ -38,9 +38,9 @@ request('grant.record', grant_id='G1', task_id='T1', task_revision=1, actor='dem
         source_ref='user:approved-isolated-file-demo', resource='hello.txt', effect='write')
 p = request('operation.prepare', operation_id='OP1', grant_id='G1', actor='demo',
             resource='hello.txt', effect='write', capture_authority_ref='user:approved-synthetic-demo',
-            parameters={'tool': 'create-file', 'path': 'hello.txt', 'content': 'Hello MALTS 2.2.2\n'})
+            parameters={'tool': 'create-file', 'path': 'hello.txt', 'content': 'Hello MALTS 2.3.0\n'})
 request('operation.create-file', operation_id='OP1', actor='demo', expected_request_hash=p['request_hash'])
-assert (demo / 'hello.txt').read_bytes() == b'Hello MALTS 2.2.2\n'
+assert (demo / 'hello.txt').read_bytes() == b'Hello MALTS 2.3.0\n'
 descriptor = {'owner': 'DEMO', 'target': {'task_id': 'T1', 'task_revision': 1, 'criterion': 'Integrity'},
               'content_class': 'synthetic', 'sensitivity': 'project', 'redaction_policy_version': 'demo-v1',
               'verification_scope': 'Isolated synthetic file integrity only',
@@ -152,6 +152,8 @@ Explicit legacy adoption/forward contracts review goals, mapping, writers, UNKNO
 
 MALTS 2.0.1 supplies `legacy-adoption-apply` with the built-in `WINDOWS_GOVERNED_CONTROL_FILES` handoff. It adopts reviewed MALTS control definitions and historical inputs on fixed local Windows volumes. The controller runs from the actively discovered runtime and holds lifecycle exclusion during the operation. Codex, Claude Code, OpenCode and DeepSeek Harness can use the same controller; this does not certify their GUI processes as independently controlled migration Hosts.
 
+This is the 2.0.1 baseline. Current Host support also includes Antigravity and Qoder International. Verify migration authority separately from client installation.
+
 The handoff exclusively creates both legacy transaction seals, opens every reviewed source input and known activity file with Windows write/delete sharing denied, and holds ancestor directory handles against rename. An existing writable handle or writable mapping prevents acquisition. New governed legacy transactions cannot pass the seals. Candidate definitions and semantic review are checked again in the SQLite cutover transaction. A witness records the actually held guards; the CLI accepts no user-authored witness JSON.
 
 The bound resources are the reviewed control inputs, source protocol files and candidate definitions. This is not isolation of every file beneath a business project, and it does not stop an Editor, import worker, background job or arbitrary external application. Unindexed business files are not imported or backed up by adoption. Including external business roots in this handoff is unsupported and is rejected by preflight. A caller-configured Host is still required for a wider resource boundary; its actual suppression of writers must be independently established. Do not infer that guarantee from an empty process list or settled MALTS records.
@@ -225,7 +227,7 @@ Capability fields describe their declared layer. `migration_supported=false` ref
 
 ### 9.8 Cross-root projects and verification limits
 
-Adoption binds Project `resource_root` to the control workspace. An external Unity/Unreal/source/assets root does not inherit write authorization. Review separate resource ownership and the applicable adapter before allowing effects there; do not change binding files or a database field to gain access. Four-tool installation, synthetic migration/negative/recovery checks and actual controller operation are separate evidence from a particular business project's migration or Editor behavior. Cross-user DPAPI plaintext recovery remains unqualified.
+Adoption binds Project `resource_root` to the control workspace. An external Unity/Unreal/source/assets root does not inherit write authorization. Review separate resource ownership and the applicable adapter before allowing effects there; do not change binding files or a database field to gain access. Host installation, synthetic migration/negative/recovery checks and actual controller operation are separate evidence from a particular business project's migration or Editor behavior. Cross-user DPAPI plaintext recovery remains unqualified.
 
 ## Native Store Relocation and Path Recovery
 
@@ -241,7 +243,7 @@ Entry, package checking, workspace authority, governance readiness, Task continu
 
 ## MCP Configuration Diagnostics
 
-For MALTS `mcp-config --check`, known five-Host formats, `doctor` coverage and update/relocation advice, see [MCP configuration and recovery](MCP_CONFIGURATION.md). These new diagnostics are read-only. Configuration agreement does not imply Phase readiness, execution permission or a running Host client.
+For MALTS `mcp-config --check`, known six-Host formats, `doctor` coverage and update/relocation advice, see [MCP configuration and recovery](MCP_CONFIGURATION.md). These new diagnostics are read-only. Configuration agreement does not imply Phase readiness, execution permission or a running Host client.
 
 ### Real Agent controller
 

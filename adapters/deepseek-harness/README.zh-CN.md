@@ -1,17 +1,21 @@
 # MALTS 与 DeepSeek Harness
 
-## 入口与职责
+## 安装与发现
 
-本适配提供宿主原生指令与工作流发现。共享v2服务拥有Task状态、授权范围、证据和恢复；.dsh/MALTS_BOOT.md定位安装根，discovery交叉核registry、active pointer、identity与VERSION。
+新装选 `-Tool DeepSeekHarness`，或用 `-Tool AllIncluded` 安装原五端。自定义根使用 `-ToolRootDeepSeekHarness` 指向实际 `DSH_HOME`，默认 `~/.dsh`。已有安装按[更新说明](../../docs/zh-CN/UPDATE.md#deepseek-harness-更新)提供全部已登记工具根。
 
-## 安装与使用
+| 需要核对的内容 | 检查位置 |
+|---|---|
+| 入口与九项技能 | 工具根内的 `AGENTS.md`、`MALTS_BOOT.md` 和 `skills/malts-*/SKILL.md`。见[使用指南](../../docs/zh-CN/USAGE.md#workflow-list) |
+| 桌面 MCP | `profiles/desktop/cordis.patch.yml` 内 `@deepseek-ai/dsh-mcp-client` 的 `malts-default`，服务名为 `malts` |
+| 已有配置 | 保留 `profiles/default` 和其他既有配置。核对用户级 `cordis.patch.yml` 和显式覆盖是否禁用了同名条目 |
 
-按[安装](../../docs/zh-CN/INSTALL.md)和[使用](../../docs/zh-CN/USAGE.md)操作。重载宿主验证实际Skill/MCP；标记区外个人内容保留。新长期工作区需Phase-ready，已采用工作区沿当前binding和Task服务继续。
+正式安装计划会列出桌面端和其他已有配置目录的修改。只有 `default` 入口无法证明桌面端已加载。重载桌面后核实 `malts_installation`、已选工作区与任务。检查专用项目入口所用解释器和权限，同名冲突先评审。参见[安装步骤](../../docs/zh-CN/INSTALL.md#deepseek-harness-安装)。
 
-Harness 与其他四端共用正式安装。`Install-MALTS.ps1`、`Update-MALTS.ps1` 的 `AllIncluded` 选择五端，各端保留自己的配置根和 Boot；实际 Harness 路径使用 `ToolRootDeepSeekHarness`。完整步骤见[安装](../../docs/zh-CN/INSTALL.md#deepseek-harness-安装)、[更新](../../docs/zh-CN/UPDATE.md#deepseek-harness-更新)及[共享生命周期](../../docs/zh-CN/LIFECYCLE.md#五端共享安装)。Desktop入口为profiles/desktop，CLI/Web不代证Desktop。
+## 项目接续
 
-Windows 桌面版 0.2.2-rc.5 使用 Desktop 配置。本版已用该配置中的标准 MCP 和只读项目 MCP 分别连接 2.2.2 并读取任务。若项目入口还指向已删除的 Python 环境，请核对其启动命令，将解释器改为标准入口使用的受管 Python，保留原有参数和项目权限。
+在允许执行本地工具时，原始工具根触发[每周检查](../../docs/zh-CN/UPDATE.md#team-update)，按返回的运行版本和本人工作区继续。项目选版不会替换桌面配置。保留已有任务、阶段和证据，不重复初始化，也不在项目中复制同名技能。
 
-## 验证范围与限制
+## 执行与限制
 
-Windows Desktop0.2.0-rc.2覆盖任务、会话重开、目录终端与关联后端；GUI模型取消和任意writer隔离未认证。配置、安装、实际执行身份和业务验收分别判断。默认单Agent，委派、费用和发布按对应授权；未知效果及暂停/取消Host在续接前对账。
+桌面客户端管理 `desktop` 配置。独立委派使用 `dsh --profile headless` 和任务专属补丁，单独核对模型、授权、工具和回执。桌面、CLI、网页、进程退出与业务验收应分开取证。历史 Windows Desktop 0.2.0-rc.2 记录覆盖会话、重开、终端及关联后端，0.2.2-rc.5 曾验证标准与只读项目 MCP。不能据此承诺任意 GUI 任务取消或外部写入者隔离。详见[调度说明](../../docs/zh-CN/AGENT_SCHEDULING.md)。

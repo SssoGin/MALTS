@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True
 from malts_user_contracts import ContractIssue, load_json, validate_instance, READ_ONLY_CAPABILITY_PERMISSIONS
 
 
-TOOLS = ("codex", "claude-code", "opencode", "deepseek-harness", "antigravity")
+TOOLS = ("codex", "claude-code", "opencode", "deepseek-harness", "antigravity", "qoder")
 RISK_ORDER = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 FRONT_MATTER = re.compile(r"\A---\r?\n(?P<body>.*?)\r?\n---(?:\r?\n|\Z)", re.DOTALL)
 FRONT_MATTER_FIELD = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
