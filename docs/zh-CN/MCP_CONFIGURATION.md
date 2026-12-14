@@ -221,6 +221,8 @@ Harness 的 `inherit-global` 保留已核实的 Profile 标准条目，只移除
 
 Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用 MALTS。首次安装时用 `-Tool Antigravity` 选择该宿主，或用 `AllIncluded` 选择原有五端。增选 Qoder 国际版时另传 `-ToolRootQoder` 和该端的实际配置目录。已有四端共享安装的用户可使用 2.1.6 引入的更新流程，选中原四端和 Antigravity，在同一事务中完成升级和登记。安装器在 `~/.gemini/config` 下部署全局指令和技能，并维护 `mcp_config.json` 中的 `malts` 条目。在 Antigravity 中刷新 MCP 服务后，调用 `malts_installation` 可查看实际加载的版本。此适配提供标准只读 MCP 和任务工作流。受管 Agent 调度仍按各宿主已有的验证范围使用。
 
-## 2.3.0 维护要点
+## 维护要点
 
 首次离线建立 MCP 环境时使用本地锁定的 pip 和完整二进制依赖。逐端检查导入和新的标准输入输出连接。见[安装](INSTALL.md#offline-wheels)。
+
+共享升级成功后，原有连接仍可能使用前一代程序。核对返回的摘要与版本。标准服务返回 `MCP_RECONNECT_REQUIRED` 时要重连，专用服务返回 `MCP_BINDING_REVIEW` 时检查绑定策略、项目锁定和活动版本。连接匹配前使用所选命令行。

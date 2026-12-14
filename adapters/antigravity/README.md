@@ -14,7 +14,7 @@ Keep personal instructions and other servers intact. Review conflicts with unown
 
 ## Weekly checks and task continuity
 
-Hosts allowed to run local tools enter the [weekly check](../../docs/UPDATE.md#team-update) with the original tool root. Follow the selected CLI and Skills for this task, then recheck the Task, Phase and evidence without reinitializing. Refresh an older menu or MCP process and confirm its identity. A project version leaves the shared installation and other Host settings intact.
+For [weekly updates](../../docs/UPDATE.md#team-update), use the original installed entry. Check the active version, nine managed Skills and current MCP connection. Reconnect when stale. Existing project state stays in place.
 
 ## Delegation boundaries
 

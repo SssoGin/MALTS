@@ -1,10 +1,10 @@
 # Use MALTS in a Project
 
-Project work begins with a checkable goal and continues through planning, execution, verification and delivery. MALTS workflows preserve the facts needed for interruption, collaboration and future review. Current version: **2.3.0**; controller protocols are in [Operations](V2_PREVIEW_USAGE.md).
+Project work begins with a checkable goal and continues through planning, execution, verification and delivery. MALTS workflows preserve the facts needed for interruption, collaboration and future review. Current version: **2.5.0**; controller protocols are in [Operations](V2_PREVIEW_USAGE.md).
 
 ## Enter an existing workspace
 
-Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity and Qoder International share nine workflows. Start from the original Host Boot and follow the weekly project selection. Check `profiles/desktop` for Harness Desktop and `mcp_config.json` for Antigravity. Verify the Task and MCP generation after switching. Check dispatch mode separately. The `agy` route is review-only. [DeepSeek Harness](../adapters/deepseek-harness/README.md) · [Antigravity](../adapters/antigravity/README.md) · [Qoder International](../adapters/qoder/README.md)
+Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity and Qoder International share nine workflows. Start from the original Host Boot and use the shared version or verified project hold. Check `profiles/desktop` for Harness Desktop and `mcp_config.json` for Antigravity. Verify the Task and MCP generation after switching. Check dispatch mode separately. The `agy` route is review-only. [DeepSeek Harness](../adapters/deepseek-harness/README.md) · [Antigravity](../adapters/antigravity/README.md) · [Qoder International](../adapters/qoder/README.md)
 
 For Qoder, check `settings.json` in the selected user root. Only use the review profile with matching qualification. Live model behavior is unverified.
 
@@ -198,6 +198,6 @@ Ordinary read-only projects inherit the global standard entry. Dedicated binding
 
 For approved delegation, use the existing Task/Phase and select a verified Host route. The controller previews exact inputs before launch, retains cumulative budgets, and verifies actual results before acceptance. CLI and Codex native execution have different stop evidence; qualification is per route and mode. The workflow, profile examples, commands and limits are in [Real Agent scheduling](AGENT_SCHEDULING.md).
 
-## 2.3.0 maintenance
+## Maintenance notes
 
-Ask the Agent to list cached project versions or restore one reviewed version using [cache inspection](UPDATE.md#project-cache). This maintenance operation never initializes the project or deletes its database.
+Ask the Agent to inspect the shared version, hold the current workspace, resume following or pause automatic checks across this installation. Review [update controls](UPDATE.md#team-update) and [cache inspection](UPDATE.md#project-cache) before retiring a copy.

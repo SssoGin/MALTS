@@ -25,6 +25,7 @@ class OperationConflict(StateConflict):
         'INTENT_ALREADY_ISSUED': 'This operation cannot be cancelled as unexecuted. Inspect the original intent and observed effect.',
         'OBSERVATION_CONFLICT': 'The observation conflicts with the original record. Check the original operation and receipt.',
         'RUNTIME_IDENTITY_CHANGED': 'Runtime identity changed during admission. Check the active installation before proceeding.',
+        'SHARED_VERSION_REVIEW': 'Check the original Host, pending update and selected workspace version. Use its matching CLI and state directory.',
         'RUNTIME_NOT_ACTIVE': 'The loaded runtime is no longer active. Reconnect this Host and check the loaded version.',
         'LIFECYCLE_TRANSACTION_PENDING': 'An installation transaction needs review or recovery. Inspect the original transaction before executing.',
         'LIFECYCLE_TRANSACTION_INVALID': 'Installation transaction storage is invalid. Inspect lifecycle integrity before executing.',

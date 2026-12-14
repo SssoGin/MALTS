@@ -8,7 +8,7 @@ MALTS 是一套用于 AI Agent 项目工作的运行框架，将目标澄清、�
 
 MALTS 默认由一个 Agent 完成工作。需要独立调查、验证或分开实施时，可以在明确分工和授权后使用多个 Agent；负责项目的主 Agent 仍承担整合、验收和最终交付责任。无论使用一个还是多个 Agent，都沿用同一套目标、阶段、验证和恢复方法。
 
-本页介绍 **MALTS 2.3.0**。新增功能、改进和升级注意事项见[版本说明](CHANGELOG.md)。
+本页介绍 **MALTS 2.5.0**。新增功能、改进和升级注意事项见[版本说明](CHANGELOG.md)。
 
 ## 它解决什么问题
 
@@ -135,7 +135,7 @@ MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本�
 
 ## 更新已有安装
 
-已有 v2 工作区默认由 Agent 在新任务前按周检查 GitHub 稳定版。项目自动更新无需登记或重建工作区。见[自动更新](docs/zh-CN/UPDATE.md#team-update)。
+已有 v2 工作区在距上次成功检查满 7 天后的首次合适空闲任务中检查稳定版。个人和团队共用同一套安装，同一发行包只需下载一次。已有任务与证据保留在原工作区。见[暂停、锁定与恢复](docs/zh-CN/UPDATE.md#team-update)。
 
 从准备使用的仓库版本生成更新计划：
 
@@ -153,7 +153,7 @@ MALTS 的已验证安装路径为 Windows，要求 Python 3.11 或更高版本�
 
 ## 当前版本怎样完善这套系统
 
-**2.3.0 重点保证升级后能继续原任务。** 入口会核对项目版本，损坏时优先回到可用版本。支持[查看并还原项目缓存](docs/zh-CN/UPDATE.md#project-cache)、[离线准备依赖](docs/zh-CN/INSTALL.md#offline-wheels)和[独立验签](docs/zh-CN/RELEASE_ARTIFACT.md#detached)。成长复核会区分重复记录、独立支持和反例。六端共用现有九项工作流。
+**2.5.0 让多个工作区共用更新。** 先把原始安装升级一次。所选客户端的核心、原生技能入口与 MCP 配置一起更新。旧会话须重连后再使用它的 MCP。单个工作区可锁定本机已安装的兼容版本。见[共享与原项目缓存](docs/zh-CN/UPDATE.md#project-cache)、[离线依赖](docs/zh-CN/INSTALL.md#offline-wheels)和[独立验签](docs/zh-CN/RELEASE_ARTIFACT.md#detached)。
 
 **2.2.2 新增团队项目初始化。** 维护者可用 `malts-team-project-init` 预览并建立共享入口。成员工作区单独管理。早期 v2 客户端可使用受信任的兼容入口。更新正式安装后重新加载客户端，才能在原生菜单中发现新技能。
 
@@ -217,7 +217,7 @@ MALTS 提供经审阅的旧工作区采用和长项目就绪查询。普通新�
 
 ## 版本
 
-在 [MALTS 2.3.0 发布页](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) 下载分发包，核对源码提交和校验值。历史变化见[版本记录](CHANGELOG.md)。
+对应版本发布后，在 [GitHub 发布页](https://github.com/SssoGin/MALTS/releases)核对分发 ZIP、源码提交和校验值。历史改动见[版本说明](CHANGELOG.md)。
 
 ## 文档语言
 

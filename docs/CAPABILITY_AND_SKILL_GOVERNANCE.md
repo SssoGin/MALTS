@@ -1,10 +1,10 @@
 # Capability And Skill Governance
 
-A Skill describes a method; a capability describes what a Host or component can provide; exposure determines what is discoverable; authorization determines which effects may execute. MALTS records these decisions separately so source visibility or a routing recommendation cannot expand permission. Current version: **2.3.0**.
+A Skill describes a method; a capability describes what a Host or component can provide; exposure determines what is discoverable; authorization determines which effects may execute. MALTS records these decisions separately so source visibility or a routing recommendation cannot expand permission. Current version: **2.5.0**.
 
 ## 1. Status And Purpose
 
-Capability governance explains what a workflow can use, which sources are reviewed and how native exposure differs from execution permission. It applies to the whole product, currently **2.3.0**. It is not a third-party package manager.
+Capability governance explains what a workflow can use, which sources are reviewed and how native exposure differs from execution permission. It applies to the whole product, currently **2.5.0**. It is not a third-party package manager.
 
 Without this separation, a catalog can become a second source of operating rules: a copied Skill drifts from its original, a display name is mistaken for an installed implementation, or a high-ranked method is treated as authorized. Governance retains the source identity and makes review/exposure decisions inspectable before any effect.
 
@@ -147,6 +147,8 @@ MCP is installed and enabled for every selected Host as part of ordinary install
 
 Capability metadata covers six clients including Antigravity and Qoder International. Growth counts current-epoch positive outcomes and retains historical diagnostics and harmful evidence. Two independent tasks, two distinct source keys and independent review remain required. The board cannot authorize changes. See [operating instructions](UPDATE.md#team-update).
 
-## 2.3.0 maintenance
+A shared update refreshes managed native bridges across selected clients. Project holds resolve Skill bodies under the retained root and preserve user-owned Skills. Native menus may require a fresh session.
+
+## Maintenance notes
 
 Six clients expose nine workflows each. Eight per client use the descriptor resolver. The v2 task bridge resolves the installed task service directly. Test declared triggers and blocked capability IDs separately. A routed method has no authority to execute on its own. The full check covers 54 entries, 48 positive and 48 negative routing cases, and six Task reads. Five-client installations retain their 45-entry check.

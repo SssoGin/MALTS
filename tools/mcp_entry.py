@@ -33,18 +33,38 @@ class InstalledPolicy:
         entry=inspect_workspace_entry(root)
         if entry.get('binding_status') not in {'VERIFIED','EXPLICIT_NATIVE_STORE'}:
             raise ValueError('Workspace binding is not verified')
+        if 'lifecycle_root' in self.discovery:
+            from malts_shared import check_following_store
+            try:
+                check_following_store(Path(self.discovery['lifecycle_root']), self.discovery['version'], entry['state_dir'])
+            except Exception as exc:
+                raise ValueError('Selected project requires its verified CLI') from exc
         return BoundProject(state_dir=entry['state_dir'],resource_root=root,
                             project_id=entry['project_id'],tool_root=self.tool_root)
 
     def installation(self):
-        return {'decision':'MCP_READY','version':self.discovery['version'],
+        status = {}
+        if 'lifecycle_root' in self.discovery:
+            from malts_lifecycle import resolve_discovery, LifecycleError
+            try:
+                active = resolve_discovery(self.tool_root)
+                same = all(active[k] == self.discovery[k] for k in
+                           ('version', 'generation_id', 'artifact_sha256', 'malts_root'))
+                status = dict(active_version=active['version'], reconnect_required=not same)
+            except (LifecycleError, ValueError, OSError, KeyError):
+                status = dict(active_version=None, reconnect_required=True)
+        return {'decision':'MCP_RECONNECT_REQUIRED' if status.get('reconnect_required') else 'MCP_READY',
+                **status,'version':self.discovery['version'],
                 'generation_id':self.discovery['generation_id'],
                 'artifact_sha256':self.discovery['artifact_sha256'],
                 'workspace_selection':'PER_REQUEST_VERIFIED_EXISTING_WORKSPACE',
                 'write_enabled':False,'execution_authorized':False,'writes_performed':False}
 
     def call(self,name,arguments):
-        if name=='malts_installation':return self.installation()
+        installed=self.installation()
+        if name=='malts_installation':return installed
+        if installed.get('reconnect_required'):
+            return {**installed, 'next_step':'Use the selected CLI or reconnect this host.'}
         if name=='malts_workflow':
             import hashlib
             topic=arguments.get('topic','task');relative=WORKFLOWS[topic]
@@ -58,6 +78,16 @@ class InstalledPolicy:
             result=inspect_entry(workspace=root,tool_root=self.tool_root,
                                  verify_package=arguments.get('verify_package',False))
             result['mcp_ready']=True
+            if 'lifecycle_root' in self.discovery:
+                from malts_shared import read_policy, key, settled
+                base=Path(self.discovery['lifecycle_root'])
+                try:
+                    settled(base)
+                    row=read_policy(base)['projects'].get(key(root))
+                    if row and row['mode']=='hold' and row['pin']!=installed['version']:
+                        result.update(mcp_ready=False,project_version=row['pin'],next_step='USE_SELECTED_CLI')
+                except Exception:
+                    result.update(mcp_ready=False,next_step='REVIEW_SHARED_SELECTION')
             result['project_access']=project_access(root,session_workspace=arguments.get('session_workspace'))
             from mcp_config_check import scan_configurations
             import re
@@ -66,7 +96,7 @@ class InstalledPolicy:
             result['mcp_configuration']=scan_configurations({host:self.tool_root} if host else {},lifecycle_root=self.discovery['lifecycle_root'],workspaces=[root])
             return result
         if name=='malts_actions' and 'workspace' not in arguments:
-            return {**self.installation(),'actions':{},'grant_creation_exposed':False,
+            return {**installed,'actions':{},'grant_creation_exposed':False,
                     'next_step':'Supply the current opted-in workspace to inspect its project contract.'}
         policy=self.bound(arguments.get('workspace'))
         values={k:v for k,v in arguments.items() if k!='workspace'}

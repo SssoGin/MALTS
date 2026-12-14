@@ -74,6 +74,14 @@ def make_plan(lifecycle, *, lifecycle_root, tool_roots, generation_ids, operatio
     if not active:raise lifecycle.LifecycleError('RETIRE_ACTIVE_IDENTITY','Exactly one active generation is required.')
     if lifecycle.doctor(root,tools,include_host_configs=False)['status']!='HEALTHY':raise lifecycle.LifecycleError('RETIRE_NOT_HEALTHY','Repair the current installation before retiring history.')
     ids=list(generation_ids)
+    if (root/'state/shared-updates').exists():
+        from malts_shared import protected_versions
+        try:
+            referenced = {'malts-v' + v for v in protected_versions(root)}
+        except Exception as exc:
+            raise lifecycle.LifecycleError('RETIRE_SHARED_REVIEW', 'Check shared version references first.') from exc
+        if referenced.intersection(ids):
+            raise lifecycle.LifecycleError('RETIRE_SHARED_REFERENCE', 'A held or rollback generation is protected.')
     if not ids or len(ids)!=len(set(ids)):raise lifecycle.LifecycleError('RETIRE_SELECTION','Select unique exact generation IDs.')
     rows=[]
     for identity in ids:

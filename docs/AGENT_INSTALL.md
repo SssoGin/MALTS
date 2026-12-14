@@ -1,6 +1,6 @@
 # Agent-Assisted Installation
 
-An Agent can inspect and execute the user’s approved MALTS installation/update. Current version is **2.3.0**; inspection does not expand the authorization.
+An Agent can inspect and execute the user’s approved MALTS installation/update. Current version is **2.5.0**; inspection does not expand the authorization.
 
 ## Source Selection
 
@@ -42,8 +42,10 @@ MCP is installed and enabled for every selected Host as part of ordinary install
 
 ## Verify workflows after installation
 
-After the client reloads, compare the active version and native Skill names with the [workflow list](USAGE.md#workflow-list). Check that `malts-team-project-init` resolves to the selected installation before setting up a shared checkout. A private project update can select new command-line tools while the already open client's picker still shows older entries. Check the original Host installation separately. [Team setup](UPDATE.md#team-setup).
+After the client reloads compare all nine [native Skills](USAGE.md#workflow-list) and check `malts_installation` against the active version and artifact. A held workspace uses the selected CLI and canonical Skill files. Never assume a cached menu or a connected MCP has reloaded. [Team setup](UPDATE.md#team-setup).
 
-## 2.3.0 maintenance
+From 2.5.0 the original installed entry enables weekly shared checks by default. First upgrade older installations through the reviewed installer. A permitted idle update covers selected clients, including managed Skill bridges and MCP configuration. Use `pause-all` to stop automatic checks for this installation. [Update controls](UPDATE.md#team-update).
+
+## Maintenance notes
 
 For a requested offline install, verify the wheel set and bind both the directory and its reviewed SHA-256 to the plan. Never switch to an online dependency source after a failed offline check. See [offline setup](INSTALL.md#offline-wheels).

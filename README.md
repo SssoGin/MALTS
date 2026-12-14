@@ -8,7 +8,7 @@ MALTS is an operating framework for AI Agent project work. It connects goal clar
 
 One Agent is the default executor. When independent investigation, implementation or verification helps, explicitly authorized Agents can share the work. The main Agent remains responsible for integration, acceptance and delivery. The same goals, stages, verification and recovery methods apply to both modes.
 
-This guide covers **MALTS 2.3.0**. See the [Changelog](CHANGELOG.md) for changes and upgrade guidance.
+This guide covers **MALTS 2.5.0**. See the [Changelog](CHANGELOG.md) for changes and upgrade guidance.
 
 ## Problems it addresses
 
@@ -135,7 +135,7 @@ See [Getting Started](docs/GETTING_STARTED.md) for a runnable first example and 
 
 ## Updating an existing installation
 
-Existing v2 workspaces use weekly project updates at task entry. No enrollment or reinitialization is required. See [automatic updates](docs/UPDATE.md#team-update).
+For an existing v2 workspace, the first eligible idle task after seven days checks for a stable update. Personal projects and team workspaces use the same installation. Each verified ZIP is downloaded once per installation. Local tasks and evidence stay in place. [Pause, hold or resume](docs/UPDATE.md#team-update).
 
 Create an update plan from the repository version you intend to use:
 
@@ -153,7 +153,7 @@ See [Update](docs/UPDATE.md) for tool selection and treatment of user content. I
 
 ## How the current version improves the system
 
-**2.3.0 focuses on continuing existing work.** The project entry checks the selected runtime and can fall back to a usable version. See [cache recovery](docs/UPDATE.md#project-cache), [offline dependencies](docs/INSTALL.md#offline-wheels) and [detached verification](docs/RELEASE_ARTIFACT.md#detached). Growth review distinguishes duplicates from independent support and counterevidence. The same nine workflows serve all six clients.
+**2.5.0 shares updates across workspaces.** Upgrade the original installation once. The managed core, native Skill bridges and MCP configuration advance together for selected clients. Reconnect an older session before using its MCP. A project can hold a compatible installed version. See [shared and legacy caches](docs/UPDATE.md#project-cache), [offline dependencies](docs/INSTALL.md#offline-wheels) and [detached verification](docs/RELEASE_ARTIFACT.md#detached).
 
 **2.2.2 adds team project setup.** A maintainer can preview and apply a shared entry with `malts-team-project-init`. The Skill is separate from creating a member workspace. Older v2 clients can use a trusted compatibility entry. Reload an updated client to discover newly installed Skills.
 
@@ -217,7 +217,7 @@ MALTS provides reviewed legacy-workspace adoption and long-project readiness que
 
 ## Version
 
-See the [MALTS 2.3.0 Release](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) for the distribution ZIP, source revision and checksum. Earlier changes are in the [Changelog](CHANGELOG.md).
+When the matching version is published, check [GitHub Releases](https://github.com/SssoGin/MALTS/releases) for the distribution ZIP, source revision and checksum. Earlier changes are in the [Changelog](CHANGELOG.md).
 
 ## Documentation languages
 

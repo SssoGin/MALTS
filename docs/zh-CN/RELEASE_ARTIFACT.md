@@ -1,10 +1,10 @@
 # 可选发布归档
 
-常规手动安装和更新使用仓库。本文说明 **2.3.0** 分发包的校验方法，另备所需依赖后可离线安装。
+常规手动安装和更新使用仓库。本文说明 **2.5.0** 分发包的校验方法，另备所需依赖后可离线安装。
 
 ## 一个可选 Release ZIP
 
-[2.3.0 发布页](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) 提供一个上传的 `MALTS-2.3.0.zip`。GitHub 另行生成源码归档。手动安装器读取本机文件，项目每周更新入口可以下载分发包。
+正式发布后，从[对应发布页](https://github.com/SssoGin/MALTS/releases)获取 `MALTS-2.5.0.zip`。GitHub 另行生成源码归档。手动安装使用本地输入，正式安装入口可以按摘要共用同一份下载。
 
 <a id="detached"></a>
 ## 可选的独立验签
@@ -15,13 +15,13 @@
 
 
 ~~~powershell
-$archive = '<absolute-path-to-MALTS-2.3.0.zip>'
+$archive = '<absolute-path-to-MALTS-2.5.0.zip>'
 $wheels = '<absolute-path-to-dedicated-wheelhouse>'
-$checked = python -I -B .\tools\malts_signature.py --archive $archive --version 2.3.0 --envelope '<signature-file>' --trust '<trusted-key-list>' --trust-sha256 '<reviewed-trust-list-sha256>' --offline-bundle $wheels
+$checked = python -I -B .\tools\malts_signature.py --archive $archive --version 2.5.0 --envelope '<signature-file>' --trust '<trusted-key-list>' --trust-sha256 '<reviewed-trust-list-sha256>' --offline-bundle $wheels
 if ($LASTEXITCODE -ne 0) { throw 'Signature verification failed' }
 $verified = $checked | ConvertFrom-Json
 if ($verified.status -ne 'VERIFIED' -or $verified.scope -ne 'production') { throw 'Unexpected signature scope' }
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath $archive -ExpectedArchiveSha256 $verified.archive_sha256 -ExtractOutput '<new-parent>\MALTS-2.3.0' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath $archive -ExpectedArchiveSha256 $verified.archive_sha256 -ExtractOutput '<new-parent>\MALTS-2.5.0' -Apply
 ~~~
 
 Ed25519 签名绑定仓库、版本、文件名、字节数、SHA-256、密钥身份、签发时间、使用范围和可选依赖清单摘要。先确认预期版本和本机时间。未知、撤销、过期或用途不符的密钥会被拒绝。要求独立验签时，缺签、换包或验签失败均须停止。引导脚本核对同一份字节后才解压。[生成离线安装计划](INSTALL.md#offline-wheels)时使用返回的 `offline_sha256`。发行包、签名文件、公钥信任策略和签名私钥分开维护。
@@ -31,8 +31,8 @@ Ed25519 签名绑定仓库、版本、文件名、字节数、SHA-256、密钥�
 从匹配审阅来源取得 Verify-MALTSBootstrap.ps1，解压前核验：
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 检查闭合清单、哈希、安全路径/碰撞和包体身份。完整性证明这些字节，不证明原生模型或业务结果。

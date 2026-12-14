@@ -1,6 +1,6 @@
 # 安装 MALTS
 
-用户可以选择将 MALTS 安装到所需 Agent 工具。共享核心提供项目工作、接续、验证和经验工作流，各工具使用自己的原生入口。当前版本：**2.3.0**。安装遵循先审阅计划再执行，不调用模型、不安装宿主程序，也不自动采用已有项目。
+用户可以选择将 MALTS 安装到所需 Agent 工具。共享核心提供项目工作、接续、验证和经验工作流，各工具使用自己的原生入口。当前版本：**2.5.0**。安装遵循先审阅计划再执行，不调用模型、不安装宿主程序，也不自动采用已有项目。
 
 ## 前置条件
 
@@ -17,7 +17,7 @@
 
 ## 仓库安装（主要路径）
 
-核对[公开仓库](https://github.com/SssoGin/MALTS)和所选修订，确认 `MALTS_RELEASE.json` 与 `VERSION` 都为 2.3.0。`main` 上的文档修订可能沿用版本号，但源码树的校验值会变化。业务文件和缓存请放在待校验目录之外。
+核对[公开仓库](https://github.com/SssoGin/MALTS)和所选修订，确认 `MALTS_RELEASE.json` 与 `VERSION` 都为 2.5.0。`main` 上的文档修订可能沿用版本号，但源码树的校验值会变化。业务文件和缓存请放在待校验目录之外。
 
 | 宿主 | 入口 | 范围 |
 |---|---|---|
@@ -72,11 +72,11 @@ Install 命令创建共享安装计划并输出准确路径和哈希。审阅所
 
 ## 可选离线归档
 
-请在 [2.3.0 发布页](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) 核对源码提交和 SHA-256。解压前核对 `MALTS-2.3.0.zip` 的摘要。GitHub 自动生成的源码归档具有不同的目录结构和摘要，请使用与所选归档匹配的校验工具。
+请在 [2.5.0 发布页](https://github.com/SssoGin/MALTS/releases) 核对源码提交和 SHA-256。解压前核对 `MALTS-2.5.0.zip` 的摘要。GitHub 自动生成的源码归档具有不同的目录结构和摘要，请使用与所选归档匹配的校验工具。
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 校验器取自相应审阅来源。使用解压载荷的生命周期入口和 `-ReleaseRoot '<extracted-package-root>'`，再执行同样的计划/哈希流程。Harness 使用相同生命周期入口和 ReleaseRoot，并提供该安装注册的全部工具根。不能将载荷直接复制进活动代际。见[发布归档](RELEASE_ARTIFACT.md)。
@@ -174,7 +174,7 @@ MCP 是每个所选宿主的必需安装项。同一份审阅计划包含独立�
 
 首次离线安装时，提供与目标 Python 和平台匹配的[本机依赖包](#offline-wheels)。MALTS ZIP 单独分发，不含依赖的 wheel 文件。如果已有兼容的受管环境，安装器会先校验再复用。离线依赖检查失败时停止，不会转为联网下载。安装器记录实际依赖版本，忽略外部 pip 配置，保留 PATH 和其他应用的 Python 环境。
 
-宿主未自动重新加载配置时，重连或重启后调用 `malts_installation`，应返回 `MCP_READY` 和版本 `2.3.0`。冷连接检查证明新启动服务可用，不能替换宿主已经运行的旧进程。既有项目专用端点和详细诊断见 [MCP 配置说明](MCP_CONFIGURATION.md)。
+宿主未自动重新加载配置时，重连或重启后调用 `malts_installation`，应返回 `MCP_READY` 和版本 `2.5.0`。冷连接检查证明新启动服务可用，不能替换宿主已经运行的旧进程。既有项目专用端点和详细诊断见 [MCP 配置说明](MCP_CONFIGURATION.md)。
 
 ### 项目 MCP 入口与升级检查
 
@@ -199,8 +199,8 @@ Antigravity 可以与 Codex、Claude Code、OpenCode 和 DeepSeek Harness 共用
 
 ## 项目版本与任务入口
 
-安装后，支持读取宿主指令的 Agent 默认在已有 v2 工作区按周检查稳定版。可在首次任务前暂停。项目版本单独保存，无需改写全局配置。 见[操作说明](UPDATE.md#team-update)。
+从 2.5.0 起，原始安装入口默认启用每周共享检查。旧安装先通过核验过的安装器升级一次。允许更新且空闲时，更新范围包含所选客户端的受管技能入口和 MCP 配置。可用 `pause-all` 关闭这套安装的自动检查。见[更新控制](UPDATE.md#team-update)。
 
 ## 安装后的工作流核对
 
-客户端重载后，按[工作流清单](USAGE.md#workflow-list)核对活动版本和原生技能名称。建立共享入口前，确认 `malts-team-project-init` 指向所选安装。项目更新可先选用新命令行工具，已打开的客户端仍可能显示旧菜单，须另核原客户端的正式安装。[建立团队入口](UPDATE.md#team-setup)。
+客户端重载后，按[工作流清单](USAGE.md#workflow-list)核对 9 项原生技能，并比对 `malts_installation` 报告的版本、摘要与活动版本。项目锁定时使用对应命令行和技能正文。不要假定旧菜单或现有 MCP 连接已自动刷新。见[团队入口](UPDATE.md#team-setup)。

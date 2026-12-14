@@ -1,30 +1,51 @@
 # Update MALTS
 
-An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.3.0**.
+An update selects verified source content and changes the chosen installation through a reviewed transaction. The updater preserves project work and user-owned configuration according to its plan; it does not select a new goal or migrate projects automatically. Current version: **2.5.0**.
 
 ## Before Updating
 
-Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.3.0**.
+Inspect the installed identity, intended source, workspace binding, user edits, relevant writers and pending effects. Preserve recovery materials. The manual updater does not pull Git and performs no automatic repository selection, automatic ZIP download, provider call or implicit project migration. Current version remains **2.5.0**.
 
 Compare the active source kind/hash, intended repository/package identity and actual selected tool roots. Identify whether a normal version update or same-version content consolidation is needed. Preserve required transaction snapshots and project backups for their different recovery purposes.
 
 Check relevant writers and unsettled effects before changing shared installations. Do not use PAUSED or a missing response as process-stop evidence. A documentation-only update may reuse unchanged runtime behavior results, but the new payload identity, instructions and installed correspondence require current checks.
 
 <a id="team-update"></a>
-## Team updates
+## Shared updates for personal and team projects
 
-Windows, Python 3.11+, PowerShell 7 and an existing v2 installation. Personal and team workspaces use the same default. A trusted checkout can supply the script and instructions for older clients. Host permissions for local execution, cache and network still apply. Read-only requests and opening a folder do not trigger updates. No background service.
+**Upgrade the original installation to 2.5.0 or later once.** An older Boot or checkout entry can use an isolated project copy. It cannot enroll the whole machine in this policy. Keep the original Host root. A personal project needs no team profile or new initialization. The scope is one user's installation and its selected clients. Independent installation roots have separate policies.
 
-```powershell
+At the first authorized work on a new task in an existing v2 workspace, the Agent runs this local entry once from the verified active generation. Add `--idle` only after confirming that related writers have stopped and shared updates are permitted. Without it the entry can register a selection and report status, but cannot start a download or switch.
+
+~~~powershell
 python -I -B tools/malts_team.py project --workspace "<local-workspace>" --tool-root "<original-host-root>" --idle
-```
+~~~
 
-- Run once at the start of a new task. Include `--idle` only when related writers are idle. Use local Boot and the verified state directory for early standalone stores. Do not scan peers or rewrite bindings.
-- Enabled by default. The first eligible task after seven days refreshes release metadata shared per user and installation. Failures back off one hour. Only a stable v2 release from SssoGin/MALTS with one matching ZIP and a GitHub SHA-256 is accepted. The weekly feed trusts the publishing account and HTTPS. Detached signature checks are available separately for offline delivery. Workspace data stays local.
-- A separate version under `%LOCALAPPDATA%/MALTS/projects` reuses matching managed dependencies when possible. Otherwise package setup may need the network. Keep prior versions until recovery references are reviewed. The feed cannot downgrade a healthy installation, migrate data or initialize a workspace.
-- If tool_root is returned, read its MALTS_BOOT.md, run corresponding lifecycle discovery and verify the version, existing workspace and task. Use the selected CLI and canonical skills. Live MCP sessions and native pickers do not switch automatically. Use the selected CLI or reconnect as needed. Start the next check from the original Host. Use the verified fallback when busy or offline. Investigate BLOCKED before proceeding. Never replay unknown effects.
-- On user request replace project with `pause`, `resume` or `hold`. Pause and hold stop project checks until resumed. Neither freezes external installations. Use `board --task-id <ID>` for a read-only queue page, phase, verification and recovery view on the selected installation. A page is not complete history.
-- Separate shared installation mode requires approval. Enroll each workspace with `enable --stable` or choose a target with `enable --pin 2.2.2`. Use `enter --idle` to update registered Hosts, `now --idle` for an early check or `disable` to withdraw enrollment. Only enrolled workspaces are checked as a group. For unsettled changes inspect pending.json under `%LOCALAPPDATA%/MALTS/team-v1` and the [lifecycle journals](LIFECYCLE.md). Resolve the original transaction first. Use one update strategy at a time.
+Ordinary read-only questions, opening a folder and continuing the same conversation do not start an update. A client must load its managed instructions and allow tool execution. No timer, background process or separate model call is required. A due update can add latency to that task.
+
+- The original Boot, registry and active identity must agree. On first use the entry records only the verified local binding. No sibling workspace is discovered. The installation shares one feed clock, ZIP by digest and compatible generation. The first eligible idle task after seven days checks GitHub. Network failures back off for one hour. Busy work can retry at a later safe point.
+- Only a stable v2 release from SssoGin/MALTS with a matching distribution ZIP and SHA-256 is eligible. The weekly path trusts the publisher and HTTPS. [Detached verification](RELEASE_ARTIFACT.md#detached) is a separate offline check. The updater sends no project content.
+- Automatic activation checks known workspaces, active runs, effects, task snapshots, runtime contracts, configuration and the installation plan. It allows only managed replacement or supported merging without cleanup. Missing workspaces, incompatible changes and local edits can defer the switch. External writers and workspaces that have never entered this installation still require the caller's idle check. A task cancelled after an explicit pause no longer blocks future updates by itself. A cancellation alone does not prove the worker stopped. Pending effects, active dispatches and recovery records still defer activation.
+- `UPDATED` and `RECOVERED_UPDATE` require fresh discovery, workspace and Task checks. Use the selected CLI and canonical Skills. Compare `malts_installation` with the active version and artifact. `--mcp-version` and `--mcp-artifact` accept these observed values for a comparison. Reconnect a stale client or use the matching CLI. No running client is killed or silently reloaded.
+- `DEFER_UNTIL_IDLE` or `DEFERRED_*` keeps the verified selection. `BLOCKED` requires resolving the stated identity or original transaction before proceeding. A normal task waits up to two seconds for the shared selection lock. Retry `BUSY_RETRY_ENTRY` locally after a longer operation clears the lock. More than 128 registered workspaces defer automatic changes. Never repeat an uncertain apply. An interrupted switch is reconciled only with matching activation audit, plan, identity, Doctor and workspace checks. Preserve `state/shared-updates/pending.json` and the [lifecycle journals](LIFECYCLE.md) otherwise.
+
+### Choose a version or pause updates
+
+Use the same original Host and workspace arguments. Replace `project` with one of the following commands. Settings stay local. A project file cannot grant update permission or change the download URL.
+
+| Request | Command | Effect |
+|---|---|---|
+| Check current selection | `inspect` | Read-only status, tracked count, previous version and pending state |
+| Pause this project's checks | `pause` | Other projects can advance the shared version |
+| Keep this project on a version | `hold` or `hold --pin 2.5.0` | Use the current or an installed compatible generation from 2.5.0 onward |
+| Return to the last shared version | `rollback` | Pin this workspace to the last compatible generation retained by a successful shared update |
+| Follow the shared version | `resume` | Remove this project's hold or pause |
+| Stop or resume automatic checks for this installation | `pause-all` or `resume-all` | Manual lifecycle operations remain separate |
+| Remove an obsolete local reference | `forget --idle` | Forget only the exact workspace record. Release a live hold first. Preserve the database |
+
+When `runtime_root` is returned, read its canonical Skills and use its CLI. A held `malts_v2.py request` takes `--retained-workspace <returned-path>`, the exact state directory and the original `--tool-root`. Never use the current generation's MCP for a different held version. Rollback changes only that project's selection. It does not restore data or downgrade the global installation.
+
+An old explicit `team-v1` enrollment must first be reviewed and withdrawn with `disable` for its registered workspaces. The previous project cache remains available. An old pause or hold starts paused. Check selection before resuming. A newer private version or an identity conflict requires review. The legacy `enable`, `enter` and `now` commands are unavailable on the new shared installation.
 
 <a id="team-setup"></a>
 ### Project profiles
@@ -39,7 +60,7 @@ Put MALTS/project.json at the trusted checkout root. Personal installations need
 
 Only project_file is read from the optional tooling manifest. It is relative to the checkout root, for example Game/Example.proj. Missing context returns a hint. A shared root or game directory cannot select a member. Absolute paths, parent traversal, links, duplicate keys and unrecognized profile fields are rejected.
 
-Run python -I -B tools/malts_team.py locate --workspace "<checkout>/Workspaces/Alex/Design" for a local routing preview. It does not contact the network, edit files or grant access. The project, pause, hold, resume and board commands share this resolver. Child folders select the same cache. Without a profile pass the exact workspace or verified early standalone state directory. On MEMBER_WORKSPACE_REQUIRED select the workspace identified by the task. Do not scan peers or initialize a new workspace. Verify Boot and the actual binding before work.
+Run python -I -B tools/malts_team.py locate --workspace "<checkout>/Workspaces/Alex/Design" for a local routing preview. It does not contact the network, edit files or grant access. The project, pause, hold, resume and board commands share this resolver. Child folders select the same selection. Without a profile pass the exact workspace or verified early standalone state directory. On MEMBER_WORKSPACE_REQUIRED select the workspace identified by the task. Do not scan peers or initialize a new workspace. Verify Boot and the actual binding before work.
 
 Distribute just the profile, a short task instruction and a trusted copy of tools/malts_team.py for older clients. Prefer the local installation when it supports the same command. Keep runtime generations, private settings, credentials and active databases out of the profile.
 
@@ -66,6 +87,18 @@ For an existing member, run `python -I -B tools/malts_team.py locate --workspace
 <a id="project-cache"></a>
 ## Project recovery and cache inspection
 
+### Shared versions and older project copies
+
+From the verified active generation run `python -I -B tools/malts_cache.py shared-list --workspace "<local-workspace>" --tool-root "<original-host-root>"`. This reports generations, pin and rollback protection, package slots and logical bytes. An inactive generation requires the separate [retirement plan](LIFECYCLE.md). Never remove the active directory, a held generation, the available rollback or recovery records.
+
+Existing projects follow the compatible shared installation without copying a database. For a verified private copy, `migrate` previews releasing the legacy active and previous references to history. `unmigrate` restores those references after all required slots are present. Neither action changes the shared selection. Use `resume` first if appropriate and resolve an earlier opt-out explicitly. Run the preview, check its paths and hash, then repeat the same command with `--apply --idle --expected-hash <hash>` only when writers have stopped and the action is approved. A mismatch requires a new preview.
+
+`retire-package --slot <16-hex>` and `restore-package --slot <16-hex>` use the same review process for a verified, older shared download. Moves between `state/shared-updates/pkg` and `retired` are reversible and free zero bytes. A new version is checked against the entire digest and extracted contents before reusing a download. Interrupted or unrecognized material needs review.
+
+### Compatibility entry for older installations
+
+The following statuses concern isolated private slots created by earlier v2 clients. Use the legacy listing and move commands with a 12-character slot. Supply the original `--tool-root` on both preview and apply, especially after migration.
+
 The project entry checks the local Boot, pointer, registry and installed payload against the saved package inventory. Each attempt uses a separate directory. A verified candidate becomes active only after a second workspace and task check and an atomic channel write. An interrupted attempt or a failed write cannot replace the selection. A reply lost after the switch is reconciled by reading the channel on re-entry.
 
 - `RECOVERED_PREVIOUS` or `RECOVERED_BASE` selects an intact fallback. Rediscover its root and recheck the original task. The damaged selection stays available for inspection. There is no database rollback.
@@ -78,9 +111,9 @@ Use the installed tools in a verified generation. The first command lists logica
 ~~~powershell
 $workspace = '<verified-local-workspace>'
 $tool = '<original-tool-root>'
-python -I -B .\tools\malts_cache.py list --workspace $workspace
+python -I -B .\tools\malts_cache.py list --workspace $workspace --tool-root $tool
 $slot = '<eligible-slot>'
-python -I -B .\tools\malts_cache.py retire --workspace $workspace --slot $slot
+python -I -B .\tools\malts_cache.py retire --workspace $workspace --tool-root $tool --slot $slot
 ~~~
 
 Review the original path, target, bytes and hash. Close related processes and confirm there are no writers. Apply only that preview.
@@ -204,7 +237,7 @@ After updating the controller or Host, inspect the selected execution route and 
 
 The installer also distinguishes an unowned MCP entry, a modified managed entry and formatting-only drift. Formatting reconciliation remains an explicit plan against the exact installed source; semantic user changes are still protected.
 
-The offline bootstrap verifier now checks v2.3.0 archives with matching internal version and tag. The release lint validates both values to catch future drift.
+The offline bootstrap verifier now checks v2.5.0 archives with matching internal version and tag. The release lint validates both values to catch future drift.
 
 ### Antigravity
 

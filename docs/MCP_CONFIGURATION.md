@@ -221,6 +221,8 @@ For an interrupted Task, `recovery_guidance` lists bounded pending operations se
 
 Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode and DeepSeek Harness. Select `-Tool Antigravity` for a new installation or `AllIncluded` for the original five Hosts. To include Qoder International, also pass `-ToolRootQoder` with its actual configuration directory. On an existing four-Host installation, use the update command introduced in 2.1.6 with all five roots to register Antigravity in the same transaction. The installer places the global instruction and skills under `~/.gemini/config` and manages the `malts` entry in `mcp_config.json`. Refresh MCP servers in Antigravity and call `malts_installation` to check the loaded version. Global integration provides the standard read-only MCP and task workflows. Managed Agent dispatch retains its existing Host qualifications.
 
-## 2.3.0 maintenance
+## Maintenance notes
 
 A clean offline MCP environment uses a pinned local pip wheel and a closed binary dependency set. Verify imports and a new stdio connection per selected client. See [installation](INSTALL.md#offline-wheels).
+
+An existing server can still run the previous generation after a successful update. Verify the reported artifact and version. `MCP_RECONNECT_REQUIRED` means the standard server is stale. `MCP_BINDING_REVIEW` on a dedicated endpoint calls for checking its policy, pin and active version. Use the selected CLI until the connection matches.

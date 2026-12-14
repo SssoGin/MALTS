@@ -17,6 +17,7 @@ from v2_evidence import _regular_path
 HOSTS={'codex':'codex','claude':'claude','claude-code':'claude','opencode':'opencode','deepseek-harness':'deepseek-harness','antigravity':'antigravity','qoder':'qoder'}
 MAX_BYTES=1048576
 MAX_FILES=64
+MAX_WORKSPACES=128
 
 
 class ConfigError(ValueError):
@@ -405,19 +406,27 @@ def effective_configurations(tool_roots,*,lifecycle_root=None,config_files=None,
 def scan_configurations(tool_roots,*,lifecycle_root=None,config_files=None,replacements=None,workspaces=None):
     report={'format':'malts.mcp-configuration-check','mode':'READ_ONLY','writes_performed':False,'execution_authorized':False,'atomic_snapshot':False,'scope':'KNOWN_HOST_LOCATIONS_AND_EXPLICIT_FILES','complete_global_inventory':False,'files':[]}
     try:
+        workspaces=list(workspaces or ())
+        if len(workspaces)>MAX_WORKSPACES:raise ConfigError('WORKSPACE_COUNT_BUDGET')
         locations=configuration_locations(tool_roots)
-        locations+=project_configuration_locations(workspaces,tool_roots)
         for tool,path in config_files or []:
             host=HOSTS.get(tool)
             if host is None:raise ConfigError('UNSUPPORTED_CONFIGURATION_HOST')
             locations.append((host,_path(path),tool_roots.get(tool)))
         if len(locations)>MAX_FILES:raise ConfigError('CONFIGURATION_FILE_BUDGET')
+        # Each project contributes a bounded set of native layers. Deduplicate
+        # shared host/ancestor paths across batches, keeping missing-file guards.
         seen=set()
-        for host,path,root in locations:
-            key=(host,os.path.normcase(str(path)))
-            if key in seen:continue
-            seen.add(key)
-            report['files'].append(inspect_configuration(host=host,config_path=path,lifecycle_root=lifecycle_root,tool_root=root,replacements=replacements))
+        def inspect_batch(batch):
+            if len(batch)>MAX_FILES:raise ConfigError('CONFIGURATION_FILE_BUDGET')
+            for host,path,root in batch:
+                key=(host,os.path.normcase(str(path)))
+                if key in seen:continue
+                seen.add(key)
+                report['files'].append(inspect_configuration(host=host,config_path=path,lifecycle_root=lifecycle_root,tool_root=root,replacements=replacements))
+        inspect_batch(locations)
+        for project in workspaces:
+            inspect_batch(project_configuration_locations([project],tool_roots))
         states={r['status'] for r in report['files']}
         report['status']='CHECK_FAILED' if 'CHECK_FAILED' in states else 'DRIFT' if states&{'INVALID','DIFFERENT','VALID_OLDER_GENERATION'} else 'UNVERIFIED' if 'UNSUPPORTED' in states else 'CURRENT' if 'CURRENT' in states else 'NOT_CONFIGURED'
         report['reprojection_required']=[{'host':file['host'],'path':file['path'],'server_name':entry['server_name'],'status':entry['status'],'issues':entry['issues'],'suggested_values':entry.get('suggested_values',{}),'regeneration_arguments':entry.get('regeneration_arguments',[])} for file in report['files'] for entry in file['entries'] if entry['status'] in {'INVALID','DIFFERENT','VALID_OLDER_GENERATION'}]

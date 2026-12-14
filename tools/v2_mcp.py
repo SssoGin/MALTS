@@ -305,7 +305,7 @@ class BoundProject:
         if not self.enable_write: raise PermissionError('Bridge is read-only')
         if self.tool_root is not None:
             from v2_runtime_admission import runtime_admission
-            with runtime_admission(self.tool_root):
+            with runtime_admission(self.tool_root, state_dir=self.state_dir):
                 return self._request(request)
         return self._request(request)
 
@@ -394,6 +394,25 @@ def build_server(policy):
                 if name=='malts_request' and error.validator=='enum' and list(error.path)==['action']:
                     raise PermissionError('Action is not enabled for this client') from None
                 raise ValueError('Tool input schema mismatch') from None
+            if policy.tool_root is not None and name != 'malts_request':
+                # Keep diagnostic reads available during an ordinary lifecycle lock.
+                # A different active generation or retained selection changes the protocol.
+                from malts_lifecycle import resolve_discovery
+                from v2_entry import LOADED_ROOT, _same
+                try:
+                    active=resolve_discovery(policy.tool_root)
+                    if not _same(LOADED_ROOT,active['malts_root']):
+                        raise ValueError('Stale MCP')
+                    base=Path(active['lifecycle_root'])
+                    if (base/'state/shared-updates').exists():
+                        from malts_shared import check_following_store
+                        check_following_store(base,active['version'],policy.state_dir)
+                except Exception:
+                    report={'decision':'MCP_BINDING_REVIEW','mcp_ready':False,
+                            'next_step':'Check the installed version, project pin and active transactions. Use the selected CLI or reconnect.',
+                            'writes_performed':False,'execution_authorized':False}
+                    return types.CallToolResult(content=[types.TextContent(type='text',text=json.dumps(report))],
+                                                structuredContent=report,isError=name!='malts_entry_status')
             if name=='malts_entry_status':
                 from v2_entry import inspect_entry
                 if policy.tool_root is None:raise ValueError('Verified tool root required for entry diagnostics')

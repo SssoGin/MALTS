@@ -234,6 +234,7 @@ def main(argv=None):
     change.add_argument('--request-file', type=Path, required=True)
     change.add_argument('--apply', action='store_true')
     change.add_argument('--tool-root',type=Path)
+    change.add_argument('--retained-workspace',type=Path,help='Explicit held generation, original host and matching store only')
     show = sub.add_parser('task')
     show.add_argument('--state-dir', type=Path, required=True)
     show.add_argument('--task-id', required=True)
@@ -380,6 +381,8 @@ def main(argv=None):
     try:
         request = None
         if args.command == 'request':
+            if args.retained_workspace is not None and (args.tool_root is None or not args.retained_workspace.is_absolute()):
+                raise ValueError('Held requests require the original tool root and absolute workspace')
             request = load_request_json(args.request_file)
             checked_arguments(request)
         if args.command == 'handoff-preview':
@@ -768,7 +771,8 @@ def main(argv=None):
             result=verification_report(args.destination,recovery_destination=args.recovery_destination,apply=args.apply,expected_manifest_sha256=args.expected_backup_sha256)
         elif args.command=='request' and args.tool_root is not None:
             from v2_runtime_admission import execute_admitted_request
-            result=execute_admitted_request(tool_root=args.tool_root,state_dir=args.state_dir,request=request)
+            result=execute_admitted_request(tool_root=args.tool_root,state_dir=args.state_dir,request=request,
+                                              retained_workspace=args.retained_workspace)
         else:
             with closing(StateStore(args.state_dir/'state.db', readonly=args.command in {'task','task-verify', 'backup', 'context','growth-query','growth-assess','phase-verify','project-verify','governance-context','budget-status','task-queue'})) as store:
                 if args.command == 'task-verify':

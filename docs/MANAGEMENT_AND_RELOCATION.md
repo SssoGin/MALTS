@@ -1,6 +1,6 @@
 # MALTS Workspace Management and Store Relocation
 
-MALTS keeps project definitions, task state, evidence and recovery information together while checking business outputs at their actual locations. Current version: **2.3.0**. This guide covers the default management layout, reviewed adoption of a legacy workspace, and relocation of a healthy native or adopted store. Installation and project-state migration are separate operations.
+MALTS keeps project definitions, task state, evidence and recovery information together while checking business outputs at their actual locations. Current version: **2.5.0**. This guide covers the default management layout, reviewed adoption of a legacy workspace, and relocation of a healthy native or adopted store. Installation and project-state migration are separate operations.
 
 ## 1. Default Layout and Ownership
 
@@ -212,6 +212,6 @@ MALTS 2.0.6 adds an `external_configuration` advisory to successful `store-reloc
 
 This advisory does not change the reviewed plan, migration journal, epoch, Grants or transaction outcome, and does not edit Host configuration. Follow [MCP configuration and recovery](MCP_CONFIGURATION.md), then verify the actual connection and selected Project separately. An empty regeneration list with an unsupported or failed check is not a clean bill of health.
 
-## 2.3.0 maintenance
+## Maintenance notes
 
 A compatible version change needs no relocation. Moving state is separate. Verify the new epoch and evidence, keep suspended tasks paused and confirm the old writer is fenced before resuming.

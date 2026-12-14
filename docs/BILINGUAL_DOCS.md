@@ -1,6 +1,6 @@
 # MALTS Bilingual Documentation and Templates
 
-English and Simplified Chinese guides describe the same MALTS product, currently **2.3.0**.
+English and Simplified Chinese guides describe the same MALTS product, currently **2.5.0**.
 
 ## User Documentation
 

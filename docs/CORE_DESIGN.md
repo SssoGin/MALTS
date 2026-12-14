@@ -1,6 +1,6 @@
 # Multi-Agent Long-Task Scheduling and Growth System
 
-MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.3.0**.
+MALTS (Multi-Agent Long-Task Scheduling and Growth System) organizes AI-agent project work around goals, checkable results, recoverable execution and assessed experience. The default executor is one Agent; approved collaboration uses the same project and acceptance model. The current implementation is **2.5.0**.
 
 ## Workspace authority, entry, and concurrency
 
@@ -611,18 +611,18 @@ The Task context presents endpoint access and recovery as distinct facts. An opt
 
 ## Project versions and task entry
 
-Original Boot is the fallback. A feed cache is keyed by installation and an active pointer by workspace. Digest, bootstrap, runtime contract, phase plan, task dependencies, installation plan hash and cold connection must pass before atomic selection. Interrupted candidates stay unselected. Neither a cached version nor a task view grants write access. See [operating instructions](UPDATE.md#team-update).
+One verified Host Boot identifies the installation. The registry owns active and retiring generations. The local `state/shared-updates` directory owns the weekly feed, package cache, workspace references and switch receipt. An adopted or native workspace remains the sole authority for its own state. See [operating instructions](UPDATE.md#team-update).
 
 ### Project boundary
 
-The nearest MALTS/project.json describes relative layout only. Resolve one member root from the supplied path and verify its local v2 binding. An optional project reference is context only. It conveys no authority. Separate local runtime pointers preserve each workspace’s state, evidence and growth history.
+The nearest `MALTS/project.json` describes relative layout only. Resolve one local member from the supplied path and verify its v2 binding. An optional project reference provides context. A workspace can select a retained compatible generation without duplicating the shared installation or granting access.
 
 <a id="team-runtime"></a>
 ### Team entry contract
 
 The setup Skill owns a bounded file plan. A preview checks the shared root, relative member container, optional context and conflicting files. The maintainer reviews the changes and applies them. A clean repeat preview reports `CURRENT`. Separate this check from the runtime locator and the member's v2 readiness check. A display ID grants no identity or authority.
 
-Task entry resolves a member first. A local clock avoids routine network access. If a compatible update is due, verify the stable ZIP and its payload before selecting a workspace-local pointer. Recheck binding, Task revision and recovery state with that runtime. Retain the original Host root for future entry. A busy or offline workspace keeps its verified version. A blocked or uncertain effect requires review. [Commands](UPDATE.md#team-update).
+One installation lock serializes checks. Before a switch, verify the stable ZIP, bootstrap, runtime contract, Doctor, selected Host roots, supported merges and plan hash. Compare registered bindings, task revisions, dependencies and phase plans. Under the lifecycle mutex, verify policy and idle fingerprints again. Active runs, unknown effects and unresolved launches defer activation. Scope is limited to known local workspaces and cooperating callers. [Commands](UPDATE.md#team-update).
 
 ### Future design under discussion
 
@@ -630,9 +630,9 @@ The available `board` command returns a read-only view. A graphical workbench, c
 
 A future team service would need separate project, member, device and resource identities, explicit sharing policies and auditable handoffs. Local paths, credentials, private conversations and live databases stay local by default. Cross-device scheduling and a team service are outside this release.
 
-## Continuity and evidence in 2.3.0
+## Continuity and evidence
 
-One global lifecycle manages the selected client projections. A project channel can select an isolated verified runtime. The selected workspace owns task revisions, dependencies, approvals, evidence and effect recovery. Checking a release reads that state without adopting or migrating the project. A channel write never grants execution rights.
+Persist intent before activation. Match the committed audit and actual postconditions before acknowledging a lost reply. Otherwise preserve the pending transaction and do not replay it. Re-discover the original Host, check the installed version, reconnect stale MCP sessions and re-read the Task. An explicit hold restricts the original CLI request to that exact store and generation. A version change does not roll back evidence or issue a grant.
 
 Two distinct, current positive trials permit controller review. Three or more successes still require a separate accepted review. The assessment counts a task, a normalized source key and a comparison payload at most once. Equal JSON content with different formatting is a duplicate. A positive result needs a passing record for the trial operation. A separate inspection can document a failure. Matching keys and content are conservative checks, not causal proof.
 

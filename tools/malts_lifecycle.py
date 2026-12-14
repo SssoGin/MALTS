@@ -5915,6 +5915,15 @@ def _execute_plan_with_artifact(
             # lifecycle transaction/lock checks performed by the normal path.
             return _execute_plan_with_artifact(envelope,expected_plan_hash,apply=apply,
                 artifact=artifact,fault_at=fault_at,_runtime_mutex_owned=True)
+    # Recheck all enrolled stores inside the same mutex as admitted writes.
+    # No transaction or projection exists yet on this failure path.
+    if (root / "state/shared-updates").exists():
+        from malts_shared import guard_activation
+        try:
+            guard_activation(root, plan, context)
+        except Exception as exc:
+            raise LifecycleError("TX_SHARED_PRECONDITION",
+                                 "Review the shared update and related workspaces before retrying.") from exc
     for relative in ("registry", "generations", "runtime", "state", "user-data"):
         (root / relative).mkdir(parents=True, exist_ok=True)
     transaction_root = _transaction_root(context)

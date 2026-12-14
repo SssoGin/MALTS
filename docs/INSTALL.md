@@ -1,6 +1,6 @@
 # Install MALTS
 
-Install MALTS into the Agent tools you choose. One shared core supplies project work, continuity, verification and experience workflows; each tool receives its own native entry. Current version: **2.3.0**. Installation is review-first and does not call a model, install the Host application or adopt existing projects.
+Install MALTS into the Agent tools you choose. One shared core supplies project work, continuity, verification and experience workflows; each tool receives its own native entry. Current version: **2.5.0**. Installation is review-first and does not call a model, install the Host application or adopt existing projects.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ Use short, explicit roots with no ambiguous links/protected overlaps. Lifecycle 
 
 ## Repository Installation (Primary)
 
-Check the [public repository](https://github.com/SssoGin/MALTS) and your selected revision. Confirm `MALTS_RELEASE.json` and `VERSION` both identify 2.3.0. Documentation revisions on `main` can retain a version while changing the tree identity. Keep business files and caches outside the verified tree.
+Check the [public repository](https://github.com/SssoGin/MALTS) and your selected revision. Confirm `MALTS_RELEASE.json` and `VERSION` both identify 2.5.0. Documentation revisions on `main` can retain a version while changing the tree identity. Keep business files and caches outside the verified tree.
 
 | Host | Entry | Scope |
 |---|---|---|
@@ -72,11 +72,11 @@ Do not replace a meaningful failure with a manual file copy or a success label. 
 
 ## Optional Offline Archive
 
-Use the exact source commit and SHA-256 from the [2.3.0 release](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0). Compare the checksum with `MALTS-2.3.0.zip` before extraction. GitHub source snapshots have a different layout and digest. Use the verifier for the selected archive.
+Use the exact source commit and SHA-256 from the [2.5.0 release](https://github.com/SssoGin/MALTS/releases). Compare the checksum with `MALTS-2.5.0.zip` before extraction. GitHub source snapshots have a different layout and digest. Use the verifier for the selected archive.
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 Obtain the verifier from the matching reviewed source. Run the extracted payload's lifecycle entry with `-ReleaseRoot '<extracted-package-root>'`, then the same plan/hash sequence. Harness uses the same lifecycle entry with ReleaseRoot and every Host registered to that installation. Never copy a payload into an active generation. See [Release Archive](RELEASE_ARTIFACT.md).
@@ -174,7 +174,7 @@ The managed Python environment lives outside immutable generations at `runtime/m
 
 For a first offline installation, supply a [verified local dependency bundle](#offline-wheels) matching the target Python and platform. The MALTS ZIP excludes dependency wheels. An existing compatible managed environment can be reused after verification. A failed offline dependency check stops the operation without switching to a network source. The installer records dependency versions, ignores external pip configuration and leaves PATH and other applications’ Python environments unchanged.
 
-Reload the Host if it does not reload configuration automatically, then call `malts_installation`. It should report `MCP_READY` and version `2.3.0`. A cold connection check establishes a newly started server; it cannot switch an already running Host process. For existing project-specific endpoints and detailed diagnostics, see [MCP configuration](MCP_CONFIGURATION.md).
+Reload the Host if it does not reload configuration automatically, then call `malts_installation`. It should report `MCP_READY` and version `2.5.0`. A cold connection check establishes a newly started server; it cannot switch an already running Host process. For existing project-specific endpoints and detailed diagnostics, see [MCP configuration](MCP_CONFIGURATION.md).
 
 ### Project MCP Entries And Upgrade Checks
 
@@ -199,8 +199,8 @@ Antigravity can share the MALTS installation with Codex, Claude Code, OpenCode a
 
 ## Project versions and task entry
 
-After installation, Agents that load Host instructions check for stable releases weekly in existing v2 workspaces. Pause before first use if needed. Project runtimes are stored separately without writing global configuration. See [operating instructions](UPDATE.md#team-update).
+From 2.5.0 the original installed entry enables weekly shared checks by default. First upgrade older installations through the reviewed installer. A permitted idle update covers selected clients, including managed Skill bridges and MCP configuration. Use `pause-all` to stop automatic checks for this installation. [Update controls](UPDATE.md#team-update).
 
 ## Verify workflows after installation
 
-After the client reloads, compare the active version and native Skill names with the [workflow list](USAGE.md#workflow-list). Check that `malts-team-project-init` resolves to the selected installation before setting up a shared checkout. A private project update can select new command-line tools while the already open client's picker still shows older entries. Check the original Host installation separately. [Team setup](UPDATE.md#team-setup).
+After the client reloads compare all nine [native Skills](USAGE.md#workflow-list) and check `malts_installation` against the active version and artifact. A held workspace uses the selected CLI and canonical Skill files. Never assume a cached menu or a connected MCP has reloaded. [Team setup](UPDATE.md#team-setup).

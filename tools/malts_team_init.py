@@ -51,19 +51,19 @@ def setup(root, members, name=None, context_manifest=None, apply=False):
     guide = (f"# {name} · {profile['id']}\n\n"
              "在自己的已有 v2 成员目录或子目录中正常布置任务。成功检查七天后才再次查询。"
              "需要可运行本地工具的客户端、Python 3.11 以上和 PowerShell 7。"
-             "暂停、停留或恢复可直接告诉助手。不要重新初始化或共用活动数据库。\n\n"
+             "正式安装 2.5 起，默认由本机共享更新所选客户端。可暂停、固定项目或关闭本机检查。不共用数据库。\n\n"
              "Start a task in your existing v2 member workspace. No enrollment prompt. "
              "A compatible v2 installation and a trusted host with local tool access are required. "
-             "The weekly check selects a local project version and preserves the base install.\n")
+             "As of 2.5 the verified installed entry updates the shared installation. Older v2 uses isolated compatibility.\n")
     notice = ("<!-- MALTS:team-entry:v1 -->\n"
               "## MALTS team workspace / 团队工作区\n\n"
               "Use MALTS/project.json in this trusted checkout. For a new authorized task inside "
               "an existing v2 member directory, run once (skip read-only work and duplicate checks): "
               "python -I -B <entry> project --workspace <member-path> --tool-root <original-host-root>. "
-              "Use the verified installed tools/malts_team.py on 2.2.1+ or MALTS/malts_team.py on older v2. "
+              "Use the original installed tools/malts_team.py on 2.5+ for shared updates. Older v2 can use MALTS/malts_team.py in isolation. "
               "Add --idle only when related writers are idle. Honor host permissions. Never guess a member "
               "from the shared root or reinitialize. Respect BLOCKED. Use the returned workspace and "
-              "rediscover any returned tool_root for CLI and canonical skills, then recheck the task. "
+              "rediscover the original host after update or a returned legacy tool_root. Honor held runtime_root and the task binding. "
               "Do not mix a stale MCP. 每周自动检查，无需手发启用指令。\n"
               "<!-- /MALTS:team-entry:v1 -->\n").encode()
     script = Path(__file__).with_name("malts_team.py").read_bytes()

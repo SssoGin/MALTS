@@ -1,6 +1,6 @@
 # MALTS System Overview
 
-MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.3.0**.
+MALTS preserves project goals, current progress, observed results and recovery information across AI-agent execution rounds. It combines delivery, optional collaboration and evidence-based experience use through shared project/task contracts. Current version: **2.5.0**.
 
 ## 1. System Purpose
 
@@ -153,11 +153,11 @@ Ordinary new workspaces use `workspace-init` to place task state, managed eviden
 
 ## Project versions and task entry
 
-The Agent invokes one local entry per eligible task. The program checks GitHub when due and selects a private runtime per workspace. A trusted checkout can distribute the entry to older clients. The board exposes task evidence and recovery leads. See [operating instructions](UPDATE.md#team-update).
+The verified local entry coordinates weekly updates for personal projects and team members. One installation shares a release lookup, download, managed Skills and MCP configuration across selected clients. A checkout can still supply a compatibility script for earlier v2 clients. [Operating instructions](UPDATE.md#team-update).
 
 ### Project boundary
 
-The nearest MALTS/project.json describes relative layout only. Resolve one member root from the supplied path and verify its local v2 binding. An optional project reference is context only. It conveys no authority. Separate local runtime pointers preserve each workspace’s state, evidence and growth history.
+Resolve a single workspace from its supplied path and nearest relative profile. The project label is informational. Programs are shared while task, phase, evidence and recovery data stay at their existing locations.
 
 ### Team setup and runtime selection
 
@@ -165,7 +165,7 @@ The nearest MALTS/project.json describes relative layout only. Resolve one membe
 |---|---|
 | Shared installation | Supplies verified tools, native Skill discovery and MCP configuration for the selected Hosts. |
 | Team entry | The maintainer uses `malts-team-project-init` once to prepare a profile, instructions and a compatibility script. Share the entry through version control. |
-| Local project runtime | On an eligible task the original Host checks local state. A due, idle check may select a verified compatible release for this workspace. |
+| Local version reference | Follow the active generation, pause checks or select one installed compatible version. A hold uses that generation’s CLI and Skills. |
 | Member workspace | Holds its own binding, plans, tasks, evidence and Growth history. A shared profile does not synchronize this state. |
 
 [Set up a team](UPDATE.md#team-setup) · [Task entry and recovery](UPDATE.md#team-update) · [Design and future scope](CORE_DESIGN.md#team-runtime).
@@ -175,7 +175,7 @@ The nearest MALTS/project.json describes relative layout only. Resolve one membe
 | Component | Authority | Failure behavior |
 |---|---|---|
 | Client installation | Boot, registry, active generation and native bridges | Reconnect a stale host and verify the actual loaded version |
-| Project selector | One local channel per workspace and a shared weekly feed | Retain prior selection during staging. Verify a fallback before use |
+| Shared updater | One feed and package cache per installation, with local workspace bindings | Verify before activation. Defer busy updates and preserve unresolved transactions |
 | Workspace service | Project, phase, task, evidence and outstanding effects | Preserve original IDs and reconcile unknown effects |
 | Cache manager | One verified historical slot per reviewed preview | Recheck ownership, processes and bytes. Restore to the exact original path |
 | Offline installer and verifier | Pinned wheel manifest, optional separately authenticated archive | Stop before activation on mismatch |

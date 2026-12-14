@@ -1,6 +1,6 @@
 # MALTS State and Service Contract
 
-The state contract binds goals, task revisions, permissions, operations, evidence and recovery to the selected workspace. CLI and MCP call the same domain services through different Host permission surfaces. Current implementation: **2.3.0**.
+The state contract binds goals, task revisions, permissions, operations, evidence and recovery to the selected workspace. CLI and MCP call the same domain services through different Host permission surfaces. Current implementation: **2.5.0**.
 
 ## 1. Format, entry and authority
 
@@ -145,6 +145,6 @@ Entry, package checking, workspace authority, governance readiness, Task continu
 
 The Task context presents endpoint access and recovery as distinct facts. An optional chat directory is caller-reported and compared only as a normalized path; the service does not infer another MCP connection from files on disk. Pending operations have a separately bounded view so an older history page cannot hide them. That view uses registered facts only, avoiding changing query timestamps in the input to stable handoff fingerprints. A lease deadline remains a recorded expiry, not evidence of writer shutdown or completed business effects.
 
-## 2.3.0 maintenance
+## Maintenance notes
 
 Schema 69 stays unchanged. Task and dependency proofs survive a compatible read. A recovery epoch invalidates old acceptance. Growth review counts current, distinct comparisons and binds excluded observations to the assessment digest. See [core design](CORE_DESIGN.md).

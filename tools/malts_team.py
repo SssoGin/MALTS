@@ -1,4 +1,4 @@
-"""Windows team update entry. No daemon. No implicit enrollment or project migration."""
+"""Task entry. Installed v2.5+ shares a lifecycle. Standalone older checkouts retain isolation."""
 from __future__ import annotations
 
 import argparse
@@ -137,6 +137,8 @@ def host_args(root, tool):
         require(projection["tool"] in selected and projection["generation_id"] == root.name and
                 Path(projection["boot_path"]) == tool / "MALTS_BOOT.md", "PROJECTION_CONFLICT")
         configured[projection["tool"]] = tool
+    if version(root.name.removeprefix("malts-v")) >= (2, 5, 0):
+        require(set(configured) == set(selected) and ledger.is_file(), "HOST_LEDGER_INCOMPLETE")
     pairs = {k: configured.get(k, Path.home() / HOSTS[k]) for k in selected}
     require(tool in pairs.values(), "UNREGISTERED_TOOL")
     for t in set(pairs.values()) - {tool}:
@@ -166,14 +168,34 @@ def workspace(root, path):
     return view
 
 
+# A controller may checkpoint a run and later cancel its task. Cancellation
+# retains the paused run for history. It can also pause a live run by itself,
+# so require an earlier explicit pause with no subsequent resume. The caller's
+# idle check and independent operation, dispatch and recovery checks still apply.
+_BLOCKING_RUN = """
+    SELECT 1 FROM execution_run AS r
+    WHERE r.state <> 'CLOSED' AND NOT EXISTS (
+        SELECT 1 FROM task AS t
+        JOIN checkpoint AS cp ON cp.run_id = r.run_id AND cp.checkpoint_id = r.checkpoint_id
+        WHERE r.state = 'PAUSED' AND t.task_id = r.task_id AND t.revision = r.task_revision
+          AND cp.task_revision = t.revision AND t.status = 'CANCELLED'
+          AND EXISTS (SELECT 1 FROM audit WHERE task_id = t.task_id
+                      AND revision = t.revision AND kind = 'TASK_CANCELLED')
+          AND NOT EXISTS (SELECT 1 FROM execution_grant WHERE task_id = t.task_id AND revoked = 0)
+          AND (SELECT kind FROM execution_audit WHERE subject_id = r.run_id
+               AND kind IN ('RUN_OPENED', 'RUN_PAUSED', 'RUN_PAUSE_REQUESTED', 'RUN_RESUMED')
+               ORDER BY sequence DESC LIMIT 1) = 'RUN_PAUSED'
+    )"""
+
+
 def idle(snapshot):
     db = local(Path(snapshot["state_dir"]) / "state.db")
     with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=1)) as con:
         con.execute("BEGIN")
         require(con.execute("PRAGMA user_version").fetchone()[0] == 69, "SCHEMA_REVIEW_REQUIRED")
-        for query in ("SELECT 1 FROM execution_run WHERE state<>'CLOSED'",
+        for query in (_BLOCKING_RUN,
                       "SELECT 1 FROM operation WHERE state IN ('INTENT_RECORDED','UNKNOWN')",
-                      "SELECT 1 FROM host_dispatch WHERE launch_committed=1 AND coalesce(quiesced,0)=0",
+                      "SELECT 1 FROM host_dispatch WHERE state='UNKNOWN' OR (launch_committed=1 AND coalesce(quiesced,0)=0)",
                       "SELECT 1 FROM task_effect_recovery"):
             require(con.execute(query + " LIMIT 1").fetchone() is None, "REGISTERED_WORK_PENDING")
         fingerprint = hashlib.sha256()
@@ -230,18 +252,35 @@ def stable(pin=None):
     return dict(version=v, sha256=a["digest"][7:], url=url, size=a["size"])
 
 
-def stage(meta, folder):
+def stage(meta, folder, *, cache=None):
     v = meta["version"]
-    raw = fetch(meta["url"], MAX_ZIP, 30)
+    version(v)
+    archive = local((cache or folder) / f"MALTS-{v}.zip")
+    if cache and archive.exists():
+        require(archive.stat().st_size == meta["size"] <= MAX_ZIP and archive.stat().st_nlink == 1,
+                "ZIP_HASH_MISMATCH")
+        raw = archive.read_bytes()
+    else:
+        raw = fetch(meta["url"], MAX_ZIP, 30)
     require(len(raw) == meta["size"] and hashlib.sha256(raw).hexdigest() == meta["sha256"], "ZIP_HASH_MISMATCH")
-    archive = folder / f"MALTS-{v}.zip"
-    with archive.open("xb") as f:
-        f.write(raw)
+    if not archive.exists():
+        incoming = archive.with_name(uuid.uuid4().hex + ".part")
+        with incoming.open("xb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.rename(incoming, archive)
     sub = f"MALTS-{v}/lifecycle_artifact/payload/scripts/Verify-MALTSBootstrap.ps1"
     bootstrap = folder / "verify.ps1"
-    with zipfile.ZipFile(archive) as z:
+    import io
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
         require(z.namelist().count(sub) == 1 and z.getinfo(sub).file_size <= 1048576 and
                 sum(i.file_size for i in z.infolist()) <= 256 * 1024 * 1024, "UNEXPECTED_ARCHIVE")
+        receipt = local(cache / "verified.json") if cache else None
+        if receipt and receipt.exists():
+            return checked_extraction(cache, meta, z, load(receipt))
+        require(all(len(str(folder / ".mb-12345678" / i.filename)) <= 259 for i in z.infolist()),
+                "EXTRACTION_PATH_TOO_LONG")
         with bootstrap.open("xb") as f:
             f.write(z.read(sub))
     release = folder / f"MALTS-{v}"
@@ -256,6 +295,35 @@ def stage(meta, folder):
     require(checked["status"] == "PASS" and checked["archive_sha256"].lower() == meta["sha256"] and
             checked["bootstrap_version"] == manifest["version"] == v and manifest["release_state"] == "release-ready",
             "RELEASE_VERIFICATION_REQUIRED")
+    if receipt:
+        require(folder.parent == cache and re.fullmatch("[a-f0-9]{8}", folder.name), "CACHE_LAYOUT_REVIEW")
+        save(receipt, dict(path=folder.name, sha256=meta["sha256"], version=v))
+    return release
+
+
+def checked_extraction(cache, meta, archive, receipt):
+    """An earlier extraction is reusable only if it still matches the entire verified ZIP."""
+    v = meta["version"]
+    require(receipt.get("sha256") == meta["sha256"] and receipt.get("version") == v
+            and re.fullmatch("[a-f0-9]{8}", receipt["path"]), "CACHE_LAYOUT_REVIEW")
+    folder = local(cache / receipt["path"])
+    release = local(folder / f"MALTS-{v}")
+    entries = [i for i in archive.infolist() if not i.is_dir()]
+    expected = {i.filename:i for i in entries}
+    require(len(expected) == len(entries), "UNEXPECTED_ARCHIVE")
+    pending = [release]
+    while pending:
+        for item in pending.pop().iterdir():
+            path = local(item)
+            if path.is_dir():
+                pending.append(path)
+                continue
+            info = expected.pop(path.relative_to(folder).as_posix(), None)
+            require(info is not None and path.is_file() and path.stat().st_nlink == 1
+                    and path.stat().st_size == info.file_size and path.read_bytes() == archive.read(info),
+                    "CACHE_CONTENT_CHANGED")
+    require(not expected and load(release / "release_manifest.json")["release_state"] == "release-ready",
+            "CACHE_CONTENT_CHANGED")
     return release
 
 
@@ -281,11 +349,13 @@ def snapshots(root, paths):
     return result
 
 
-def apply_release(root, tool, paths, release, target, folder, state):
+def apply_release(root, tool, paths, release, target, folder, state, *, binding=None):
     candidate = release / "lifecycle_artifact/payload"
     py, hosts = host_args(root, tool)
     require(life(py, root, "doctor", *hosts)["status"] == "HEALTHY", "DOCTOR_REVIEW")
     before = snapshots(root, paths)
+    if binding:
+        require(before == binding[1], "WORKSPACE_CHANGED")
     require(load(candidate / "runtime/v2_runtime_contract.json") == load(root / "runtime/v2_runtime_contract.json"),
             "RUNTIME_CONTRACT_CHANGED")
     require(snapshots(candidate, paths) == before, "WORKSPACE_DRIFT")
@@ -294,12 +364,32 @@ def apply_release(root, tool, paths, release, target, folder, state):
     for p in paths:
         args += ["--workspace", p]
     prepared = life(py, candidate, *args, "--out", plan_path, "--apply")
-    digest = policy(load(plan_path), target, hosts)
+    review = load(plan_path)
+    digest = policy(review, target, hosts)
     require(prepared["status"] == "PASS" and digest == prepared["plan_hash"], "PLAN_HASH_CONFLICT")
     require(identity(tool)[0] == root and snapshots(root, paths) == before, "PRECONDITION_CHANGED")
     marker = state / "pending.json"
-    save(marker, {"pending": True, "plan": str(plan_path), "hash": digest, "version": target})
-    outcome = life(py, candidate, "execute", "--plan", plan_path, "--expected-plan-hash", digest, "--apply")
+    intent = dict(pending=True, plan=str(plan_path), hash=digest, version=target)
+    if binding:
+        from malts_shared import key, key_of_policy
+        config = binding[0]
+        require(load(state / "projects.json") == config and
+                Path(review["execution_context"]["lifecycle_root"]) == root.parent.parent,
+                "SHARED_POLICY_CHANGED")
+        intent.update(operation=review["plan_contract"]["operation_id"], policy=key_of_policy(config),
+                      previous=root.name.removeprefix("malts-v"),
+                      guards={key(Path(p)): s["fingerprint"] for p, s in before.items()})
+    prior = load(marker) if marker.exists() else None
+    require(not prior or prior.get("pending") is False, "REVIEW_ORIGINAL_TRANSACTION")
+    save(marker, intent)
+    try:
+        outcome = life(py, candidate, "execute", "--plan", plan_path, "--expected-plan-hash", digest, "--apply")
+    except Stop as exc:
+        # Only this error is issued before a lifecycle transaction exists, inside the mutex.
+        if binding and str(exc) == "TX_SHARED_PRECONDITION":
+            save(marker, prior if prior is not None else dict(pending=False, rejected=digest))
+            raise Stop("WORKSPACE_CHANGED") from exc
+        raise
     current, v, artifact = identity(tool)
     manifest = load(release / "lifecycle_artifact/generation_manifest.json")
     require(outcome["status"] == "PASS" and v == target and artifact == manifest["artifact_sha256"],
@@ -307,19 +397,30 @@ def apply_release(root, tool, paths, release, target, folder, state):
     post_py, post_hosts = host_args(current, tool)
     require(life(post_py, current, "doctor", *post_hosts)["status"] == "HEALTHY" and
             snapshots(current, paths) == before, "POSTCHECK_REVIEW")
-    save(marker, {"pending": False, "last_plan": str(plan_path), "version": v})
+    save(marker, {**intent, "pending": False, "last_plan": str(plan_path), "version": v})
     return {"status": "UPDATED", "version": v, "rediscover": True, "reload_stale_hosts": True}
 
 
 @contextmanager
-def lock(folder):
+def lock(folder, *, wait_ms=0):
+    """Wait only for the selection lock. Never retry the body or a transaction."""
     import msvcrt
+    import errno
+    require(type(wait_ms) is int and 0 <= wait_ms <= 2000, "INVALID_LOCK_BUDGET")
     with local(folder / "update.lock").open("a+b") as f:
         f.seek(0)
-        try:
-            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError:
-            raise Stop("BUSY_RETRY_ENTRY") from None
+        deadline = time.monotonic() + wait_ms / 1000
+        delay = 0.01
+        while True:
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError as exc:
+                remaining = deadline - time.monotonic()
+                if exc.errno not in {errno.EACCES, errno.EAGAIN, errno.EDEADLK} or remaining <= 0:
+                    raise Stop("BUSY_RETRY_ENTRY") from None
+                time.sleep(min(remaining, delay))
+                delay = min(0.08, delay * 2)
         try:
             yield
         finally:
@@ -562,12 +663,12 @@ def locate(path):
     return path, {}
 
 
-def project_entry(path, tool, idle_ok, command="project"):
-    """Run only in a trusted team checkout. Switch a local pointer after full verification."""
+def project_entry(path, tool, idle_ok, command="project", *, pin=None, mcp=None):
+    """Resolve only the original host. A checkout script cannot opt itself into global writes."""
     info = path / ".malts/management.json"
-    if info.exists():
+    if info.exists() and command != "forget":
         require(Path(load(info)["workspace_root"]) == path, "OTHER_MACHINE_OR_MOVED")
-    require((path / ".malts/native.json").is_file() or (path / "runtime/v2_binding.json").is_file()
+    require(command == "forget" or (path / ".malts/native.json").is_file() or (path / "runtime/v2_binding.json").is_file()
             or (path / "state.db").is_file(), "EXISTING_V2_WORKSPACE_REQUIRED")
     boot = local(tool / "MALTS_BOOT.md")
     roots = re.findall(r"^MALTS_ROOT: (.+)$", boot.read_text("utf-8-sig"), re.M)
@@ -575,6 +676,14 @@ def project_entry(path, tool, idle_ok, command="project"):
     root = local(roots[0])
     installed = root.name.removeprefix("malts-v")
     require(version(installed)[0] == 2, "V2_REQUIRED")
+    if version(installed) >= (2, 5, 0):
+        require(Path(__file__).absolute() == local(root / "tools/malts_team.py"), "USE_ORIGINAL_INSTALL")
+        if __name__ == "__main__":
+            sys.path.insert(0, str(root / "tools"))
+            sys.modules["malts_team"] = sys.modules[__name__]
+        from malts_shared import enter
+        return enter(path, tool, idle_ok, command, pin, mcp)
+    require(not pin and command in {"project", "pause", "hold", "resume"}, "SHARED_INSTALL_REQUIRED")
     home = project_home(path)
     home.mkdir(exist_ok=True, parents=True)
     with lock(home):
@@ -699,12 +808,17 @@ def board(path, tool, task_id):
 def tick(args):
     tool = local(args.tool_root)
     path = local(args.workspace)
-    require(path.is_dir(), "WORKSPACE_NOT_FOUND")
-    if args.command in {"locate", "project", "board", "pause", "resume", "hold"}:
-        path, route = locate(path)
+    require(path.is_dir() or (args.command == "forget" and not path.exists()), "WORKSPACE_NOT_FOUND")
+    if args.command in {"locate", "project", "board", "pause", "resume", "hold", "inspect", "forget",
+                        "pause-all", "resume-all", "rollback"}:
+        path, route = locate(path) if path.exists() else (path, {})
         if args.command == "locate":
             return dict(status="LOCATED" if route else "NO_PROFILE", writes_performed=False, **route)
         if args.command != "board":
+            mcp = ((args.mcp_version, getattr(args, "mcp_artifact", None))
+                   if getattr(args, "mcp_version", None) else None)
+            if (args.command == "hold" and getattr(args, "pin", None)) or mcp:
+                return {**project_entry(path, tool, args.idle, args.command, pin=getattr(args, "pin", None), mcp=mcp), **route}
             return {**project_entry(path, tool, args.idle, args.command), **route}
     if args.command == "board":
         return board(path, tool, args.task_id)
@@ -725,6 +839,8 @@ def tick(args):
     state = local(Path(os.environ["LOCALAPPDATA"]) / "MALTS" / "team-v1" / key)
     settings = state / "enrollment.json"
     info = dict(version=v)
+    if version(v) >= (2, 5, 0) and args.command in {"enable", "enter", "now"}:
+        raise Stop("USE_SHARED_PROJECT_ENTRY")
     if args.command == "status":
         snapshot = workspace(root, path)
         idle(snapshot)
@@ -791,19 +907,24 @@ def tick(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["status", "enable", "disable", "enter", "now", "project", "board", "pause", "resume", "hold", "locate"])
+    parser.add_argument("command", choices=["status", "enable", "disable", "enter", "now", "project", "board", "pause", "resume", "hold", "locate",
+                                             "inspect", "pause-all", "resume-all", "rollback", "forget"])
+    parser.add_argument("--mcp-version", help="Version actually reported by the running MCP")
+    parser.add_argument("--mcp-artifact", help="Artifact SHA-256 reported by the running MCP")
     parser.add_argument("--task-id", help="Include verification and recovery in a read-only board")
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--tool-root", type=Path, default=Path.home() / ".codex")
     channel = parser.add_mutually_exclusive_group()
-    channel.add_argument("--pin", help="Follow one specific release for this shared installation")
+    channel.add_argument("--pin", help="Select an installed version for this workspace with hold")
     channel.add_argument("--stable", action="store_true", help="Resume stable updates")
     parser.add_argument("--idle", action="store_true", help="Caller has checked related writers and update scope")
     args = parser.parse_args()
     if args.task_id and args.command != "board":
         parser.error("Task ID requires board")
-    if (args.pin or args.stable) and args.command != "enable":
-        parser.error("Channel selection requires enable")
+    if (args.pin and args.command not in {"enable", "hold"}) or (args.stable and args.command != "enable"):
+        parser.error("A local project pin needs hold. Legacy channels use enable.")
+    if args.mcp_artifact and not args.mcp_version:
+        parser.error("Supply the loaded MCP version with its artifact")
     try:
         result = tick(args)
         print(json.dumps(result))

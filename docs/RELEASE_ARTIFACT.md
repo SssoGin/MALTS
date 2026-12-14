@@ -1,10 +1,10 @@
 # Optional Release Archive
 
-The repository is the usual source for manual installation and updates. This guide covers the **2.3.0** distribution ZIP, which can also be used offline with the required dependencies.
+The repository is the usual source for manual installation and updates. This guide covers the **2.5.0** distribution ZIP, which can also be used offline with the required dependencies.
 
 ## One Optional Release ZIP
 
-The [2.3.0 release](https://github.com/SssoGin/MALTS/releases/tag/v2.3.0) has one uploaded `MALTS-2.3.0.zip`. GitHub generates separate source archives. The manual installer uses a local input. The weekly project update can download the distribution ZIP.
+For a published version, use `MALTS-2.5.0.zip` from the [matching release](https://github.com/SssoGin/MALTS/releases). GitHub also generates separate source archives. The manual installer uses a local input. The verified installed entry can download one shared distribution per digest.
 
 <a id="detached"></a>
 ## Optional independent verification
@@ -15,13 +15,13 @@ This release uses GitHub digest verification. It does not include a production s
 
 
 ~~~powershell
-$archive = '<absolute-path-to-MALTS-2.3.0.zip>'
+$archive = '<absolute-path-to-MALTS-2.5.0.zip>'
 $wheels = '<absolute-path-to-dedicated-wheelhouse>'
-$checked = python -I -B .\tools\malts_signature.py --archive $archive --version 2.3.0 --envelope '<signature-file>' --trust '<trusted-key-list>' --trust-sha256 '<reviewed-trust-list-sha256>' --offline-bundle $wheels
+$checked = python -I -B .\tools\malts_signature.py --archive $archive --version 2.5.0 --envelope '<signature-file>' --trust '<trusted-key-list>' --trust-sha256 '<reviewed-trust-list-sha256>' --offline-bundle $wheels
 if ($LASTEXITCODE -ne 0) { throw 'Signature verification failed' }
 $verified = $checked | ConvertFrom-Json
 if ($verified.status -ne 'VERIFIED' -or $verified.scope -ne 'production') { throw 'Unexpected signature scope' }
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath $archive -ExpectedArchiveSha256 $verified.archive_sha256 -ExtractOutput '<new-parent>\MALTS-2.3.0' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath $archive -ExpectedArchiveSha256 $verified.archive_sha256 -ExtractOutput '<new-parent>\MALTS-2.5.0' -Apply
 ~~~
 
 A detached Ed25519 statement binds the repository, release version, file name, length, SHA-256, key identity, signing time, domain and optional wheel manifest digest. Verify against the selected version and a current local clock. Unknown, revoked, expired and wrong-domain keys block verification. Missing signatures or changed content cannot fall back to a weaker check. The bootstrap script checks the same bytes before extraction. Use `offline_sha256` when planning an [offline installation](INSTALL.md#offline-wheels). The release ZIP, verification statement, trust policy and private signing material have separate lifecycles.
@@ -31,8 +31,8 @@ A detached Ed25519 statement binds the repository, release version, file name, l
 Obtain Verify-MALTSBootstrap.ps1 from the matching reviewed source and inspect before extraction:
 
 ```powershell
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip
-.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.3.0.zip -ExtractOutput '<new-extraction-root>' -Apply
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip
+.\scripts\Verify-MALTSBootstrap.ps1 -ArchivePath .\MALTS-2.5.0.zip -ExtractOutput '<new-extraction-root>' -Apply
 ```
 
 Checks cover closed inventory, hashes, safe paths/collisions and package identity. Integrity proves these bytes, not native model or business results.

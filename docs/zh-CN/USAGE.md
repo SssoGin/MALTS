@@ -1,10 +1,10 @@
 # 在项目中使用 MALTS
 
-项目从可检查目标开始，经计划、执行、验证和交付完成。MALTS 工作流保留中断、协作和后续复盘所需事实。当前版本：**2.3.0**，控制端协议见[操作说明](V2_PREVIEW_USAGE.md)。
+项目从可检查目标开始，经计划、执行、验证和交付完成。MALTS 工作流保留中断、协作和后续复盘所需事实。当前版本：**2.5.0**，控制端协议见[操作说明](V2_PREVIEW_USAGE.md)。
 
 ## 进入已有工作区
 
-Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 和 Qoder 国际版共用九个工作流。使用本端原始 Boot 进入，每周检查使用项目所选版本。Harness 桌面看 `profiles/desktop`，Antigravity 看 `mcp_config.json`。切换版本后核对任务与 MCP 代际。委派前单独确认执行模式，`agy` 只接收审查请求。 [DeepSeek Harness](../../adapters/deepseek-harness/README.zh-CN.md) · [Antigravity](../../adapters/antigravity/README.zh-CN.md) · [Qoder 国际版](../../adapters/qoder/README.zh-CN.md)
+Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 和 Qoder 国际版共用九个工作流。使用本端原始 Boot 进入，按周共用安装更新，锁定的项目使用指定版本。Harness 桌面看 `profiles/desktop`，Antigravity 看 `mcp_config.json`。切换版本后核对任务与 MCP 代际。委派前单独确认执行模式，`agy` 只接收审查请求。 [DeepSeek Harness](../../adapters/deepseek-harness/README.zh-CN.md) · [Antigravity](../../adapters/antigravity/README.zh-CN.md) · [Qoder 国际版](../../adapters/qoder/README.zh-CN.md)
 
 Qoder 请核对所选用户根的 `settings.json`。命令行审阅需要匹配的资格证据，真实模型行为尚未验证。
 
@@ -200,6 +200,6 @@ Phase 边界说明本阶段交付及不属于此处的工作。验收或实质�
 
 已授权委派使用既有 Task/Phase，并选择具有所需资格的宿主路线。控制端启动前预览准确输入，保留累计预算，在验收前检查实际结果。CLI 与 Codex 原生路线的停止证据不同，资格按路线和模式分别管理。工作流、配置示例、命令及限制见[真实 Agent 调度](AGENT_SCHEDULING.md)。
 
-## 2.3.0 维护要点
+## 维护要点
 
-可让 Agent 按[缓存管理说明](UPDATE.md#project-cache)列出项目历史版本，或恢复指定的已核验版本。维护过程不会重新初始化项目或删除数据库。
+可以让 Agent 查看共享版本、锁定当前工作区、恢复跟随或暂停整套安装的自动检查。退役旧副本前先核对[更新控制](UPDATE.md#team-update)和[缓存说明](UPDATE.md#project-cache)。

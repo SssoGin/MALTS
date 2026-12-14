@@ -1,5 +1,51 @@
 # Changelog
 
+## v2.5.0 — 2026-12-14
+
+### English
+
+#### Shared updates for personal and team workspaces
+
+Upgrade the original installation once. Personal and team workspaces using that installation share one download and one update for the selected clients. The first eligible idle task checks for a stable v2 release. After a successful check, the next check waits at least seven days. Tasks, phases and evidence stay in their existing stores.
+
+- An active run or unresolved effect defers the switch. A task cancelled after an explicit pause no longer blocks future updates by itself. A cancellation alone does not prove the worker stopped. Check the original transaction before retrying if an outcome is uncertain.
+- Use `hold` to keep one project on an installed compatible generation. `pause` stops checks from this project. `pause-all` stops automatic updates for this installation.
+- Inspect the shared inventory before retiring a version. Legacy cache references can be migrated and restored separately. An archive move frees no disk space.
+
+#### Client and workflow support
+
+Codex, Claude Code, OpenCode, DeepSeek Harness, Antigravity and optional Qoder International use the same nine workflows. The installer updates managed Skills and MCP configuration for selected clients. An open session may still use the earlier version. Reconnect its MCP server or use the matching CLI. Checks cover installation, routing and new connections. Model execution was outside the test scope.
+
+#### Upgrade
+
+Use the verified repository or distribution ZIP to update the original installation. Review the plan, selected tool roots and plan hash. An old project script alone cannot upgrade the shared installation. Existing v2 workspaces need no reinitialization. See `docs/UPDATE.md` for holds and recovery.
+
+#### Package and verification
+
+Check `MALTS-2.5.0.zip` against its published SHA-256 before extraction. GitHub source archives use a different layout. See `docs/RELEASE_ARTIFACT.md` and `docs/INSTALL.md` for verification and offline prerequisites. The weekly channel checks GitHub digests. Offline signature verification requires independent trust material.
+
+### 简体中文
+
+#### 个人和团队工作区共享更新
+
+先将原有的全局安装升级一次。个人和团队工作区共用同一套安装时，新版只需下载一次，所选客户端一起更新。首次符合条件的空闲任务会检查稳定版。检查成功满 7 天后，下一个符合条件的任务再检查。已有任务、阶段和证据保留在原工作区。
+
+- 其他任务正在运行或存在未决操作时推迟切换。任务主动暂停后再取消，保留的检查点不再单独阻止更新。仅有取消记录仍不足以证明执行已停止。结果不确定时先核对原事务。
+- 用 `hold` 让当前项目引用已安装的兼容代际。`pause` 暂停当前项目发起检查，`pause-all` 暂停整套安装的自动更新。
+- 归档旧版本前先查看共享版本清单。旧项目的版本引用可以单独迁移和还原，归档本身不会释放空间。
+
+#### 客户端与技能
+
+Codex、Claude Code、OpenCode、DeepSeek Harness、Antigravity 和可选的 Qoder 国际版共用 9 项技能。安装器同步更新所选客户端的受管技能与 MCP 配置。已打开的会话可能仍在使用旧版本，请重连 MCP 或使用与当前版本匹配的命令行。本次核验覆盖安装、技能路由和新连接，未调用真实模型。
+
+#### 升级
+
+使用核验过的仓库或分发 ZIP 升级原有安装，核对更新计划、客户端目录和计划哈希。仅替换旧项目脚本不能升级全局安装。已有 v2 工作区无需重新初始化。锁定与恢复见 `docs/zh-CN/UPDATE.md`。
+
+#### 包体与校验
+
+解压前核对 `MALTS-2.5.0.zip` 与发布页的 SHA-256。GitHub 源码归档的结构不同。包校验和离线前提见 `docs/zh-CN/RELEASE_ARTIFACT.md` 与 `docs/zh-CN/INSTALL.md`。周检查使用 GitHub 附件摘要。离线验签另需独立可信材料。
+
 ## v2.3.0 — 2026-12-14
 
 ### English
